@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Testimony extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'lastName',
+        'firstName',
+        'testimony_photo_url',
+        'job',
+        'rating',
+        'description',
+    ];
+}

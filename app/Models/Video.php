@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Video extends Model
+{
+    use HasFactory;
+    protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords',];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+    public function reviewsVideos()
+    {
+        return $this->hasMany(ReviewsVideo::class);
+    }
+    public function users()
+    {
+        return $this->belongsToMany(User::class);
+    }
+
+    public function seen()
+    {
+        return $this->users()->newPivotStatementForId(auth()->user()->id)
+            ->where('seen', 1)->exists();
+    }
+
+    public function hot()
+    {
+        return $this->new ;
+    }
+
+
+    public function rating()
+    {
+        if ($this->reviewsVideos()->count() > 0) {
+            return ceil($this->reviewsVideos()->where('status', 1)->sum('rate') / $this->reviewsVideos()->count());
+        }
+    }
+}

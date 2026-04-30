@@ -1,0 +1,475 @@
+<x-layouts.guest
+    title_page="{!! $seo ? $seo->title  : '' !!}"
+    title="{!! $seo ?  $seo->seo_title : '' !!}"
+    description="{!! $seo ? $seo->meta_description : '' !!}"
+    keywords="{!! $seo ? $seo->meta_keywords : '' !!}"
+>
+    <div class="rp-page">
+
+        {{-- ══════════════════════════════════════════════
+             HERO
+        ══════════════════════════════════════════════ --}}
+        <div class="rp-hero" id="heroRoot">
+
+            <video class="rp-hero__video"
+                   autoplay muted loop playsinline preload="metadata"
+                   poster="{{ asset('guest/img/hero.png') }}">
+                <source src="{{ asset('guest/video/bandreferencepilates.mp4') }}" type="video/mp4">
+            </video>
+
+            <div class="rp-grain"></div>
+            <div class="rp-hero__overlay"></div>
+
+            <div class="rp-hero__lines" aria-hidden="true">
+                <div class="rp-hero__line" style="left:20%;animation-delay:0.10s;"></div>
+                <div class="rp-hero__line" style="left:40%;animation-delay:0.25s;"></div>
+                <div class="rp-hero__line" style="left:60%;animation-delay:0.15s;"></div>
+                <div class="rp-hero__line" style="left:80%;animation-delay:0.35s;"></div>
+            </div>
+
+            <div class="container relative mx-auto z-10 px-8 xl:px-0">
+                <div class="w-full xl:w-1/2 lg:w-7/12">
+
+                    <div class="rp-hero__label">
+                        <div class="rp-hero__label-line"></div>
+                        <span class="rp-hero__label-text">Pilates en ligne</span>
+                    </div>
+
+                    <h1 class="rp-hero__title text-5xl">
+                        <span class="rp-hero__word">Des</span>
+                        <span class="rp-hero__word"> Vidéos</span>
+                        <em class="rp-hero__word rp-hero__word--gold"> de&nbsp;Pilates</em><br>
+                        <span class="rp-hero__word">pour tous </span>
+                        <span class="rp-hero__word rp-hero__word--dim">en illimité.</span>
+                    </h1>
+
+                    <p class="rp-hero__desc text-3xl">
+                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">Par des professeurs diplômés d'État consacrant</span></span>
+                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur vie à la méthode Pilates — venez partager</span></span>
+                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur expérience et leur passion.</span></span>
+                    </p>
+
+                    <div class="rp-hero__cta">
+                        <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                            <span class="rp-btn__main">Commencez dès à présent</span>
+                            <span class="rp-btn__sub">14,90 € / mois · 14 jours gratuits</span>
+                        </a>
+                        <a href="#" class="rp-hero__link">En savoir plus</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="rp-hero__scroll">
+                <div class="rp-hero__scroll-mouse">
+                    <div class="rp-hero__scroll-ball"></div>
+                </div>
+                <span class="rp-hero__scroll-text">Défiler</span>
+            </div>
+
+        </div>
+
+
+        {{-- ══════════════════════════════════════════════
+             SECTION 2 — Force. Souplesse. Posture.
+        ══════════════════════════════════════════════ --}}
+        <section class="rp-section rp-section--stone">
+            <div class="container mx-auto px-6 xl:px-0">
+
+                <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-16">
+                    <div class="xl:w-1/2">
+                        <p class="rp-label sr sr-d1 mb-5">Notre philosophie</p>
+                        <h2 class="rp-heading rp-heading--xl sr sr-d2">
+                            Force.<br>Souplesse.<br>
+                            <em class="rp-em rp-em--teal">Posture.</em>
+                        </h2>
+                    </div>
+                    <div class="xl:w-5/12 xl:pb-3">
+                        <p class="rp-body-text sr sr-d3">
+                            Nous pensons que le mouvement doit être une source de bien-être et d'équilibre.
+                            Notre studio accueille chaque niveau avec une approche bienveillante qui
+                            accompagne votre progression, dans le corps comme dans l'esprit.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col xl:flex-row gap-6 items-end">
+
+                    <div class="xl:w-4/12 w-full sr-left sr-d2 rp-img-wrap rp-img-wrap--tall">
+                        <img src="{{ asset('guest/img/section2-2.jpg') }}" alt="Pilates group"
+                             class="rp-img rp-img--bottom">
+                    </div>
+
+                    <div class="xl:w-8/12 w-full sr-right sr-d3">
+                        <div class="rp-img-wrap rp-img-wrap--medium">
+                            <img src="{{ asset('guest/img/lesindispensable.jpg') }}" alt="Pilates reformer"
+                                 class="rp-img rp-img--right">
+                        </div>
+                        <div class="flex justify-start mt-7">
+                            <a href="{{ route('register') }}" class="rp-btn rp-btn--outline">Nous rejoindre</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        {{-- ══════════════════════════════════════════════
+             SECTION 3 — Vidéos / Catégories
+        ══════════════════════════════════════════════ --}}
+        <section class="rp-section rp-section--white">
+            <div class="container mx-auto px-6 xl:px-0">
+
+                <div class="text-center mb-16">
+                    <p class="rp-label rp-label--center sr sr-d1 mb-5">Nos cours</p>
+                    <h3 class="rp-heading rp-heading--lg sr sr-d2">
+                        Découvrez nos vidéos<br>
+                        <em class="rp-em rp-em--teal">créées spécialement pour vous</em>
+                    </h3>
+                    <div class="rp-divider sr sr-d2 mt-8 mb-5">Toutes disciplines</div>
+                    <p class="rp-body-text rp-body-text--center rp-body-text--capped sr sr-d3">
+                        Des aperçus de nos cours pour vous donner un avant-goût de notre pédagogie et de notre passion du Pilates.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 lg:grid-cols-3 gap-8">
+                    @foreach($categories as $i => $category)
+                        <div class="rp-cat-card sr sr-d{{ min($i + 2, 5) }}">
+                            <img src="{{ $category->image ? Storage::url($category->image) : asset('guest/img/hero.png') }}"
+                                 alt="{{ $category->name }}"
+                                 class="rp-cat-card__img">
+                            <div class="rp-cat-card__gradient"></div>
+                            <div class="rp-cat-card__info">
+                                <h4 class="rp-cat-card__title">{{ $category->name }}</h4>
+                                <p class="rp-cat-card__desc">{{ Str::words($category->description, 12, '…') }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex justify-center mt-14">
+                    <a href="{{ route('videos') }}" class="rp-btn rp-btn--outline sr">Voir toutes les vidéos</a>
+                </div>
+
+            </div>
+        </section>
+
+
+        {{-- ══════════════════════════════════════════════
+             SECTION 4 — Coaches
+        ══════════════════════════════════════════════ --}}
+        <section class="rp-section rp-section--teal">
+            <div class="container mx-auto px-6 xl:px-0">
+                <div class="flex flex-col xl:flex-row items-center gap-16 xl:gap-24">
+
+                    <div class="xl:w-3/5 w-full">
+                        <p class="rp-label rp-label--brown sr sr-d1 mb-5">Nos instructeurs</p>
+                        <h2 class="rp-heading rp-heading--lg rp-heading--brown sr sr-d2 mb-5">
+                            Une expertise passionnée,<br>
+                            <em class="rp-em">à vos côtés</em>
+                        </h2>
+                        <div class="rp-rule sr sr-d2 mb-5"></div>
+                        <p class="rp-body-text rp-body-text--brown rp-body-text--faded sr sr-d3">
+                            Un encadrement expert, une attention aux détails et une approche consciente
+                            pour révéler le potentiel de votre corps.
+                            Chaque séance est pensée pour renforcer en profondeur, améliorer la posture
+                            et développer une connexion durable entre mouvement et respiration.
+                        </p>
+                    </div>
+
+                    <div class="xl:w-2/5 w-full flex gap-5">
+
+                        <div class="rp-coach-card sr-left sr-d2">
+                            <img src="{{ asset('/guest/img/coaches/cyrille.webp') }}" alt="Cyrille PESCHER"
+                                 class="rp-coach-card__photo">
+                            <div class="rp-coach-card__label">
+                                <p class="rp-coach-card__name">Cyrille PESCHER</p>
+                                <p class="rp-coach-card__role">Formateur & Instructeur Pilates</p>
+                            </div>
+                            <div class="rp-coach-card__overlay">
+                                <img src="{{ asset('guest/img/icons/quotes.png') }}" alt="quotes" class="mb-6 h-4 w-6">
+                                <p class="rp-coach-card__quote">"Le Pilates m'a appris que la force vient de l'intérieur. Je transmets cette conviction à chaque séance."</p>
+                                <a href="{{ route('who-we-are') }}#Cyrille" class="rp-coach-card__link">Voir plus</a>
+                            </div>
+                        </div>
+
+                        <div class="rp-coach-card sr-right sr-d3">
+                            <img src="{{ asset('/guest/img/coaches/Saida.webp') }}" alt="Saïda SOLA"
+                                 class="rp-coach-card__photo">
+                            <div class="rp-coach-card__label">
+                                <p class="rp-coach-card__name">Saïda SOLA</p>
+                                <p class="rp-coach-card__role">Instructrice Pilates</p>
+                            </div>
+                            <div class="rp-coach-card__overlay">
+                                <img src="{{ asset('guest/img/icons/quotes.png') }}" alt="quotes" class="mb-6 h-4 w-6">
+                                <p class="rp-coach-card__quote">"Chaque corps est unique. Mon rôle est de vous accompagner avec bienveillance vers votre meilleure version."</p>
+                                <a href="{{ route('who-we-are') }}#Saida" class="rp-coach-card__link">Voir plus</a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        {{-- Testimonies --}}
+        @livewire('public.index.testimonies')
+
+
+        {{-- ══════════════════════════════════════════════
+             SECTION 5 — Pricing
+        ══════════════════════════════════════════════ --}}
+        <section class="rp-section rp-section--sand">
+            <div class="container mx-auto px-6 xl:px-0">
+                <div class="flex flex-col xl:flex-row items-start gap-12 xl:gap-16">
+
+                    <div class="xl:w-5/12 w-full">
+                        <p class="rp-label sr sr-d1 mb-5">Abonnement</p>
+                        <h2 class="rp-heading rp-heading--md sr sr-d2 mb-5">
+                            Accédez à tous nos cours avec
+                            <em class="rp-em rp-em--teal">un seul abonnement.</em>
+                        </h2>
+                        <p class="rp-body-text sr sr-d3 mb-8">
+                            Transformez votre pratique avec un accès complet à tous nos cours Pilates.
+                            Développez votre force, améliorez votre souplesse et retrouvez un équilibre durable.
+                        </p>
+
+                        <div class="rp-trial-box sr sr-d3">
+                            <p class="rp-trial-box__label">
+                                <svg class="rp-trial-box__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Pendant vos 14 jours gratuits
+                            </p>
+                            <ul class="rp-trial-box__list">
+                                @foreach([
+                                    "Accès complet à toutes les vidéos sans restriction",
+                                    "Tous niveaux : débutant, intermédiaire, avancé",
+                                    "Vidéos au sol, sur reformer, avec ou sans matériel",
+                                    "Séances spéciales : dos, périnée, équilibre, respiration",
+                                    "Programmes : femme enceinte, séniors, sportifs",
+                                    "Aucune carte débitée avant la fin de l'essai",
+                                    "Annulation en un clic, aucun engagement",
+                                ] as $f)
+                                    <li class="rp-trial-box__item">
+                                        <svg class="rp-trial-box__check" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span class="rp-trial-box__text">{{ $f }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="xl:w-5/12 w-full mx-auto sr-right sr-d2">
+                        <div class="rp-price-card">
+
+                            <div class="rp-price-card__badge-wrap">
+                        <span class="rp-price-card__badge">
+                            <svg class="rp-price-card__badge-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
+                            </svg>
+                            Offre unique
+                        </span>
+                            </div>
+
+                            <div class="rp-price-card__header">
+                                <p class="rp-price-card__amount">
+                                    14,90€<span class="rp-price-card__period">/mois</span>
+                                </p>
+                                <p class="rp-price-card__subtitle">Accès illimité à tous les cours</p>
+                            </div>
+
+                            <div class="rp-price-card__divider"></div>
+
+                            <ul class="rp-price-card__features">
+                                @foreach([
+                                    "14 jours d'essai gratuit",
+                                    "Accès illimité à toutes les vidéos",
+                                    "Tapis, matériel, tous niveaux — pour tous",
+                                    "Nouvelles vidéos chaque mois",
+                                    "Annulation facile en ligne à tout moment",
+                                    "Renouvellement automatique",
+                                ] as $feat)
+                                    <li class="rp-price-card__feature">
+                                        <svg class="rp-price-card__check" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <span class="rp-price-card__feature-text">{{ $feat }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            @guest
+                                <a href="{{ route('register') }}" class="rp-btn rp-btn--teal rp-btn--full">
+                                    <span class="rp-btn__main">Commencer maintenant</span>
+                                    <span class="rp-btn__sub">14 jours gratuits · Sans engagement</span>
+                                </a>
+                            @endguest
+
+                            @auth
+                                @SubscribedToProduct('Monthly')
+                                <a href="{{ route('login') }}" class="rp-btn rp-btn--teal rp-btn--full">
+                                    <span class="rp-btn__main">Rejoindre maintenant</span>
+                                    <span class="rp-btn__sub">14 jours gratuits · Sans engagement</span>
+                                </a>
+                                @endSubscribedToProduct
+                                <a href="{{ route('dashboard.courses.index') }}" class="rp-btn rp-btn--teal rp-btn--full">
+                                    <span class="rp-btn__main">Accéder aux cours</span>
+                                    <span class="rp-btn__sub">Toutes les vidéos disponibles</span>
+                                </a>
+                            @endauth
+
+                            <p class="rp-price-card__note">
+                                Vous ne serez pas facturé pendant votre essai gratuit
+                            </p>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        {{-- ══════════════════════════════════════════════
+             SECTION 6 — FAQ
+        ══════════════════════════════════════════════ --}}
+        <section class="rp-section rp-section--white">
+            <div class="container mx-auto px-6 xl:px-0">
+                <div class="flex flex-col xl:flex-row gap-14 xl:gap-20 items-start">
+
+                    <div class="xl:w-2/6 w-full">
+                        <p class="rp-label sr sr-d1 mb-5">Questions fréquentes</p>
+                        <h2 class="rp-heading rp-heading--sm sr sr-d2 mb-8">
+                            On répond à vos
+                            <em class="rp-em rp-em--teal">questions</em>
+                        </h2>
+                        <div class="rp-img-wrap rp-img-wrap--faq sr-scale sr-d2">
+                            <img src="{{ asset('guest/img/fa.jpg') }}" alt="FAQ Pilates"
+                                 class="rp-img rp-img--top">
+                        </div>
+                    </div>
+
+                    <div class="xl:w-3/5 w-full" x-data="{ open: 1 }">
+                        <div class="space-y-3">
+                            @foreach([
+                                ['id'=>1,'q'=>'Le Pilates est-il adapté aux débutants ?',               'a'=>'Absolument ! Le Pilates est accessible à tous les niveaux. Nos cours débutants sont conçus pour vous initier en douceur aux fondamentaux, avec des exercices progressifs adaptés à votre rythme.'],
+                                ['id'=>2,'q'=>'À quoi dois-je m\'attendre lors de ma première séance ?','a'=>'Vous découvrirez les principes de base : la respiration, l\'alignement et les mouvements fondamentaux. Nos instructeurs diplômés vous guideront pas à pas dès le départ.'],
+                                ['id'=>3,'q'=>'Combien de séances par semaine sont recommandées ?',     'a'=>'Pour des résultats optimaux, 2 à 3 séances par semaine. Même une séance hebdomadaire apporte des bénéfices notables sur la posture, la souplesse et le renforcement musculaire.'],
+                                ['id'=>4,'q'=>'De quel équipement ai-je besoin ?',                      'a'=>'Un simple tapis de yoga suffit pour commencer. Certaines vidéos utilisent des accessoires (ballon, theraband, petits haltères), mais nous proposons toujours des alternatives sans matériel.'],
+                                ['id'=>5,'q'=>'Puis-je annuler mon abonnement à tout moment ?',        'a'=>'Oui, annulation en un seul clic depuis votre espace membre, sans justification. Aucun engagement, aucune pénalité.'],
+                            ] as $faq)
+                                <div class="rp-faq-item sr sr-d{{ $faq['id'] }}"
+                                     :class="open === {{ $faq['id'] }} ? 'rp-faq-item--open' : ''">
+                                    <button class="rp-faq-item__btn"
+                                            @click="open = open === {{ $faq['id'] }} ? null : {{ $faq['id'] }}">
+                            <span class="rp-faq-item__question"
+                                  :class="open === {{ $faq['id'] }} ? 'rp-faq-item__question--open' : ''">
+                                {{ $faq['q'] }}
+                            </span>
+                                        <span class="rp-faq-item__toggle"
+                                              :class="open === {{ $faq['id'] }} ? 'rp-faq-item__toggle--open' : ''">
+                                <svg class="rp-faq-item__toggle-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                            </span>
+                                    </button>
+                                    <div x-show="open === {{ $faq['id'] }}" x-collapse>
+                                        <p class="rp-faq-item__answer">{{ $faq['a'] }}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="rp-faq-footer sr sr-d5">
+                            <span class="rp-body-text rp-body-text--sm">Vous avez d'autres questions ?</span>
+                            <a href="{{ route('contact') }}" class="rp-btn rp-btn--outline">Contactez-nous</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>{{-- /.rp-page --}}
+
+
+    {{-- ── Hero entrance JS ── --}}
+    <script>
+        (function(){
+            const label  = document.querySelector('.rp-hero__label');
+            const line   = document.querySelector('.rp-hero__label-line');
+            const text   = document.querySelector('.rp-hero__label-text');
+            const words  = document.querySelectorAll('.rp-hero__word');
+            const pLines = document.querySelectorAll('.rp-hero__line-inner');
+            const cta    = document.querySelector('.rp-hero__cta');
+
+            setTimeout(() => {
+                label.style.opacity = '1';
+                line.style.width = '28px';
+                setTimeout(() => {
+                    text.style.opacity = '1';
+                    text.style.transform = 'translateX(0)';
+                }, 420);
+            }, 220);
+
+            words.forEach((w, i) => {
+                w.style.transition = `opacity 0.7s cubic-bezier(0.16,1,0.3,1) ${0.5 + i * 0.09}s,
+                              transform 0.7s cubic-bezier(0.16,1,0.3,1) ${0.5 + i * 0.09}s`;
+                setTimeout(() => {
+                    w.style.opacity = '1';
+                    w.style.transform = 'translateY(0) rotate(0deg)';
+                }, 40);
+            });
+
+            pLines.forEach((l, i) => {
+                l.style.transition = `opacity 0.65s ease ${1.25 + i * 0.15}s,
+                              transform 0.65s ease ${1.25 + i * 0.15}s`;
+                setTimeout(() => {
+                    l.style.opacity = '1';
+                    l.style.transform = 'translateY(0)';
+                }, 40);
+            });
+
+            cta.style.transition = 'opacity 0.7s ease 1.85s, transform 0.7s ease 1.85s';
+            setTimeout(() => {
+                cta.style.opacity = '1';
+                cta.style.transform = 'translateY(0)';
+            }, 40);
+        })();
+    </script>
+
+    {{-- ── Scroll-reveal JS ── --}}
+    <script>
+        (function(){
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.sr, .sr-left, .sr-right, .sr-scale')
+                .forEach(el => io.observe(el));
+        })();
+    </script>
+
+
+    @push('modals')
+        <script>
+            const Slider = document.getElementById('slider');
+            function videoselector(videoLink, Parmuted) {
+                Slider.src = videoLink;
+                Slider.muted = Parmuted != 1;
+            }
+        </script>
+        <script src="https://vjs.zencdn.net/7.19.2/video.min.js"></script>
+    @endpush
+
+</x-layouts.guest>
