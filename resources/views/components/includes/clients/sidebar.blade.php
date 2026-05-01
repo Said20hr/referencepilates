@@ -1,23 +1,8 @@
-<div class="sidebar">
+<div class="sidebar bg-teal-100/40 border-r border-gray-200">
     <div class="sidebar_inner" data-simplebar>
 
         {{-- User card --}}
-        <div class="px-4 py-5 mb-2">
-            <div class="flex items-center gap-3 p-3 rounded-xl bg-teal-50 border border-teal-100">
-                <img src="{{ asset(auth()->user()->profile_photo_url) }}"
-                     alt="{{ auth()->user()->name }}"
-                     class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0">
-                <div class="min-w-0">
-                    <p class="text-sm font-bold text-gray-800 truncate leading-tight">
-                        {{ auth()->user()->firstName ?? auth()->user()->name }}
-                    </p>
-                    <p class="text-xs text-teal-600 font-semibold truncate leading-tight mt-0.5">
-                        {{ auth()->user()->role_id == 1 ? 'Administrateur' : 'Membre actif' }}
-                    </p>
-                </div>
-                <span class="ml-auto shrink-0 w-2 h-2 rounded-full bg-teal-500 ring-2 ring-teal-100"></span>
-            </div>
-        </div>
+
 
         {{-- Principal --}}
         <ul class="side_links" data-sub-title="Pratique">
@@ -26,13 +11,6 @@
                 <a href="{{ route('dashboard.courses.index') }}">
                     <ion-icon name="play-circle" class="bg-teal-600 p-1 rounded-md side-icon text-white"></ion-icon>
                     <span>{{ __('Mes vidéos') }}</span>
-                </a>
-            </li>
-
-            <li class="{{ request()->is('dashboard/categories*') ? 'active' : '' }}">
-                <a href="{{ route('dashboard.categories') }}">
-                    <ion-icon name="albums" class="bg-teal-500 p-1 rounded-md side-icon text-white"></ion-icon>
-                    <span>{{ __('Catégories') }}</span>
                 </a>
             </li>
 
@@ -138,13 +116,6 @@
             </li>
 
         </ul>
-
-        {{-- Footer links --}}
-        <div class="side_foot_links">
-            <a href="{{ route('home') }}">{{ __('Accueil') }}</a>
-            <a href="{{ route('contact') }}">{{ __('Nous contacter') }}</a>
-            <a href="{{ route('who-we-are') }}">{{ __('Qui sommes-nous ?') }}</a>
-        </div>
 
     </div>
 

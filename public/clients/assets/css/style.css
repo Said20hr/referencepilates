@@ -6313,7 +6313,7 @@ template {
 ------------------------------------- */
 .sidebar {
   width: 270px;
-  background-color: white;
+  background-color: #e1d2c1;
   -webkit-transition: all 300ms 0s ease-in-out;
   transition: all 300ms 0s ease-in-out;
   position: fixed;
@@ -6323,7 +6323,6 @@ template {
   z-index: 11;
   padding-bottom: 30px;
   overflow: hidden;
-  border-right-width: 1px;
   /* simplebar scrollbar */
   /*sidebar Overly for mobi */
 }
@@ -8679,7 +8678,7 @@ header .header_inner,
 
 @media (min-width: 1200px) {
   .main_content {
-    margin-left: 270px;
+    margin-left: 280px;
     margin-top: 0;
   }
 

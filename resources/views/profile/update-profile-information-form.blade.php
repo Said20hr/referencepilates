@@ -1,129 +1,124 @@
 <x-form-section submit="updateProfileInformation">
+
     <x-slot name="title">
-        {{ __('Information Profil ') }}
+        Informations de profil
     </x-slot>
+
     <x-slot name="description">
-        {{ __('Mettre à jour le compte : information & adresse mail.') }}
+        Mettez à jour les informations de votre compte et votre adresse email.
     </x-slot>
 
     <x-slot name="form">
-        <div class="flex w-full items-center justify-between py-4">
-            <div class="w-1/3">
-                <span class="text-gray-800 font-semibold text-sm">Nom</span>
-            </div>
-            <div class="w-2/3 flex flex-wrap">
-                <!-- FirstName -->
-                <div class="lg:w-1/2 w-full px-2 flex flex-wrap">
-                    <x-input id="firstName" type="text" class="mt-1 block w-full" placeholder="Nom"
-                        wire:model.live="state.firstName" autocomplete="firstName" />
+
+        {{-- ── Nom ── --}}
+        <div class="flex flex-col gap-2 py-6 border-b border-gray-100">
+            <p class="rp-label mb-1">Nom complet</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                        Nom <span class="text-red-400">*</span>
+                    </label>
+                    <input id="firstName" type="text"
+                           wire:model.live="state.firstName"
+                           autocomplete="firstName"
+                           placeholder="Dupont"
+                           class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
+                                  text-gray-700 placeholder-gray-400 bg-white focus:outline-none
+                                  focus:ring-2 focus:ring-teal-400 focus:border-transparent
+                                  transition-colors duration-150"/>
                     <x-input-error for="firstName" class="mt-2" />
                 </div>
-                <!-- LastName -->
-                <div class="lg:w-1/2 w-full px-2 flex flex-wrap">
-                    <x-input id="lastName" type="text" class="mt-1 block w-full" placeholder="Prénom"
-                        wire:model.live="state.lastName" />
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                        Prénom <span class="text-red-400">*</span>
+                    </label>
+                    <input id="lastName" type="text"
+                           wire:model.live="state.lastName"
+                           placeholder="Jean"
+                           class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
+                                  text-gray-700 placeholder-gray-400 bg-white focus:outline-none
+                                  focus:ring-2 focus:ring-teal-400 focus:border-transparent
+                                  transition-colors duration-150"/>
                     <x-input-error for="lastName" class="mt-2" />
                 </div>
             </div>
         </div>
-        <div class="divide"></div>
-        <!-- Contact information -->
-        <div class="flex w-full items-center justify-between py-4">
-            <div class="w-1/3">
-                <span class="text-gray-800 font-semibold text-sm">Information contact</span>
-            </div>
-            <div class="w-2/3 flex flex-wrap">
-                <!-- Email -->
-                <div class="lg:w-1/2 w-full px-2 flex flex-wrap">
-                    <x-input id="email" type="email" class="mt-1 block w-full" placeholder="Email"
-                        wire:model.live="state.email" readonly autocomplete="email" />
+
+        {{-- ── Contact ── --}}
+        <div class="flex flex-col gap-2 py-6 border-b border-gray-100">
+            <p class="rp-label mb-1">Informations de contact</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                        Adresse email
+                    </label>
+                    <div class="relative">
+                        <input id="email" type="email"
+                               wire:model.live="state.email"
+                               autocomplete="email"
+                               placeholder="jean@exemple.com"
+                               readonly
+                               class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
+                                      text-gray-400 placeholder-gray-300 bg-gray-50 cursor-not-allowed
+                                      focus:outline-none transition-colors duration-150 pr-10"/>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <p class="mt-1.5 text-xs text-gray-400">L'email ne peut pas être modifié.</p>
                     <x-input-error for="email" class="mt-2" />
                 </div>
-                <!-- Phone -->
-                <div class="lg:w-1/2 w-full px-2 flex flex-wrap">
-                    <x-input id="phone" type="text" class="mt-1 block w-full" placeholder="Téléphone"
-                        wire:model.live="state.phone" autocomplete="phone" />
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                        Téléphone
+                    </label>
+                    <input id="phone" type="text"
+                           wire:model.live="state.phone"
+                           autocomplete="phone"
+                           placeholder="06 00 00 00 00"
+                           class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
+                                  text-gray-700 placeholder-gray-400 bg-white focus:outline-none
+                                  focus:ring-2 focus:ring-teal-400 focus:border-transparent
+                                  transition-colors duration-150"/>
                     <x-input-error for="phone" class="mt-2" />
                 </div>
             </div>
         </div>
-        <!-- Contact information -->
-        <div class="flex w-full items-center justify-between py-4 mb-2">
-            <div class="w-1/3">
 
-            </div>
-            <div class="w-2/3 flex flex-wrap">
-                <!-- Birth_date -->
-                <div class="lg:w-1/2 w-full px-2 flex flex-wrap">
-                    <x-input id="birth_date" type="date" class="mt-1 block w-full" placeholder="Date d'anniversaire"
-                        wire:model.live="state.birth_date" autocomplete="email" />
+        {{-- ── Date de naissance ── --}}
+        <div class="flex flex-col gap-2 py-6">
+            <p class="rp-label mb-1">Informations personnelles</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                        Date de naissance
+                    </label>
+                    <input id="birth_date" type="date"
+                           wire:model.live="state.birth_date"
+                           class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
+                                  text-gray-700 bg-white focus:outline-none
+                                  focus:ring-2 focus:ring-teal-400 focus:border-transparent
+                                  transition-colors duration-150"/>
                     <x-input-error for="birth_date" class="mt-2" />
                 </div>
-
             </div>
         </div>
-        <div class="divide"></div>
-        <!-- Profile Photo -->
-        {{-- <div class="flex w-full items-center justify-between pt-6 pb-3 border-t border-b border-slate-300">
-            <div class="w-1/3">
-                <div class="text-gray-800 font-semibold text-normal">Votre photo</div>
-                <div class="text-gray-600 text-xs">Mettre à jour votre photo de profile</div>
-            </div>
-            <div class="w-2/3 flex flex-wrap">
-                <!-- Profile Photo -->
-                @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
-                <div x-data="{photoName: null, photoPreview: null}"
-                    class="flex justify-between items-center w-full px-4">
-                    <div class="w-1/3">
-                        <!-- Profile Photo File Input -->
-                        <input type="file" class="hidden" wire:model.live="photo" x-ref="photo" x-on:change="
-                                    photoName = $refs.photo.files[0].name;
-                                    const reader = new FileReader();
-                                    reader.onload = (e) => {
-                                        photoPreview = e.target.result;
-                                    };
-                                    reader.readAsDataURL($refs.photo.files[0]);
-                            " />
-                        <!-- Current Profile Photo -->
-                        <div class="text-center" x-show="! photoPreview">
-                            <img src="{{ $this->user->profile_photo_url }}" alt="{{ $this->user->name }}"
-                                class="border shadow border-gray-600 mx-auto rounded-full h-24 w-24 object-cover">
-                        </div>
-                        <!-- New Profile Photo Preview -->
-                        <div class="text-center" x-show="photoPreview" style="display: none;">
-                            <span class="block rounded-full h-24 w-24 bg-cover bg-no-repeat bg-center"
-                                x-bind:style="'background-image: url(\'' + photoPreview + '\');'">
-                            </span>
-                        </div>
-                    </div>
-                    <div class="w-2/3 text-center ">
-                        <x-secondary-button class="btn text-center w-2/3 my-2" type="button"
-                            x-on:click.prevent="$refs.photo.click()">
-                            {{ __('Sélectionner une nouvelle photo') }}
-                        </x-secondary-button>
-                        @if ($this->user->profile_photo_path)
-                        <x-secondary-button type="button"
-                            class="btn text-center w-2/3 my-2 gradient-btn-2 text-white"
-                            wire:click="deleteProfilePhoto">
-                            {{ __('Supprimer Photo') }}
-                        </x-secondary-button>
-                        @endif
-                    </div>
-                    <x-input-error for="photo" class="my-2" />
-                </div>
-                @endif
-            </div>
-        </div> --}}
-        <div class="divide"></div>
+
     </x-slot>
 
     <x-slot name="actions">
-        <x-action-message class="mr-3" on="saved">
-            {{ __('Enregistré.') }}
+        <x-action-message class="mr-3 text-sm font-semibold text-teal-600" on="saved">
+            ✓ Enregistré avec succès.
         </x-action-message>
 
-        <x-button wire:loading.attr="disabled" wire:target="photo">
-            {{ __('Enregistrer') }}
-        </x-button>
+        <button type="submit"
+                wire:loading.attr="disabled"
+                wire:target="photo"
+                class="rp-btn rp-btn--teal">
+            <span class="rp-btn__main">Enregistrer les modifications</span>
+        </button>
     </x-slot>
+
 </x-form-section>

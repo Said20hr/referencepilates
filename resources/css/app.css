@@ -19,7 +19,7 @@
 /* ── Tokens ── */
 :root {
     --rp-stone:   #f5f0eb;
-    --rp-sand:    #e8ddd0;
+    --rp-sand: #dfd6cb;
     --rp-linen:   #f0e9e0;
     --rp-brown: #322218;
     --rp-brown-m: #6b4c38;
@@ -460,6 +460,8 @@ input[type="color"] {
 .rp-section--stone  { background: var(--rp-stone); }
 .rp-section--white  { background: #fff; }
 .rp-section--sand   { background: var(--rp-sand); }
+.rp-section--sand-soft   { background: var(--rp-sand); }
+.rp-section--teal   { background: var(--rp-teal-l); }
 .rp-section--teal   { background: var(--rp-teal-l); }
 @media (min-width: 1280px) {
     .rp-section { padding: 7rem 0; }
@@ -475,7 +477,7 @@ input[type="color"] {
 .rp-heading--xl  { font-size: clamp(2.2rem, 4.5vw, 4rem);   line-height: 1.15; }
 .rp-heading--lg  { font-size: clamp(1.8rem, 3.5vw, 3.2rem); line-height: 1.25; }
 .rp-heading--md  { font-size: clamp(1.8rem, 3.2vw, 3rem);   line-height: 1.25; }
-.rp-heading--sm  { font-size: clamp(1.8rem, 3vw,   2.8rem); line-height: 1.25; }
+.rp-heading--sm  { font-size: clamp(1.4rem, 2.8vw,   2.6rem); line-height: 1.25; }
 .rp-heading--brown { color: var(--rp-brown); }
 
 .rp-em           { font-style: italic; }

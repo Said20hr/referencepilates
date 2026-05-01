@@ -1,45 +1,91 @@
 <x-layouts.client title_page="Espace client | Mon planning">
 
-    <div class="min-h-screen pb-40" style="background:#f5f0eb;">
-        <div class="mx-auto max-w-7xl px-6 xl:px-0 pt-28 pb-20">
+    <div class="min-h-screen pb-40">
+        <div class="mx-auto  px-6 xl:px-8 pt-12 pb-24">
 
-            {{-- ── Header ── --}}
-            <div class="mb-8">
-                <p class="rp-label mb-2">Organisation</p>
-                <h1 class="text-3xl font-bold text-gray-900 mb-2">Mon planning</h1>
-                <p class="text-sm text-gray-500 leading-relaxed max-w-xl">
+            {{-- ══════════════════════════════════════════════
+                 HEADER
+            ══════════════════════════════════════════════ --}}
+            <div class="mb-12 flex flex-col justify-start gap-2">
+                <h3 class="rp-heading rp-heading--sm">
+                    Mon planning
+                </h3>
+                <p class="rp-body-text ">
                     Planifiez vos séances, glissez-déposez pour les déplacer et suivez votre progression semaine après semaine.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
 
-                {{-- ── Sidebar ── --}}
-                <div class="flex flex-col gap-2">
+                {{-- ══════════════════════════════════════════════
+                     SIDEBAR
+                ══════════════════════════════════════════════ --}}
+                <div class="flex flex-col gap-6">
 
                     {{-- Add button --}}
-                    <button data-bs-toggle="modal" data-bs-target="#CreateEvent"
-                            class="rp-btn rp-btn--teal rp-btn--full w-full">
+                    <button id="btn-open-create" class="rp-btn rp-btn--teal rp-btn--full w-full">
                         <span class="rp-btn__main">Planifier une séance</span>
                         <span class="rp-btn__sub">Ajouter une vidéo au calendrier</span>
                     </button>
 
-                    {{-- Legend --}}
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-3 py-3">
-                        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Légende</p>
-                        <ul class="flex flex-col gap-3">
-                            <li class="flex items-center gap-3">
-                                <span class="w-3 h-3 rounded-full bg-teal-500 shrink-0"></span>
-                                <span class="text-xs font-semibold text-gray-600">Séance vue</span>
+                    {{-- Stats --}}
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
+                        <p class="rp-label mb-6">Ce mois-ci</p>
+                        <ul class="flex flex-col gap-5">
+                            <li class="flex items-center gap-4">
+                                <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">Planifiées</p>
+                                    <p class="text-xl font-bold text-gray-800">{{ collect($user_video)->count() }}</p>
+                                </div>
                             </li>
-                            <li class="flex items-center gap-3">
-                                <span class="w-3 h-3 rounded-full bg-gray-400 shrink-0"></span>
-                                <span class="text-xs font-semibold text-gray-600">Séance planifiée</span>
+                            <li class="h-px bg-gray-100"></li>
+                            <li class="flex items-center gap-4">
+                                <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">Vues</p>
+                                    <p class="text-xl font-bold text-gray-800">{{ collect($user_video)->where('seen', true)->count() }}</p>
+                                </div>
+                            </li>
+                            <li class="h-px bg-gray-100"></li>
+                            <li class="flex items-center gap-4">
+                                <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">À venir</p>
+                                    <p class="text-xl font-bold text-gray-800">{{ collect($user_video)->where('seen', false)->count() }}</p>
+                                </div>
                             </li>
                         </ul>
-                        <div class="mt-4 pt-4 border-t border-dashed border-gray-100">
-                            <div class="flex items-start gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    </div>
+
+                    {{-- Legend --}}
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
+                        <p class="rp-label mb-5">Légende</p>
+                        <ul class="flex flex-col gap-4">
+                            <li class="flex items-center gap-4">
+                                <span class="w-3 h-3 rounded-full bg-teal-500 shrink-0"></span>
+                                <span class="text-sm font-semibold text-gray-600">Séance vue</span>
+                            </li>
+                            <li class="flex items-center gap-4">
+                                <span class="w-3 h-3 rounded-full bg-gray-400 shrink-0"></span>
+                                <span class="text-sm font-semibold text-gray-600">Séance planifiée</span>
+                            </li>
+                        </ul>
+                        <div class="mt-5 pt-5 border-t border-dashed border-gray-100">
+                            <div class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                                 <p class="text-xs text-gray-400 leading-relaxed">
@@ -49,49 +95,10 @@
                         </div>
                     </div>
 
-                    {{-- Stats --}}
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-3 py-4">
-                        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Ce mois-ci</p>
-                        <ul class="flex flex-col gap-2">
-                            <li class="flex items-center gap-1">
-                                <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                    </svg>
-                                </span>
-                                <div>
-                                    <p class="text-xs text-gray-400 font-semibold">Planifiées</p>
-                                    <p class="text-sm font-bold text-gray-800">{{ collect($user_video)->count() }}</p>
-                                </div>
-                            </li>
-                            <li class="flex items-center gap-1">
-                                <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                </span>
-                                <div>
-                                    <p class="text-xs text-gray-400 font-semibold">Vues</p>
-                                    <p class="text-sm font-bold text-gray-800">{{ collect($user_video)->where('seen', true)->count() }}</p>
-                                </div>
-                            </li>
-                            <li class="flex items-center gap-1">
-                                <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                </span>
-                                <div>
-                                    <p class="text-xs text-gray-400 font-semibold">À venir</p>
-                                    <p class="text-sm font-bold text-gray-800">{{ collect($user_video)->where('seen', false)->count() }}</p>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-
                     {{-- Tip --}}
-                    <div class="bg-teal-600 rounded-2xl px-5 py-5">
-                        <p class="text-xs font-bold uppercase tracking-widest text-teal-200 mb-2">Conseil</p>
+                    <div class="bg-teal-600 rounded-2xl px-6 py-7">
+                        <p class="text-xs font-bold uppercase tracking-widest text-teal-200 mb-3">Conseil</p>
+                        <div class="rp-rule rp-rule--teal mb-4"></div>
                         <p class="text-sm font-semibold text-white leading-relaxed">
                             Pratiquez 2 à 3 fois par semaine pour des résultats durables et progressifs.
                         </p>
@@ -99,9 +106,11 @@
 
                 </div>
 
-                {{-- ── Calendar ── --}}
+                {{-- ══════════════════════════════════════════════
+                     CALENDAR
+                ══════════════════════════════════════════════ --}}
                 <div class="lg:col-span-3">
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 md:p-6">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
                         <div id="calendar"></div>
                     </div>
                 </div>
@@ -110,44 +119,61 @@
         </div>
     </div>
 
+    {{-- ══════════════════════════════════════════════
+         MODALS — cloned into <body> to avoid z-index issues
+    ══════════════════════════════════════════════ --}}
+
     {{-- ── Add event modal ── --}}
-    <div class="modal fade" id="CreateEvent" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-            <div class="modal-content rounded-2xl border border-gray-100 shadow-xl overflow-hidden">
-                <div class="px-6 pt-6 pb-4 border-b border-gray-100">
-                    <h5 class="text-base font-bold text-gray-900">Planifier une séance</h5>
-                    <p class="text-xs text-gray-400 mt-0.5">Choisissez une vidéo et une date</p>
+    <template id="tpl-create-event">
+        <div id="CreateEvent" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
+            <div id="CreateEvent-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
+            <div style="position:relative;z-index:1;width:100%;max-width:580px;margin:1.5rem;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
+
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                    <p class="rp-label mb-2">Calendrier</p>
+                    <h5 class="text-xl font-bold text-gray-900">Planifier une séance</h5>
+                    <p class="text-sm text-gray-400 mt-1">Choisissez une vidéo et une date</p>
                 </div>
+
                 <form action="{{ route('dashboard.calendar.store') }}" method="post">
                     @csrf
-                    <div class="px-6 py-5 flex flex-col gap-5">
+                    <div style="padding:1.75rem 2rem;display:flex;flex-direction:column;gap:1.5rem;">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                            <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">
                                 Vidéo à planifier
                             </label>
-                            <select name="video" id="choices-multiple-remove-button"
+                            <select name="video" id="choices-video-select"
                                     class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
                                            text-gray-700 bg-white focus:outline-none focus:ring-2
                                            focus:ring-teal-400 focus:border-transparent transition-colors duration-150">
                                 <option value="">Sélectionner une vidéo…</option>
+                                @foreach($videos as $video)
+                                    <option value="{{ $video->id }}">{{ $video->title }}</option>
+                                @endforeach
                             </select>
-                            @error('type')
-                            <p class="mt-1.5 text-xs font-semibold text-red-500">{{ $message }}</p>
+                            @error('video')
+                            <p class="mt-2 text-xs font-semibold text-red-500">{{ $message }}</p>
                             @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                            <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">
                                 Date de la séance
                             </label>
                             <input type="date" name="date" id="Start-date"
                                    class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-xl
                                           text-gray-700 bg-white focus:outline-none focus:ring-2
                                           focus:ring-teal-400 focus:border-transparent transition-colors duration-150"/>
+                            @error('date')
+                            <p class="mt-2 text-xs font-semibold text-red-500">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
-                    <div class="px-6 pb-6 flex items-center justify-end gap-3">
-                        <button type="button" data-bs-dismiss="modal"
-                                class="px-5 py-2.5 text-xs font-bold text-gray-600 bg-gray-100
+
+                    <div style="padding:0 2rem 2rem;display:flex;align-items:center;justify-content:flex-end;gap:0.75rem;">
+                        <button type="button" data-close="CreateEvent"
+                                class="px-5 py-2.5 text-sm font-bold text-gray-600 bg-gray-100
                                        hover:bg-gray-200 rounded-xl transition-colors duration-150">
                             Annuler
                         </button>
@@ -158,83 +184,82 @@
                 </form>
             </div>
         </div>
-    </div>
+    </template>
 
     {{-- ── Event detail modal ── --}}
-    <div class="modal fade" id="EventInfo" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-            <div class="modal-content rounded-2xl border border-gray-100 shadow-xl overflow-hidden">
+    <template id="tpl-event-info">
+        <div id="EventInfo" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
+            <div id="EventInfo-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
+            <div style="position:relative;z-index:1;width:100%;max-width:580px;margin:1.5rem;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
 
-                <div class="px-6 pt-6 pb-4 border-b border-gray-100">
-                    <div class="flex items-start justify-between gap-3">
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;">
                         <div>
-                            <h5 class="text-base font-bold text-gray-900" id="modal_video_title"></h5>
-                            <p class="text-xs text-gray-400 mt-0.5" id="modal_video_date"></p>
+                            <p class="rp-label mb-2">Détail de la séance</p>
+                            <h5 class="text-xl font-bold text-gray-900" id="modal_video_title"></h5>
+                            <p class="text-sm text-gray-400 mt-1" id="modal_video_date"></p>
                         </div>
-                        <span id="modal_seen_badge"></span>
+                        <span id="modal_seen_badge" style="margin-top:0.25rem;"></span>
                     </div>
                 </div>
 
-                <div class="px-6 py-5 flex flex-col gap-4">
+                <div style="padding:1.75rem 2rem;display:flex;flex-direction:column;gap:1rem;">
 
-                    {{-- Video info --}}
-                    <div class="flex items-start gap-3 p-3 rounded-xl bg-teal-50 border border-teal-100">
-                        <span class="w-8 h-8 rounded-xl bg-teal-600 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div style="display:flex;align-items:flex-start;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f0fdfa;border:1px solid #99f6e4;">
+                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#0d9488;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="width:1.1rem;height:1.1rem;color:#fff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </span>
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-widest text-teal-500 mb-0.5">Séance</p>
+                            <p class="text-xs font-bold uppercase tracking-widest text-teal-500 mb-1">Séance</p>
                             <p class="text-sm font-bold text-teal-800 leading-snug" id="modal_video_name"></p>
                         </div>
                     </div>
 
-                    {{-- Date info --}}
-                    <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                        <span class="w-8 h-8 rounded-xl bg-gray-200 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f9fafb;border:1px solid #f3f4f6;">
+                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#e5e7eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="width:1.1rem;height:1.1rem;color:#6b7280;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </span>
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">Date</p>
+                            <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Date</p>
                             <p class="text-sm font-bold text-gray-800" id="modal_date_display"></p>
                         </div>
                     </div>
 
-                    {{-- Drag hint --}}
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;border-radius:0.875rem;background:#fffbeb;border:1px solid #fde68a;">
+                        <svg xmlns="http://www.w3.org/2000/svg" style="width:1rem;height:1rem;color:#d97706;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <p class="text-xs text-amber-600 font-semibold">
-                            Glissez-déposez l'événement pour changer la date.
+                        <p class="text-xs text-amber-700 font-semibold">
+                            Glissez-déposez l'événement sur le calendrier pour changer la date.
                         </p>
                     </div>
 
                 </div>
 
-                <div class="px-6 pb-6 flex items-center justify-between gap-3">
-                    {{-- Delete --}}
+                <div style="padding:0 2rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
                     <form id="deleteEventForm" method="POST" action="">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
                                 onclick="return confirm('Supprimer cette séance du planning ?')"
-                                class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold
+                                class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold
                                        text-red-500 bg-red-50 hover:bg-red-100 border border-red-100
                                        rounded-xl transition-colors duration-150">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
                             Supprimer
                         </button>
                     </form>
-
-                    <button type="button" data-bs-dismiss="modal"
-                            class="px-5 py-2.5 text-xs font-bold text-gray-600 bg-gray-100
+                    <button type="button" data-close="EventInfo"
+                            class="px-5 py-2.5 text-sm font-bold text-gray-600 bg-gray-100
                                    hover:bg-gray-200 rounded-xl transition-colors duration-150">
                         Fermer
                     </button>
@@ -242,215 +267,409 @@
 
             </div>
         </div>
-    </div>
+    </template>
 
     {{-- ── Drag confirm modal ── --}}
-    <div class="modal fade" id="DragConfirm" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-            <div class="modal-content rounded-2xl border border-gray-100 shadow-xl overflow-hidden">
-                <div class="px-6 pt-6 pb-4 border-b border-gray-100">
-                    <h5 class="text-base font-bold text-gray-900">Déplacer la séance ?</h5>
-                    <p class="text-xs text-gray-400 mt-0.5">Confirmez le changement de date</p>
+    <template id="tpl-drag-confirm">
+        <div id="DragConfirm" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
+            <div id="DragConfirm-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
+            <div style="position:relative;z-index:1;width:100%;max-width:500px;margin:1.5rem;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
+
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                    <p class="rp-label mb-2">Calendrier</p>
+                    <h5 class="text-xl font-bold text-gray-900">Déplacer la séance ?</h5>
+                    <p class="text-sm text-gray-400 mt-1">Confirmez le changement de date</p>
                 </div>
-                <div class="px-6 py-5">
-                    <div class="flex items-center gap-3 p-3 rounded-xl bg-teal-50 border border-teal-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+
+                <div style="padding:1.75rem 2rem;">
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f0fdfa;border:1px solid #99f6e4;">
+                        <svg xmlns="http://www.w3.org/2000/svg" style="width:1.25rem;height:1.25rem;color:#0d9488;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                         <p class="text-sm font-semibold text-teal-800" id="drag_confirm_text"></p>
                     </div>
                 </div>
-                <div class="px-6 pb-6 flex items-center justify-end gap-3">
+
+                <div style="padding:0 2rem 2rem;display:flex;align-items:center;justify-content:flex-end;gap:0.75rem;">
                     <button type="button" id="drag_cancel"
-                            class="px-5 py-2.5 text-xs font-bold text-gray-600 bg-gray-100
+                            class="px-5 py-2.5 text-sm font-bold text-gray-600 bg-gray-100
                                    hover:bg-gray-200 rounded-xl transition-colors duration-150">
                         Annuler
                     </button>
-                    <button type="button" id="drag_confirm"
-                            class="rp-btn rp-btn--teal">
+                    <button type="button" id="drag_confirm_btn" class="rp-btn rp-btn--teal">
                         <span class="rp-btn__main">Confirmer</span>
                     </button>
                 </div>
             </div>
         </div>
-    </div>
+    </template>
 
     @push('js')
-        <script src="{{ asset('assets/admin/js/plugins/choices.min.js') }}"></script>
-        <link href="{{ asset('assets/admin/css/soft-ui-dashboard.css?v=1.0.8') }}" rel="stylesheet"/>
-        <script src="{{ asset('assets/admin/js/plugins/fullcalendar.min.js') }}"></script>
-        <script src="{{ asset('clients/assets/js/locales-all.js') }}"></script>
+
+        {{-- ── Libraries ── --}}
+        <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/scripts/choices.min.js"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/styles/choices.min.css" />
 
         <style>
-            .fc { font-family: inherit; }
-            .fc .fc-button {
-                background: #0d9488 !important; border-color: #0d9488 !important;
-                border-radius: 0.75rem !important; font-size: 0.75rem !important;
-                font-weight: 700 !important; padding: 0.4rem 0.85rem !important; box-shadow: none !important;
+            /* ════════════════════════════════
+               FullCalendar — spacing & style
+            ════════════════════════════════ */
+            .fc {
+                font-family: inherit;
+                position: relative;
+                z-index: 1;
             }
-            .fc .fc-button:hover   { background: #0f766e !important; border-color: #0f766e !important; }
-            .fc .fc-button-active  { background: #0f766e !important; border-color: #0f766e !important; }
-            .fc .fc-toolbar-title  { font-size: 1rem !important; font-weight: 700 !important; color: #111827; }
-            .fc .fc-col-header-cell-cushion { font-size: 0.7rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing:.05em; }
-            .fc .fc-daygrid-day-number { font-size: 0.8rem; font-weight: 600; color: #374151; }
-            .fc .fc-daygrid-day.fc-day-today { background: #f0fdf9 !important; }
-            .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { color: #0d9488; font-weight: 800; }
-            .fc-event { border-radius: 0.5rem !important; border: none !important; font-size: 0.7rem !important; font-weight: 600 !important; padding: 2px 6px !important; cursor: grab !important; }
+
+            /* Toolbar */
+            .fc .fc-toolbar.fc-header-toolbar {
+                margin-bottom: 1.75rem !important;
+                gap: 0.75rem;
+            }
+            .fc .fc-toolbar-title {
+                font-size: 1.125rem !important;
+                font-weight: 800 !important;
+                color: #111827;
+                letter-spacing: -0.01em;
+            }
+
+            /* Buttons */
+            .fc .fc-button {
+                background: #0d9488 !important;
+                border-color: #0d9488 !important;
+                border-radius: 0.625rem !important;
+                font-size: 0.75rem !important;
+                font-weight: 700 !important;
+                padding: 0.5rem 1rem !important;
+                box-shadow: none !important;
+                letter-spacing: 0.02em;
+                transition: background 0.15s ease !important;
+            }
+            .fc .fc-button:hover       { background: #0f766e !important; border-color: #0f766e !important; }
+            .fc .fc-button-active,
+            .fc .fc-button:focus       { background: #0f766e !important; border-color: #0f766e !important; box-shadow: none !important; outline: none !important; }
+            .fc .fc-button-group       { gap: 0.25rem; }
+
+            /* Column headers */
+            .fc .fc-col-header-cell {
+                padding: 0.75rem 0 !important;
+                border-color: #f3f4f6 !important;
+            }
+            .fc .fc-col-header-cell-cushion {
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: #9ca3af;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                text-decoration: none !important;
+            }
+
+            /* Day cells */
+            .fc .fc-daygrid-day {
+                border-color: #f3f4f6 !important;
+            }
+            .fc .fc-daygrid-day-frame {
+                padding: 0.5rem !important;
+                min-height: 5.5rem !important;
+            }
+            .fc .fc-daygrid-day-number {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #6b7280;
+                text-decoration: none !important;
+                padding: 0 !important;
+                line-height: 1;
+            }
+
+            /* Today */
+            .fc .fc-daygrid-day.fc-day-today {
+                background: #f0fdf9 !important;
+            }
+            .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+                color: #0d9488;
+                font-weight: 800;
+                background: #ccfbf1;
+                border-radius: 50%;
+                width: 1.6rem;
+                height: 1.6rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Events */
+            .fc-event {
+                border-radius: 0.5rem !important;
+                border: none !important;
+                font-size: 0.72rem !important;
+                font-weight: 600 !important;
+                padding: 3px 8px !important;
+                cursor: grab !important;
+                margin-bottom: 2px !important;
+            }
             .fc-event:active { cursor: grabbing !important; }
+            .fc-event .fc-event-title { font-weight: 600 !important; }
+
             .bg-gradient-success { background: #0d9488 !important; }
             .bg-secondary         { background: #9ca3af !important; }
-            .fc .fc-highlight     { background: #ccfbf1 !important; }
+
+            /* Drag highlight */
+            .fc .fc-highlight { background: #ccfbf1 !important; }
+
+            /* Popover */
+            .fc .fc-popover {
+                z-index: 100 !important;
+                border-radius: 0.875rem !important;
+                border: 1px solid #f3f4f6 !important;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+            }
+            .fc .fc-popover-header {
+                background: #f9fafb !important;
+                border-radius: 0.875rem 0.875rem 0 0 !important;
+                padding: 0.75rem 1rem !important;
+                font-size: 0.75rem !important;
+                font-weight: 700 !important;
+                color: #374151 !important;
+            }
+
+            /* List view */
+            .fc .fc-list-event-title a { text-decoration: none !important; color: inherit !important; font-weight: 600; }
+            .fc .fc-list-day-cushion    { background: #f9fafb !important; padding: 0.75rem 1rem !important; }
+            .fc .fc-list-table td       { padding: 0.75rem 1rem !important; }
+
+            /* Responsive */
             @media (max-width: 767px) {
-                .fc .fc-toolbar.fc-header-toolbar { display: block; text-align: center; }
-                .fc-header-toolbar .fc-toolbar-chunk { display: block; margin-bottom: 8px; }
+                .fc .fc-toolbar.fc-header-toolbar {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.5rem;
+                }
+                .fc .fc-toolbar-chunk {
+                    display: flex;
+                    align-items: center;
+                }
+                .fc .fc-daygrid-day-frame { min-height: 4rem !important; }
+            }
+
+            /* ════════════════════════════════
+               Modal scroll lock
+            ════════════════════════════════ */
+            body.modal-open { overflow: hidden; }
+
+            /* ════════════════════════════════
+               Choices.js
+            ════════════════════════════════ */
+            .choices__inner {
+                border-radius: 0.75rem !important;
+                border-color: #e5e7eb !important;
+                font-size: 0.875rem !important;
+                padding: 0.6rem 1rem !important;
+                background: #fff !important;
+                min-height: unset !important;
+            }
+            .choices__list--dropdown {
+                border-radius: 0.75rem !important;
+                border-color: #e5e7eb !important;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
+                margin-top: 0.25rem !important;
+            }
+            .choices__list--dropdown .choices__item--selectable.is-highlighted {
+                background: #0d9488 !important;
+            }
+            .choices[data-type*=select-one] .choices__inner { padding-bottom: 0.6rem !important; }
+
+            /* ════════════════════════════════
+               rp-rule teal variant
+            ════════════════════════════════ */
+            .rp-rule--teal {
+                border-color: rgba(255,255,255,0.2) !important;
             }
         </style>
 
         <script>
-            // Choices.js
-            if (document.getElementById('choices-multiple-remove-button')) {
-                const el = document.getElementById('choices-multiple-remove-button');
-                const choices = new Choices(el, { removeItemButton: false, searchEnabled: true, shouldSort: false });
-                choices.setChoices(
-                    [
-                            @foreach($videos as $video)
-                        { value: '{{ $video->id }}', label: '{{ addslashes($video->title) }}', disabled: false },
-                        @endforeach
-                    ],
-                    'value', 'label', false
-                );
-            }
+            document.addEventListener('DOMContentLoaded', function () {
 
-            document.addEventListener('livewire:init', function () {
-                var videos     = @json($user_video);
-                var csrfToken  = '{{ csrf_token() }}';
-                var updateUrl  = '{{ route("dashboard.calendar.update", ["calendar" => "__ID__"]) }}';
-                var deleteUrl  = '{{ route("dashboard.calendar.destroy", ["calendar" => "__ID__"]) }}';
+                /* ═══════════════════════════════════════
+                   MODAL ENGINE
+                ═══════════════════════════════════════ */
+                const _modalInstances = {};
+                const _tplMap = {
+                    CreateEvent: 'tpl-create-event',
+                    EventInfo:   'tpl-event-info',
+                    DragConfirm: 'tpl-drag-confirm',
+                };
 
-                var pendingRevert = null;
-                var pendingEvent  = null;
-                var pendingNewDate = null;
+                function modalShow(id) {
+                    if (!_modalInstances[id]) {
+                        const template = document.getElementById(_tplMap[id]);
+                        if (!template) return;
+                        document.body.appendChild(template.content.cloneNode(true));
+                        _modalInstances[id] = document.getElementById(id);
 
-                // Format date for display
-                function formatDate(dateStr) {
-                    const d = new Date(dateStr);
-                    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                        const backdrop = document.getElementById(id + '-backdrop');
+                        if (backdrop) backdrop.addEventListener('click', () => modalHide(id));
+
+                        _modalInstances[id].querySelectorAll('[data-close]').forEach(btn => {
+                            btn.addEventListener('click', () => modalHide(btn.dataset.close));
+                        });
+                    }
+                    _modalInstances[id].style.display = 'flex';
+                    document.body.classList.add('modal-open');
                 }
 
-                var events = videos.map(function (v) {
-                    return {
-                        id:        v.id,
-                        title:     v.video_name,
-                        start:     v.date,
-                        seen:      v.seen,
-                        className: v.seen ? 'bg-gradient-success' : 'bg-secondary'
-                    };
+                function modalHide(id) {
+                    const el = _modalInstances[id];
+                    if (el) el.style.display = 'none';
+                    const anyOpen = Object.values(_modalInstances).some(m => m && m.style.display === 'flex');
+                    if (!anyOpen) document.body.classList.remove('modal-open');
+                }
+
+                /* ═══════════════════════════════════════
+                   CHOICES.JS  (lazy init after clone)
+                ═══════════════════════════════════════ */
+                let choicesInstance = null;
+                function initChoices() {
+                    if (choicesInstance) return;
+                    const el = document.getElementById('choices-video-select');
+                    if (!el) return;
+                    choicesInstance = new Choices(el, {
+                        removeItemButton: false,
+                        searchEnabled: true,
+                        shouldSort: false,
+                        placeholder: true,
+                        placeholderValue: 'Sélectionner une vidéo…',
+                    });
+                }
+
+                /* ═══════════════════════════════════════
+                   OPEN CREATE MODAL
+                ═══════════════════════════════════════ */
+                document.getElementById('btn-open-create').addEventListener('click', function () {
+                    modalShow('CreateEvent');
+                    initChoices();
                 });
 
-                var calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-                    contentHeight:      'auto',
-                    initialView:        'dayGridMonth',
-                    locale:             'fr',
+                /* ═══════════════════════════════════════
+                   FULLCALENDAR
+                ═══════════════════════════════════════ */
+                const videos     = @json($user_video);
+                const csrfToken  = '{{ csrf_token() }}';
+                const updateUrl  = '{{ route("dashboard.calendar.update", ["calendar" => "__ID__"]) }}';
+                const deleteUrl  = '{{ route("dashboard.calendar.destroy", ["calendar" => "__ID__"]) }}';
+
+                let pendingRevert  = null;
+                let pendingEvent   = null;
+                let pendingNewDate = null;
+
+                function formatDate(dateStr) {
+                    const d = new Date(dateStr + 'T00:00:00');
+                    return d.toLocaleDateString('fr-FR', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    });
+                }
+
+                const events = videos.map(v => ({
+                    id:        v.id,
+                    title:     v.video_name,
+                    start:     v.date,
+                    seen:      v.seen,
+                    className: v.seen ? 'bg-gradient-success' : 'bg-secondary',
+                }));
+
+                const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+                    contentHeight:         'auto',
+                    initialView:           'dayGridMonth',
+                    locale:                'fr',
                     headerToolbar: {
                         left:   'prev,next today',
                         center: 'title',
-                        right:  'dayGridMonth,timeGridWeek,listMonth'
+                        right:  'dayGridMonth,timeGridWeek,listMonth',
                     },
-                    selectable:         true,
-                    editable:           true,         // enables drag & drop
-                    eventStartEditable: true,
+                    buttonText: {
+                        today:     'Aujourd\'hui',
+                        month:     'Mois',
+                        week:      'Semaine',
+                        list:      'Liste',
+                    },
+                    selectable:            true,
+                    editable:              true,
+                    eventStartEditable:    true,
                     eventDurationEditable: false,
-                    initialDate:        '{{ now()->format("Y-m-d") }}',
-                    events:             events,
+                    initialDate:           '{{ now()->format("Y-m-d") }}',
+                    events,
 
-                    // ── Click empty date → open add modal ──
-                    select: function (info) {
-                        $('#CreateEvent').modal('show');
-                        $('#Start-date').val(info.startStr);
+                    select(info) {
+                        modalShow('CreateEvent');
+                        initChoices();
+                        const dateInput = document.getElementById('Start-date');
+                        if (dateInput) dateInput.value = info.startStr;
                     },
 
-                    // ── Click event → open detail modal ──
-                    eventClick: function (info) {
-                        var ev   = info.event;
-                        var id   = ev.id;
-                        var date = ev.startStr;
-                        var seen = ev.extendedProps.seen;
+                    eventClick(info) {
+                        const ev   = info.event;
+                        const date = ev.startStr;
+                        const seen = ev.extendedProps.seen;
 
-                        document.getElementById('modal_video_title').textContent = ev.title;
-                        document.getElementById('modal_video_name').textContent  = ev.title;
-                        document.getElementById('modal_video_date').textContent  = formatDate(date);
+                        modalShow('EventInfo');
+
+                        document.getElementById('modal_video_title').textContent  = ev.title;
+                        document.getElementById('modal_video_name').textContent   = ev.title;
+                        document.getElementById('modal_video_date').textContent   = formatDate(date);
                         document.getElementById('modal_date_display').textContent = formatDate(date);
 
-                        // Seen badge
-                        var badge = document.getElementById('modal_seen_badge');
-                        if (seen) {
-                            badge.innerHTML = '<span class="flex items-center gap-1 text-xs font-bold bg-teal-50 border border-teal-100 text-teal-700 px-2.5 py-1 rounded-full">✓ Vue</span>';
-                        } else {
-                            badge.innerHTML = '<span class="flex items-center gap-1 text-xs font-bold bg-gray-100 border border-gray-200 text-gray-500 px-2.5 py-1 rounded-full">En attente</span>';
-                        }
+                        document.getElementById('modal_seen_badge').innerHTML = seen
+                            ? '<span style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:0.3rem 0.75rem;border-radius:9999px;">✓ Vue</span>'
+                            : '<span style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700;background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:0.3rem 0.75rem;border-radius:9999px;">En attente</span>';
 
-                        // Delete form action
-                        var delUrl = deleteUrl.replace('__ID__', id);
-                        document.getElementById('deleteEventForm').action = delUrl;
-
-                        $('#EventInfo').modal('show');
+                        document.getElementById('deleteEventForm').action =
+                            deleteUrl.replace('__ID__', ev.id);
                     },
 
-                    // ── Drag & drop → confirm modal ──
-                    eventDrop: function (info) {
-                        pendingRevert   = info.revert;
-                        pendingEvent    = info.event;
-                        pendingNewDate  = info.event.startStr;
+                    eventDrop(info) {
+                        pendingRevert  = info.revert;
+                        pendingEvent   = info.event;
+                        pendingNewDate = info.event.startStr;
 
+                        modalShow('DragConfirm');
                         document.getElementById('drag_confirm_text').textContent =
                             '"' + info.event.title + '" déplacée au ' + formatDate(pendingNewDate);
-
-                        $('#DragConfirm').modal('show');
                     },
                 });
 
                 calendar.render();
 
-                // ── Drag confirm: OK ──
-                document.getElementById('drag_confirm').addEventListener('click', function () {
-                    if (!pendingEvent) return;
+                /* ═══════════════════════════════════════
+                   DRAG CONFIRM (event delegation)
+                ═══════════════════════════════════════ */
+                document.body.addEventListener('click', function (e) {
+                    if (e.target.closest('#drag_confirm_btn')) {
+                        if (!pendingEvent) return;
+                        fetch(updateUrl.replace('__ID__', pendingEvent.id), {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                                'X-HTTP-Method-Override': 'PUT',
+                            },
+                            body: JSON.stringify({ date: pendingNewDate }),
+                        }).then(res => { if (!res.ok) pendingRevert?.(); })
+                            .catch(() => pendingRevert?.());
 
-                    var url = updateUrl.replace('__ID__', pendingEvent.id);
-                    fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                            'X-HTTP-Method-Override': 'PUT'
-                        },
-                        body: JSON.stringify({ date: pendingNewDate })
-                    }).then(function (res) {
-                        if (!res.ok) { pendingRevert(); }
-                    }).catch(function () {
-                        pendingRevert();
-                    });
+                        modalHide('DragConfirm');
+                        pendingRevert = pendingEvent = pendingNewDate = null;
+                    }
 
-                    $('#DragConfirm').modal('hide');
-                    pendingRevert  = null;
-                    pendingEvent   = null;
-                    pendingNewDate = null;
+                    if (e.target.closest('#drag_cancel')) {
+                        pendingRevert?.();
+                        modalHide('DragConfirm');
+                        pendingRevert = pendingEvent = pendingNewDate = null;
+                    }
                 });
 
-                // ── Drag confirm: Cancel → revert ──
-                document.getElementById('drag_cancel').addEventListener('click', function () {
-                    if (pendingRevert) pendingRevert();
-                    $('#DragConfirm').modal('hide');
-                    pendingRevert  = null;
-                    pendingEvent   = null;
-                    pendingNewDate = null;
-                });
-            });
+            }); // end DOMContentLoaded
         </script>
-
-        <script src="{{ asset('assets/admin/js/soft-ui-dashboard.min.js?v=1.0.4') }}"></script>
-        <script src="{{ asset('clients/assets/js/core/jquery.min.js') }}"></script>
-        <script src="{{ asset('clients/assets/js/core/popper.min.js') }}"></script>
-        <script src="{{ asset('clients/assets/js/core/bootstrap.bundle.min.js') }}"></script>
     @endpush
 
 </x-layouts.client>
