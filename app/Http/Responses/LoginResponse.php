@@ -18,7 +18,7 @@ class LoginResponse implements LoginResponseContract
         }
         if(auth()->user()->role_id == 2)
         {
-            return redirect()->intended('/dashboard');
+            return redirect()->intended('/mon-espace');
         }
 
 

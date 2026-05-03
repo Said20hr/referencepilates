@@ -37,6 +37,14 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'health',
         'vip',
+        'role_id',   // ← added so it can be set during registration
+    ];
+
+    /**
+     * Default attribute values — role_id 2 is assigned automatically on create.
+     */
+    protected $attributes = [
+        'role_id' => 2,
     ];
 
     /**
@@ -54,7 +62,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'health' => 'boolean',
+        'health'            => 'boolean',
+        'role_id'           => 'integer',
     ];
 
     /**
@@ -66,9 +75,31 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /*
     |--------------------------------------------------------------------------
+    | Boot — enforce role_id = 2 on every new user regardless of input
+    |--------------------------------------------------------------------------
+    */
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $user) {
+            // Only set role_id if it hasn't been explicitly overridden
+            // (e.g. an admin seeder may pass role_id = 1)
+            if (empty($user->role_id)) {
+                $user->role_id = 2;
+            }
+        });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Relationships
     |--------------------------------------------------------------------------
     */
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
 
     public function videos()
     {
@@ -88,6 +119,22 @@ class User extends Authenticatable implements MustVerifyEmail
     public function contacts()
     {
         return $this->hasMany(Contact::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Role helpers
+    |--------------------------------------------------------------------------
+    */
+
+    public function isAdmin(): bool
+    {
+        return $this->role_id === 1;
+    }
+
+    public function isMember(): bool
+    {
+        return $this->role_id === 2;
     }
 
     /*

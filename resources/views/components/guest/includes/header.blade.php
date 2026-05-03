@@ -8,6 +8,7 @@
             || request()->is('login')
             || request()->is('checkout')
             || request()->is('register')
+            || request()->is('email/*')
             || request()->is('forgot-password')
             || request()->is('reset-password/*')
             || request()->is('two-factor-challenge');
@@ -97,6 +98,11 @@
                     </a>
                 @endguest
                 @auth
+                        <a href="{{ route('dashboard.dashboard') }}"
+                           class="rp-btn rp-btn--teal mr-4"
+                           style="padding-top: 0.6rem; padding-bottom: 0.6rem; border-radius: 50rem;">
+                            <span class="rp-btn__main" style="font-size: 0.7rem;">       Espace client</span>
+                        </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"

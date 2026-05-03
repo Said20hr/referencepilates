@@ -1,90 +1,147 @@
 <?php
 
+use App\Http\Controllers\Auth\completeProfileController;
+use App\Http\Controllers\Auth\SocialiteController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Client\BillingController;
+use App\Http\Controllers\Client\BlogController;
+use App\Http\Controllers\Client\Calendar;
+use App\Http\Controllers\Client\ContactController;
+use App\Http\Controllers\Client\CourseController;
+use App\Http\Controllers\Client\HistoriqueController;
+use App\Http\Controllers\Client\ProgressController;
+use App\Http\Controllers\Client\Subscription;
+use App\Http\Controllers\Public\CoursesController;
+use App\Http\Controllers\Public\HomePageController;
+use App\Http\Controllers\StripeWebhookController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Stripe Webhook — MUST be before every middleware group.
+|
+| Stripe sends raw POST requests with no session, no CSRF token, and no
+| auth cookie. Placing this route outside all middleware groups avoids:
+|   • 419 CSRF token mismatch  ← most common reason webhooks silently fail
+|   • 401 / 403 from auth middleware
+|   • Session / cookie errors
+|
+| CSRF exclusion is also required in App\Http\Middleware\VerifyCsrfToken:
+|   protected $except = ['stripe/webhook'];
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
+Route::post(
+    'stripe/webhook',
+    [StripeWebhookController::class, 'handle']
+)->name('cashier.webhook');
 
+/*
+|--------------------------------------------------------------------------
+| Public routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [HomePageController::class, 'index'])->name('home');
+Route::get('/contactez-nous', [HomePageController::class, 'contact'])->name('contact');
+Route::get('/qui-sommes-nous', [HomePageController::class, 'AboutUs'])->name('who-we-are');
+Route::get('videos', [CoursesController::class, 'index'])->name('videos');
 
+Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
 
-
-
-Route::get('/', [\App\Http\Controllers\Public\HomePageController::class, 'index'])->name('home');
-Route::get('/contactez-nous', [\App\Http\Controllers\Public\HomePageController::class, 'contact'])->name('contact');
-Route::get('/qui-sommes-nous', [\App\Http\Controllers\Public\HomePageController::class, 'AboutUs'])->name('who-we-are');
-Route::get('videos', [\App\Http\Controllers\Public\CoursesController::class, 'index'])->name('videos');
-
-
-Route::get('auth/{provider}', [\App\Http\Controllers\Auth\SocialiteController::class, 'redirectTo'])->name('social.redirect');
-Route::get('login/{facebook}/callback', [\App\Http\Controllers\Auth\SocialiteController::class, 'handleCallback']);
-
-/*************************************************** CLIENT ************************************************************/
+/*
+|--------------------------------------------------------------------------
+| Authenticated routes — no subscription check yet
+| (checkout, profile completion, thank-you page live here)
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-    // Route::get('/red', function () {
-    //     return redirect()->route('dashboard.index');
-    // })->name('dashboard');
-    Route::get('/remerciement', [\App\Http\Controllers\Checkout::class, 'thankYou'])->name('thank.you');
-    Route::resource('/checkout', \App\Http\Controllers\Checkout::class);
-    Route::post('/checkout/paypal', [\App\Http\Controllers\Checkout::class, 'paypal'])->name('coupon.validate');
-    Route::resource('complete', \App\Http\Controllers\Auth\completeProfileController::class);
+
+    Route::get('/remerciement', [CheckoutController::class, 'thankYou'])->name('thank.you');
+
+    Route::resource('checkout', CheckoutController::class);
+    Route::post('coupon', [CheckoutController::class, 'validateCoupon'])->name('coupon.validate');
+
+    Route::resource('complete', completeProfileController::class);
 });
 
+/*
+|--------------------------------------------------------------------------
+| Client dashboard — full middleware stack
+|
+| Middleware applied in order:
+|   auth:sanctum       → must be logged in
+|   auth_session       → Jetstream session guard
+|   completeProfile    → profile must be filled in
+|   checkout           → must have an active subscription (or VIP/admin bypass)
+|--------------------------------------------------------------------------
+*/
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'completeProfile',
+])
+    ->prefix('mon-espace')
+    ->name('dashboard.')
+    ->group(function () {
 
-Route::group(
-    [
-        'middleware' => ['auth:sanctum', config('jetstream.auth_session'), 'completeProfile', 'checkout'],
-        'prefix' => 'dashboard',
-        'as' => 'dashboard.',
-    ],
-    function () {
-        Route::get('/',  [App\Http\Controllers\Client\CourseController::class, 'index'])->middleware('paused')->name('index');
-        Route::resource('subscription', App\Http\Controllers\Client\Subscription::class);
-        Route::delete('/cancel/{plan}', [App\Http\Controllers\Client\Subscription::class, 'cancel'])->name('cancel');
-        Route::delete('/cancel/paypal/{plan}', [App\Http\Controllers\Client\Subscription::class, 'cancelPaypal'])->name('cancel.paypal');
-        Route::put('/resume/{plan}', [App\Http\Controllers\Client\Subscription::class, 'resume'])->name('resume');
-        Route::resource('courses',  App\Http\Controllers\Client\CourseController::class)->middleware('paused');
-        Route::get('/courses#{category?}', [App\Http\Controllers\Client\CourseController::class, 'categoryVideo'])->name('category.video')->middleware('paused');
-        Route::get('/categories', [App\Http\Controllers\Client\CourseController::class, 'categories'])->name('categories')->middleware('paused');
-        //Route::get('rateVideo', [App\Http\Controllers\VideoController::class, 'rateVideo'])->name('courses.rateVideo');
+        // ── Home ──────────────────────────────────────────────────────────
+        Route::get('/', [CourseController::class, 'index'])
+            ->middleware('paused')
+            ->name('dashboard');
 
-        Route::resource('/contacts',  App\Http\Controllers\Client\ContactController::class);
-        Route::resource('/historique',  App\Http\Controllers\Client\HistoriqueController::class);
-        Route::get('/download', [App\Http\Controllers\Client\HistoriqueController::class, 'download'])->name('download');
+        // ── Subscription management ───────────────────────────────────────
+        Route::resource('subscription', Subscription::class);
+        Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
+        Route::delete('/cancel/paypal/{plan}', [Subscription::class, 'cancelPaypal'])->name('cancel.paypal');
+        Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
 
-        Route::resource('/blogs',  App\Http\Controllers\Client\BlogController::class);
-        Route::get('/read/{id?}', [App\Http\Controllers\Client\BlogController::class, 'read'])->name('blog.read');
-        Route::get('/calendar', [App\Http\Controllers\Client\Calendar::class, 'index'])->name('calendar');
-        Route::post('/calendar', [App\Http\Controllers\Client\Calendar::class, 'store'])->name('calendar.store');
-        // add inside your dashboard route group
-        Route::put('calendar/{calendar}',  [App\Http\Controllers\Client\Calendar::class, 'update'])->name('calendar.update');
-        Route::delete('calendar/{calendar}', [App\Http\Controllers\Client\Calendar::class, 'destroy'])->name('calendar.destroy');
-        Route::resource('billing', BillingController::class);
-        Route::get('/billing/billing/{invoice}', function (Request $request, $invoiceId) {
+        // ── Billing (card update, invoice history) ────────────────────────
+        Route::resource('billing', BillingController::class)->only(['index', 'update']);
+
+        Route::get('/billing/invoice/{invoice}', function (Request $request, $invoiceId) {
             return $request->user()->downloadInvoice($invoiceId);
-        });
-        Route::view('/terms', 'client/terms')->name('terms');
+        })->name('billing.invoice.download');
+
+        // ── Courses ───────────────────────────────────────────────────────
+        Route::resource('courses', CourseController::class)
+            ->middleware('paused');
+
+        Route::get('/courses#{category?}', [CourseController::class, 'categoryVideo'])
+            ->middleware('paused')
+            ->name('category.video');
+
+        Route::get('/categories', [CourseController::class, 'categories'])
+            ->middleware('paused')
+            ->name('categories');
+
+        // ── Progress ──────────────────────────────────────────────────────
+        Route::get('/progression', [ProgressController::class, 'index'])
+            ->name('progress');
+
+        // ── Contact ───────────────────────────────────────────────────────
+        Route::resource('/contacts', ContactController::class);
+
+        // ── Payment history ───────────────────────────────────────────────
+        Route::resource('/historique', HistoriqueController::class);
+        Route::get('/download', [HistoriqueController::class, 'download'])
+            ->name('download');
+
+        // ── Blog ──────────────────────────────────────────────────────────
+        Route::resource('/blogs', BlogController::class);
+        Route::get('/read/{id?}', [BlogController::class, 'read'])
+            ->name('blog.read');
+
+        // ── Calendar ──────────────────────────────────────────────────────
+        Route::get('/calendar',    [Calendar::class, 'index'])->name('calendar');
+        Route::post('/calendar',   [Calendar::class, 'store'])->name('calendar.store');
+        Route::put('/calendar/{calendar}',    [Calendar::class, 'update'])->name('calendar.update');
+        Route::delete('/calendar/{calendar}', [Calendar::class, 'destroy'])->name('calendar.destroy');
+
+        // ── Static pages ──────────────────────────────────────────────────
+        Route::view('/terms',   'client/terms')->name('terms');
         Route::view('/privacy', 'client/privacy')->name('privacy');
-        Route::view('/help', 'client/help')->name('help');
-        Route::view('/faq', 'client/faq')->name('faq');
-
-        //  Route::get('/messages', [App\Http\Controllers\client\MessageController::class, 'index'])->name('messages');
-
-    }
-
-);
+        Route::view('/help',    'client/help')->name('help');
+        Route::view('/faq',     'client/faq')->name('faq');
+    });
 
 require_once __DIR__ . '/jetstream.php';

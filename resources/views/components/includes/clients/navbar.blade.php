@@ -1,6 +1,19 @@
 <header class="sticky top-0 z-50 w-full"
         style="background: rgba(245,240,235,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid #e8e0d8;">
 
+    @php
+        $user        = auth()->user();
+        $isAdmin     = $user->role_id === 1;
+        $headerPlan  = \App\Models\Plan::first();
+
+        $hasVip = $user->vip > 0 &&
+                  $user->vip > \Carbon\Carbon::parse($user->created_at)->diffInDays(now());
+
+        $hasAccess = $isAdmin
+                  || $hasVip
+                  || ($headerPlan && Blade::check('StripeSubscribe', $headerPlan));
+    @endphp
+
     <div class="flex items-center justify-between h-16 px-5 xl:px-12 gap-4 w-full">
 
         {{-- ══════════════════════════════════════════════
@@ -38,30 +51,36 @@
 
             {{-- ── Nav pills ── --}}
             <nav class="hidden lg:flex items-center gap-1 p-1 rounded-xl bg-white border border-gray-200 mr-2">
-                <a href="{{ route('dashboard.courses.index') }}"
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold
-                          transition-all duration-200
-                          {{ request()->is('dashboard/courses*')
-                             ? 'bg-[#322218] text-white shadow-sm'
-                             : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Vidéos
-                </a>
-                <a href="{{ route('dashboard.calendar') }}"
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold
-                          transition-all duration-200
-                          {{ request()->is('dashboard/calendar*')
-                             ? 'bg-[#322218] text-white shadow-sm'
-                             : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    Calendrier
-                </a>
-                @if(auth()->user()->role_id == 2)
+
+                @if($hasAccess)
+                    <a href="{{ route('dashboard.courses.index') }}"
+                       class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold
+                              transition-all duration-200
+                              {{ request()->is('dashboard/courses*')
+                                 ? 'bg-[#322218] text-white shadow-sm'
+                                 : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Vidéos
+                    </a>
+
+                    <a href="{{ route('dashboard.calendar') }}"
+                       class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold
+                              transition-all duration-200
+                              {{ request()->is('dashboard/calendar*')
+                                 ? 'bg-[#322218] text-white shadow-sm'
+                                 : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Programme
+                    </a>
+                @endif
+
+                {{-- Abonnement always visible for regular users --}}
+                @if(!$isAdmin)
                     <a href="{{ route('dashboard.billing.index') }}"
                        class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold
                               transition-all duration-200
@@ -72,8 +91,12 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                         </svg>
                         Abonnement
+                        @if(!$hasAccess)
+                            <span class="w-2 h-2 rounded-full bg-amber-400 ml-0.5"></span>
+                        @endif
                     </a>
                 @endif
+
             </nav>
 
             {{-- ── Notifications ── --}}
@@ -87,7 +110,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
-                    @if(auth()->user()->unreadNotifications && auth()->user()->unreadNotifications->count() > 0)
+                    @if($user->unreadNotifications && $user->unreadNotifications->count() > 0)
                         <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-teal-500 rounded-full ring-2 ring-white"></span>
                     @endif
                 </button>
@@ -103,19 +126,17 @@
                      style="display:none; box-shadow: 0 12px 40px rgba(0,0,0,0.10);"
                      class="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-gray-100 overflow-hidden z-50">
 
-                    {{-- Header --}}
                     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                         <span class="text-sm font-bold text-gray-800">Notifications</span>
-                        @if(auth()->user()->unreadNotifications && auth()->user()->unreadNotifications->count() > 0)
+                        @if($user->unreadNotifications && $user->unreadNotifications->count() > 0)
                             <span class="text-xs font-bold text-white bg-teal-500 px-2.5 py-1 rounded-full">
-                                {{ auth()->user()->unreadNotifications->count() }} nouvelle{{ auth()->user()->unreadNotifications->count() > 1 ? 's' : '' }}
+                                {{ $user->unreadNotifications->count() }} nouvelle{{ $user->unreadNotifications->count() > 1 ? 's' : '' }}
                             </span>
                         @endif
                     </div>
 
-                    {{-- List --}}
                     <div class="max-h-64 overflow-y-auto divide-y divide-gray-50">
-                        @forelse(auth()->user()->notifications()->latest()->take(5)->get() as $notification)
+                        @forelse($user->notifications()->latest()->take(5)->get() as $notification)
                             <a href="#"
                                class="flex items-start gap-3 px-5 py-3.5 transition-colors duration-150
                                       {{ $notification->read_at ? 'hover:bg-gray-50' : 'bg-teal-50/60 hover:bg-teal-50' }}">
@@ -152,7 +173,6 @@
                         @endforelse
                     </div>
 
-                    {{-- Footer --}}
                     <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 rounded-b-2xl">
                         <a href="#"
                            class="flex items-center justify-between text-xs font-bold text-teal-600
@@ -177,17 +197,17 @@
                                transition-all duration-200"
                         :class="open ? '!border-gray-300 !bg-gray-50' : ''">
                     <div class="relative shrink-0">
-                        <img src="{{ asset(auth()->user()->profile_photo_url) }}"
-                             alt="{{ auth()->user()->name }}"
+                        <img src="{{ asset($user->profile_photo_url) }}"
+                             alt="{{ $user->name }}"
                              class="w-7 h-7 rounded-lg object-cover">
                         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-teal-500 rounded-full ring-2 ring-white"></span>
                     </div>
                     <div class="hidden sm:block text-left leading-none">
                         <p class="text-xs font-bold text-gray-800">
-                            {{ auth()->user()->firstName ?? auth()->user()->name }}
+                            {{ $user->firstName ?? $user->name }}
                         </p>
-                        <p class="text-xs mt-0.5 {{ auth()->user()->role_id == 1 ? 'text-gray-400' : 'text-teal-600 font-semibold' }}">
-                            {{ auth()->user()->role_id == 1 ? 'Administrateur' : 'Membre' }}
+                        <p class="text-xs mt-0.5 {{ $isAdmin ? 'text-gray-400' : 'text-teal-600 font-semibold' }}">
+                            {{ $isAdmin ? 'Administrateur' : 'Membre' }}
                         </p>
                     </div>
                     <svg xmlns="http://www.w3.org/2000/svg"
@@ -213,43 +233,28 @@
                     <div class="px-5 py-4 border-b border-gray-100 bg-gray-50">
                         <div class="flex items-center gap-3">
                             <div class="relative shrink-0">
-                                <img src="{{ asset(auth()->user()->profile_photo_url) }}"
-                                     alt="{{ auth()->user()->name }}"
+                                <img src="{{ asset($user->profile_photo_url) }}"
+                                     alt="{{ $user->name }}"
                                      class="w-11 h-11 rounded-xl object-cover border border-gray-200">
                                 <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-teal-500 rounded-full ring-2 ring-white"></span>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-gray-900 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-gray-400 truncate mt-0.5">{{ auth()->user()->email }}</p>
+                                <p class="text-sm font-bold text-gray-900 truncate">{{ $user->name }}</p>
+                                <p class="text-xs text-gray-400 truncate mt-0.5">{{ $user->email }}</p>
                                 <span class="inline-flex items-center gap-1 mt-1.5 text-xs font-bold
-                                             {{ auth()->user()->role_id == 1
+                                             {{ $isAdmin
                                                 ? 'text-gray-500 bg-gray-100 border-gray-200'
                                                 : 'text-teal-700 bg-teal-50 border-teal-100' }}
                                              px-2 py-0.5 rounded-full border">
-                                    {{ auth()->user()->role_id == 1 ? 'Administrateur' : 'Membre' }}
+                                    {{ $isAdmin ? 'Administrateur' : 'Membre' }}
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Menu items --}}
+                    {{-- Dropdown menu items --}}
                     <div class="py-2">
-                        @if(auth()->user()->role_id == 2)
-                            @foreach([
-                                [route('dashboard.courses.index'), 'Mes vidéos', 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                                [route('dashboard.billing.index'), 'Mon abonnement', 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
-                                [route('dashboard.historique.index'), 'Mes factures', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                            ] as [$href, $label, $path])
-                                <a href="{{ $href }}"
-                                   class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600
-                                          hover:bg-gray-50 hover:text-teal-700 transition-colors duration-150">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/>
-                                    </svg>
-                                    {{ $label }}
-                                </a>
-                            @endforeach
-                        @else
+                        @if($isAdmin)
                             <a href="{{ url('/') }}"
                                class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600
                                       hover:bg-gray-50 hover:text-teal-700 transition-colors duration-150">
@@ -257,6 +262,38 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
                                 </svg>
                                 Site public
+                            </a>
+                        @else
+                            @if($hasAccess)
+                                <a href="{{ route('dashboard.courses.index') }}"
+                                   class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600
+                                          hover:bg-gray-50 hover:text-teal-700 transition-colors duration-150">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Vidéos
+                                </a>
+
+                                <a href="{{ route('dashboard.historique.index') }}"
+                                   class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600
+                                          hover:bg-gray-50 hover:text-teal-700 transition-colors duration-150">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                    Historique de paiements
+                                </a>
+                            @endif
+
+                            <a href="{{ route('dashboard.billing.index') }}"
+                               class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-600
+                                      hover:bg-gray-50 hover:text-teal-700 transition-colors duration-150">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                                </svg>
+                                Mon abonnement
+                                @if(!$hasAccess)
+                                    <span class="ml-auto w-2 h-2 rounded-full bg-amber-400"></span>
+                                @endif
                             </a>
                         @endif
 

@@ -306,7 +306,7 @@
         </div>
     </template>
 
-    @push('js')
+    @push('scripts')
 
         {{-- ── Libraries ── --}}
         <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>

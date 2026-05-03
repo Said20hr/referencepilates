@@ -1,31 +1,132 @@
 <x-guest-layout>
-     <span id="blackOverlay" class="uk-overlay-default uk-position-cover bg-opacity-40 w-full bg-black z-20"></span>
-    <section class="relative flex flex-col content-center items-center justify-center">
-        <img class="absolute top-0 w-full h-full object-cover blur-sm" alt="" src="{{asset('guest/img/photo pour présentation Pilates.webp')}}" uk-svg>
-        <div class="container relative z-30 mx-auto min-h-screen items-center  flex flex-wrap blur-none">
-            <div class="w-full lg:w-8/12 px-4 mx-auto text-center ">
-                    <div class="mt-20">
-                        <h1 class="font-bold text-6xl leading-snug text-white">
-                          Bienvenue à bord
-                        </h1>
-                        <p class="my-12 text-2xl text-white">
-                            Vous êtes abonné au forfait mensuel avec succès
-                        </p>
-                        <div class="flex justify-center items-center gap-8 text-white">
-                            <a href="{{route('dashboard.index')}}" class="text-lg px-4 py-2 m-0 h-fit flex items-center bg-purple-800 rounded-lg active:animate-ping">
-                                <div class="p-2 rounded-full bg-white text-primary w-fit mr-2 hover:scale-110 transition-all">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15.541 19.176">
-                                        <g id="Play" transform="translate(-4.226 -2.412)">
-                                            <path id="Vector" d="M0,17.57V.911A.909.909,0,0,1,1.4.145l13.022,8.33a.909.909,0,0,1,0,1.533L1.4,18.337A.909.909,0,0,1,0,17.57Z" transform="translate(4.58 2.759)" fill="#692bd8" />
-                                            <path id="Vector-2" data-name="Vector" d="M.705,17.918V1.228a.533.533,0,0,1,0-.061c0,.075,0,.012,0-.009.012-.042.023-.084.035-.124-.023.07-.007.012,0-.007S.783.97.8.942.823.912.832.9C.79.956.818.916.83.9.862.872.893.841.928.811.872.86.914.82.933.809L.991.773,1.041.748C1.109.71.989.762,1.057.741,1.1.729,1.144.715,1.188.705c.08-.021-.047-.007,0,0a.659.659,0,0,0,.068,0,.452.452,0,0,1,.056,0s.091.016.038,0L1.39.717a.839.839,0,0,1,.082.026c.061.019.012,0,0,0l.08.042A.247.247,0,0,1,1.575.8l.007,0,.1.063.525.335,2.048,1.31Q5.7,3.437,7.141,4.359q1.529.977,3.061,1.957L12.837,8q.784.5,1.57,1c.052.033.1.066.152.1l.035.021a.008.008,0,0,1,0,0l.052.035c-.054-.042,0,0,.009.012s.047.049.07.073.028.052,0,0c.009.016.021.03.03.047s.026.049.04.075.016.059,0-.007c.014.045.028.087.04.134a.433.433,0,0,1,.009.054c-.014-.089,0,0,0,.016s-.012.164,0,.07a.85.85,0,0,1-.03.134.334.334,0,0,1-.019.052c.023-.073.007-.014,0,0a.516.516,0,0,1-.035.061c-.007.009-.061.084-.012.021a1.417,1.417,0,0,1-.1.105c-.009.009-.052.042,0,0-.019.014-.03.021-.052.035,0,0,0,0,0,0a.214.214,0,0,1-.03.019l-1.2.764L10.95,12.373q-1.515.967-3.028,1.936L4.945,16.214q-1.164.745-2.327,1.488c-.347.223-.691.448-1.041.666-.038.023-.075.045-.115.066.059-.03.016-.007,0,0l-.07.021c-.023.007-.047.009-.07.016.063-.019.035,0,.009,0a1.362,1.362,0,0,1-.138,0c-.066,0,0,0,.012,0-.026,0-.054-.009-.08-.016S1,18.41,1.041,18.427s-.061-.033-.08-.045S.923,18.354.9,18.345c-.045-.021.054.054,0,0-.033-.033-.066-.063-.1-.1.049.054-.009-.016-.026-.04s-.026-.049-.04-.073-.014-.056,0,.007C.729,18.089.712,18.045.7,18c0-.019,0-.063,0,0a.321.321,0,0,0,0-.084.356.356,0,0,0-.352-.352A.359.359,0,0,0,0,17.918a1.262,1.262,0,0,0,1.931,1.069c.087-.054.173-.11.258-.166L3.9,17.728,6.649,15.97q1.557-1,3.117-1.995l2.841-1.816q.956-.612,1.915-1.226l.4-.255a1.365,1.365,0,0,0,.34-.3,1.279,1.279,0,0,0,.155-1.348,1.511,1.511,0,0,0-.6-.6L14.25,8.07,12.108,6.7,9.152,4.807Q7.6,3.816,6.047,2.822L3.452,1.163,2.034.255A1.366,1.366,0,0,0,.973.03,1.283,1.283,0,0,0,0,1.3V17.923a.356.356,0,0,0,.352.352A.367.367,0,0,0,.705,17.918Z" transform="translate(4.226 2.412)" fill="#692bd8" />
-                                        </g>
-                                    </svg>
-                                </div>
-                                Regarder nos vidéos maintenant
-                            </a>
+    <section class="relative w-full min-h-screen bg-cover bg-center flex items-center justify-center py-24"
+             style="background-image: url({{ asset('guest/img/auth.jpg') }});">
+
+        <div class="absolute inset-0 bg-black bg-opacity-60"></div>
+
+        <div class="relative z-10 w-full max-w-4xl mx-auto px-4 py-12">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+                {{-- ── Header ── --}}
+                <div class="px-8 pt-10 pb-6 text-center border-b border-dashed border-gray-200">
+                    <p class="rp-label rp-label--center mb-4">Référence Pilates</p>
+                    <h1 class="rp-heading rp-heading--sm">
+                        Bienvenue dans<br>
+                        <em class="rp-em rp-em--teal">votre nouvelle pratique</em>
+                    </h1>
+                    <p class="rp-body-text rp-body-text--center mt-3 text-sm">
+                        Votre abonnement est activé. Tout est prêt pour commencer.
+                    </p>
+                </div>
+
+                {{-- ── Success badge ── --}}
+                <div class="flex justify-center pt-8 pb-2">
+                    <div class="relative">
+                        <div class="w-20 h-20 rounded-2xl bg-teal-500 flex items-center justify-center shadow-lg shadow-teal-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
                         </div>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-teal-400 rounded-full
+                                     animate-ping opacity-75"></span>
                     </div>
                 </div>
+
+                {{-- ── Body ── --}}
+                <div class="px-8 pt-6 pb-8 border-b border-dashed border-gray-200">
+
+                    {{-- Welcome message --}}
+                    <div class="text-center mb-8">
+                        <h2 class="text-xl font-black text-gray-900 mb-2">
+                            Abonnement activé avec succès !
+                        </h2>
+                        <p class="text-sm text-gray-500 leading-relaxed max-w-lg mx-auto">
+                            Vous bénéficiez de <strong class="text-gray-700">14 jours d'essai gratuit</strong>.
+                            Aucun montant ne sera prélevé avant la fin de cette période.
+                            Vous pouvez annuler à tout moment depuis votre espace membre.
+                        </p>
+                    </div>
+
+                    {{-- What's included --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                        @foreach([
+                            ['icon' => 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                             'title' => 'Accès illimité aux vidéos',
+                             'text'  => 'Toute la bibliothèque Pilates disponible 24h/24'],
+                            ['icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+                             'title' => 'Tous niveaux',
+                             'text'  => 'Débutant, intermédiaire, avancé'],
+                            ['icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+                             'title' => 'Nouvelles vidéos chaque mois',
+                             'text'  => 'Programme enrichi régulièrement'],
+                            ['icon' => 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z',
+                             'title' => 'Support inclus',
+                             'text'  => 'Une question ? Nous sommes là pour vous'],
+                        ] as $item)
+                            <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                <span class="shrink-0 w-9 h-9 rounded-xl bg-teal-50 border border-teal-100
+                                             flex items-center justify-center mt-0.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600"
+                                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-gray-800">{{ $item['title'] }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">{{ $item['text'] }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    {{-- Trial reminder --}}
+                    <div class="flex items-start gap-3 px-4 py-3.5 rounded-xl bg-amber-50 border border-amber-100 mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-xs text-amber-700 font-semibold leading-relaxed">
+                            Votre essai gratuit de 14 jours commence aujourd'hui.
+                            Vous pouvez annuler à tout moment depuis
+                            <strong>Mon abonnement</strong> dans votre espace membre — aucune question posée.
+                        </p>
+                    </div>
+
+                    {{-- CTA --}}
+                    <a href="{{ route('dashboard.courses.index') }}"
+                       class="rp-btn rp-btn--teal rp-btn--full w-full">
+                        <span class="rp-btn__main">Commencer à pratiquer maintenant</span>
+                        <span class="rp-btn__sub">Accédez à toute la bibliothèque de cours</span>
+                    </a>
+                </div>
+
+                {{-- ── Footer links ── --}}
+                <div class="px-8 py-5 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <a href="{{ route('dashboard.billing.index') }}"
+                       class="flex items-center gap-1.5 text-xs font-semibold text-gray-500
+                              hover:text-teal-600 transition-colors duration-150">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none"
+                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        Gérer mon abonnement
+                    </a>
+                    <a href="{{ route('dashboard.calendar') }}"
+                       class="flex items-center gap-1.5 text-xs font-semibold text-gray-500
+                              hover:text-teal-600 transition-colors duration-150">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none"
+                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Voir le calendrier des cours
+                    </a>
+                </div>
+
+            </div>
         </div>
     </section>
 </x-guest-layout>

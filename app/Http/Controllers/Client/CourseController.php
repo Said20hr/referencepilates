@@ -15,28 +15,11 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Foundation\Application|\Illuminate\View\View|object
      */
     public function index()
     {
-        //\Log::info('DASH');
-        // $user = auth()->user();
-        //  $subcount=$user->subs->count();
-        // foreach($user->subs as $subscription){
-        //     // dd($subscription);
-        //     //  $subscription;
-        //     if(!$subscription->status=='canceled'){
-        //         echo 'test it heree';
-        //         if((!is_null($subscription->ends_at) && Carbon::parse($subscription->ends_at)>Carbon::now()) || (!is_null($subscription->trial_ends_at) && Carbon::parse($subscription->trial_ends_at)>Carbon::now())){
-        //             // return $next($request);
-        //             // break;
 
-        //             echo 'in second if';
-        //         }
-        //     }
-        // }
-
-        // die;
         return view('client.courses');
     }
 

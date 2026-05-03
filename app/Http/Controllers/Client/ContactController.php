@@ -5,102 +5,57 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
-use App\Models\Contact;
 use App\Models\User;
 use App\Mail\UserMessage;
 use Illuminate\Support\Facades\Mail;
+
 class ContactController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $messages = Appointment::where('user_id', auth()->user()->id)->get();
-        return view('client.contacts',compact('messages'));
+        $messages = Appointment::where('user_id', auth()->user()->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Count pending (unanswered) messages
+        $pendingCount = $messages->whereNull('answer')->count();
+
+        return view('client.contacts', compact('messages', 'pendingCount'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        $this->validate($request,[
-            'subject' => 'required',
-            'question' => 'required|string',
+        // Block if user already has 2+ unanswered messages
+        $pendingCount = Appointment::where('user_id', auth()->user()->id)
+            ->whereNull('answer')
+            ->count();
+
+        if ($pendingCount >= 2) {
+            return redirect()->route('dashboard.contacts.index')
+                ->with('error_message', 'Vous avez déjà 2 messages en attente de réponse. Merci de patienter que nos coachs vous répondent avant d\'envoyer un nouveau message.');
+        }
+
+        $this->validate($request, [
+            'subject'  => 'required|string|max:120',
+            'question' => 'required|string|max:2000',
         ]);
-        Appointment::create(([
-            'subject' =>  $request->subject,
-            'question' =>  $request->question,
-            'user_id' => auth()->user()->id,
+
+        Appointment::create([
+            'subject'  => $request->subject,
+            'question' => $request->question,
+            'user_id'  => auth()->user()->id,
+        ]);
+
+        // Notify all admins
+        $admins = User::where('role_id', 1)->pluck('email');
+        Mail::to($admins)->send(new UserMessage([
+            'name'     => auth()->user()->name,
+            'email'    => auth()->user()->email,
+            'subject'  => $request->subject,
+            'question' => $request->question,
         ]));
-        $mailInfo = [
-            'name' =>  auth()->user()->name,
-            'email' =>   auth()->user()->email,
-        ];
-        $admin= User::where('role_id','1')->select('email')->get();
-        Mail::to($admin )->send(new UserMessage($mailInfo));
 
-        return redirect()->route('dashboard.contacts.index')->with('success_message', 'Nous avons bien reçu votre message, nous reviendrons vers dans un bref délai');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
+        return redirect()->route('dashboard.contacts.index')
+            ->with('success_message', 'Votre message a bien été envoyé. Saïda ou Cyrille vous répondra sous 24 à 48h.');
     }
 }

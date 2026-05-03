@@ -18,6 +18,7 @@
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.4",
         "maatwebsite/excel": "^3.1",
+        "opcodesio/log-viewer": "^3.24",
         "psr/simple-cache": "^3.0",
         "solution-forest/filament-tree": "^3.1",
         "thomasjohnkane/snooze": "^2.2"

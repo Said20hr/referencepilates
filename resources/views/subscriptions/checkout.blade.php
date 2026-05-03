@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="relative w-full min-h-screen bg-cover bg-center flex items-center justify-center py-24"
-             style="background-image: url({{ asset('guest/img/c81125a9f35e4ad402b39c5e36025be7091c6f3e.jpg') }});">
+             style="background-image: url({{ asset('guest/img/sec2-1.jpg') }});">
 
         <div class="absolute inset-0 bg-black bg-opacity-80"></div>
 
@@ -145,7 +145,7 @@
 
                                 {{-- Card errors --}}
                                 <div id="card-errors"
-                                     class="hidden mb-4 flex items-center gap-2 text-sm font-semibold text-red-600
+                                     class="hidden mb-4 items-center gap-2 text-sm font-semibold text-red-600
                                     bg-red-50 border border-red-100 px-4 py-3 rounded-xl">
                                     <ion-icon name="alert-circle-outline" class="text-base shrink-0"></ion-icon>
                                     <span id="card-errors-text"></span>
@@ -412,47 +412,37 @@
                         <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
                             <div class="px-8 pt-8 pb-5 border-b border-dashed border-teal-100 bg-teal-50">
                                 <div class="flex items-center gap-3 mb-3">
-                        <span class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center shadow-sm shadow-teal-200">
-                            <ion-icon name="checkmark-circle-outline" class="text-white text-xl"></ion-icon>
-                        </span>
+                                    <span class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center shadow-sm shadow-teal-200">
+                                        <ion-icon name="checkmark-circle-outline" class="text-white text-xl"></ion-icon>
+                                    </span>
                                     <div>
                                         <p class="text-xs font-bold uppercase tracking-widest text-teal-600">Abonnement actif</p>
                                         <h2 class="text-xl font-bold text-gray-900">{{ $plan->name }}</h2>
                                     </div>
                                     <span class="ml-auto text-xs font-bold text-teal-700 bg-teal-100
                                      border border-teal-200 px-3 py-1.5 rounded-full">
-                            Actif ✓
-                        </span>
+                                        Actif ✓
+                                    </span>
                                 </div>
-                                @if($subscription->ends_at)
-                                    <p class="text-sm text-teal-700 bg-teal-100 border border-teal-200 rounded-xl px-4 py-3 font-medium">
-                                        Votre abonnement est valable jusqu'au
-                                        <strong>{{ $subscription->ends_at->format('d/m/Y') }}</strong>.
-                                    </p>
-                                @else
-                                    <p class="text-sm text-teal-700 bg-teal-100 border border-teal-200 rounded-xl px-4 py-3 font-medium">
-                                        Votre abonnement se renouvelle automatiquement. Aucune action requise.
-                                    </p>
-                                @endif
+                                <div class="mt-6">
+                                    @if($subscription->ends_at)
+                                        <p class="text-sm text-teal-700 bg-teal-100 border border-teal-200 rounded-xl px-4 py-3 font-medium">
+                                            Votre abonnement est valable jusqu'au
+                                            <strong>{{ $subscription->ends_at->format('d/m/Y') }}</strong>.
+                                        </p>
+                                    @else
+                                        <p class="text-sm text-teal-700 bg-teal-100 border border-teal-200 rounded-xl px-4 py-3 font-medium">
+                                            Votre abonnement se renouvelle automatiquement. Aucune action requise.
+                                        </p>
+                                    @endif
+                                </div>
+
                             </div>
-                            <div class="px-8 py-6 flex flex-col sm:flex-row gap-3">
+                            <div class="px-8 py-2 pb-8 flex flex-col sm:flex-row gap-3">
                                 <a href="{{ route('dashboard.courses.index') }}" class="rp-btn rp-btn--teal flex-1">
                                     <span class="rp-btn__main">Accéder à mes cours</span>
                                     <span class="rp-btn__sub">Profiter de mon abonnement</span>
                                 </a>
-                                <form action="{{ route('dashboard.cancel', $subscription->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Êtes-vous sûr de vouloir résilier votre abonnement ?\nVous conserverez l\'accès jusqu\'à la fin de la période en cours.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-3
-                                       rounded-xl border border-red-100 text-sm font-semibold
-                                       text-red-500 hover:bg-red-50 transition-colors duration-150">
-                                        <ion-icon name="close-circle-outline" class="text-base"></ion-icon>
-                                        Résilier
-                                    </button>
-                                </form>
                             </div>
                         </div>
 
