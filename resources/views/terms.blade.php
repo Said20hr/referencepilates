@@ -9,7 +9,7 @@
                 <p class="rp-label mb-2">Légal</p>
                 <h1 class="rp-heading rp-heading--sm mb-4">Conditions Générales de Vente</h1>
                 <p class="rp-body-text">
-                    Date de dernière mise à jour : <strong>19 juillet 2022</strong>
+                    Date de dernière mise à jour : <strong> juillet 2026</strong>
                 </p>
                 <div class="rp-rule mt-8"></div>
             </div>
@@ -20,7 +20,7 @@
                      TABLE OF CONTENTS — sticky sidebar
                 ══════════════════════════════════════════════ --}}
                 <div class="hidden lg:block">
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6 sticky top-8">
+                    <div class="max-w-7xl mx-auto bg-white rounded-xl border border-gray-100  p-8 xl:p-12">
                         <p class="rp-label mb-5">Sommaire</p>
                         <nav class="flex flex-col gap-1">
                             @foreach([

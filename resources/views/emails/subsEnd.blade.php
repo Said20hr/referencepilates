@@ -1,19 +1,15 @@
 @component('mail::message')
-<p>Hello {{ $mailInfo['firstName'] }},
+    # Bonjour {{ $mailInfo['firstName'] }},
 
-  La date de la fin de votre période d’essai se termine le (date).
+    La date de fin de votre période d’essai est prévue le (date).
 
-  vous désirez rester avec nous pour en savoir plus sur la méthode Pilates et continuer à apprendre aux côtés de
-  professeurs
-  passionnés ?
+    Souhaitez-vous rester avec nous pour en apprendre davantage sur la méthode Pilates et continuer à progresser aux côtés de professeurs passionnés ?
 
-  Aucun problème ! votre abonnement continue et nous vous informons de votre inscription dès à présent au sein de notre
-  plateforme ;)
+    Aucun problème ! Votre abonnement continue, et nous vous confirmons dès à présent votre inscription sur notre plateforme.
 
-  vous pourrez ainsi en apprendre davantage sur la méthode Pilates tout en profitant de conseils personnalisés participant
-  au bien-être de votre corps et de votre esprit !
+    Vous pourrez ainsi approfondir la méthode Pilates tout en bénéficiant de conseils personnalisés contribuant au bien-être de votre corps et de votre esprit.
 
-  Nous restons à votre disposition pour tout renseignement complémentaire.
+    Nous restons à votre disposition pour tout renseignement complémentaire.
 
-  L’équipe {{ config('app.name') }}</p>
+    L’équipe {{ config('app.name') }}
 @endcomponent

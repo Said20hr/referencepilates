@@ -36,4 +36,8 @@ class Plan extends Model
     {
         return $this->hasMany(Payment::class);
     }
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class, 'stripe_price', 'stripe_id');
+    }
 }

@@ -100,9 +100,9 @@
     <div class="rp-footer__bottom">
         <div class="container mx-auto px-6 xl:px-0 rp-footer__bottom-inner">
             <div class="rp-footer__bottom-links">
-                <a href="{{ route('policy.show') }}" target="_blank" class="rp-footer__bottom-link">Mentions légales</a>
+                <a href="{{ route('policy') }}" target="_blank" class="rp-footer__bottom-link">Mentions légales</a>
                 <span class="rp-footer__bottom-sep">·</span>
-                <a href="{{ route('terms.show') }}"  target="_blank" class="rp-footer__bottom-link">Conditions générales de vente</a>
+                <a href="{{ route('terms') }}"  target="_blank" class="rp-footer__bottom-link">Conditions générales de vente</a>
             </div>
             <p class="rp-footer__copyright">
                 © <span id="get-current-year"></span> Référence Pilates. Tous droits réservés.

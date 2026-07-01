@@ -1,68 +1,96 @@
 <x-guest-layout>
-    <section class="relative w-full h-full bg-cover bg-right xl:py-40 lg:py-40 py-28 min-h-screen"
-             style="background-image: url({{asset('guest/img/back.svg')}});">
-        <div class="absolute top-0 w-full h-full bg-gray-900 bg-opacity-40 bg-left bg-no-repeat  backdrop-blur-sm"></div>
-        <div class="absolute top-0 w-full h-full bg-full bg-no-repeat "></div>
-        <div class="container mx-auto h-full px-20">
-            <div class="flex content-center items-start justify-center h-full">
-                <div class="w-full xl:w-1/3">
-                    <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-2xl bg-white rounded-xl">
-                        <div class="px-8 py-6">
-                            <div x-data="{ recovery: false }">
-            <div class="mb-4 text-sm text-gray-600" x-show="! recovery">
-                {{ __('Please confirm access to your account by entering the authentication code provided by your authenticator application.') }}
-            </div>
+    <section class="relative w-full min-h-screen bg-cover bg-center flex items-center justify-center py-24"
+             style="background-image: url({{asset('guest/img/auth.jpg')}});">
 
-            <div class="mb-4 text-sm text-gray-600" x-show="recovery">
-                {{ __('Please confirm access to your account by entering one of your emergency recovery codes.') }}
-            </div>
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
 
-            <x-validation-errors class="mb-4" />
+        <div class="relative z-10 w-full max-w-md mx-auto px-4 py-12">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden" x-data="{ recovery: false }">
 
-            <form method="POST" action="{{ route('two-factor.login') }}">
-                @csrf
-
-                <div class="mt-4" x-show="! recovery">
-                    <x-label for="code" value="{{ __('Code') }}" />
-                    <x-input id="code" class="block mt-1 w-full" type="text" inputmode="numeric" name="code" autofocus x-ref="code" autocomplete="one-time-code" />
+                {{-- Header --}}
+                <div class="px-8 pt-10 pb-6 text-center border-b border-dashed border-gray-200">
+                    <p class="rp-label rp-label--center mb-4">Espace membre</p>
+                    <h1 class="rp-heading rp-heading--sm">
+                        Vérification en<br>
+                        <em class="rp-em rp-em--teal">deux étapes</em>
+                    </h1>
+                    <p class="rp-body-text rp-body-text--center mt-3 text-sm" x-show="! recovery">
+                        Saisissez le code généré par votre application d'authentification.
+                    </p>
+                    <p class="rp-body-text rp-body-text--center mt-3 text-sm" x-show="recovery" style="display:none;">
+                        Saisissez l'un de vos codes de récupération.
+                    </p>
                 </div>
 
-                <div class="mt-4" x-show="recovery">
-                    <x-label for="recovery_code" value="{{ __('Recovery Code') }}" />
-                    <x-input id="recovery_code" class="block mt-1 w-full" type="text" name="recovery_code" x-ref="recovery_code" autocomplete="one-time-code" />
-                </div>
+                {{-- Form --}}
+                <div class="px-8 py-8">
+                    <x-validation-errors class="mb-5"/>
 
-                <div class="flex items-center justify-end mt-4">
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="! recovery"
-                                    x-on:click="
-                                        recovery = true;
-                                        $nextTick(() => { $refs.recovery_code.focus() })
-                                    ">
-                        {{ __('Use a recovery code') }}
-                    </button>
+                    <form method="POST" action="{{ route('two-factor.login') }}">
+                        @csrf
 
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="recovery"
-                                    x-on:click="
-                                        recovery = false;
-                                        $nextTick(() => { $refs.code.focus() })
-                                    ">
-                        {{ __('Use an authentication code') }}
-                    </button>
-
-                    <x-button class="ml-4">
-                        {{ __('Log in') }}
-                    </x-button>
-                </div>
-            </form>
-        </div>
+                        {{-- OTP code --}}
+                        <div class="mb-5" x-show="! recovery">
+                            <label for="code"
+                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                Code d'authentification
+                            </label>
+                            <input id="code"
+                                   type="text"
+                                   inputmode="numeric"
+                                   name="code"
+                                   autofocus
+                                   x-ref="code"
+                                   autocomplete="one-time-code"
+                                   placeholder="000 000"
+                                   class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-lg text-gray-700
+                                          placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400
+                                          transition-colors duration-150 font-mono tracking-widest text-center"/>
                         </div>
-                    </div>
+
+                        {{-- Recovery code --}}
+                        <div class="mb-5" x-show="recovery" style="display:none;">
+                            <label for="recovery_code"
+                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                Code de récupération
+                            </label>
+                            <input id="recovery_code"
+                                   type="text"
+                                   name="recovery_code"
+                                   x-ref="recovery_code"
+                                   autocomplete="one-time-code"
+                                   placeholder="xxxxx-xxxxx"
+                                   class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-lg text-gray-700
+                                          placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400
+                                          transition-colors duration-150 font-mono tracking-widest text-center"/>
+                        </div>
+
+                        {{-- Toggle link --}}
+                        <div class="mb-7 text-right">
+                            <button type="button"
+                                    x-show="! recovery"
+                                    x-on:click="recovery = true; $nextTick(() => { $refs.recovery_code.focus() })"
+                                    class="text-xs font-semibold text-gray-400 hover:text-gray-700 transition-colors duration-150 uppercase tracking-wider">
+                                Utiliser un code de récupération
+                            </button>
+                            <button type="button"
+                                    x-show="recovery" style="display:none;"
+                                    x-on:click="recovery = false; $nextTick(() => { $refs.code.focus() })"
+                                    class="text-xs font-semibold text-gray-400 hover:text-gray-700 transition-colors duration-150 uppercase tracking-wider">
+                                Utiliser un code d'authentification
+                            </button>
+                        </div>
+
+                        <a href="#" onclick="this.closest('form').submit(); return false;"
+                           class="rp-btn rp-btn--teal rp-btn--full cursor-pointer">
+                            <span class="rp-btn__main">Se connecter</span>
+                            <span class="rp-btn__sub">Validez votre identité pour continuer</span>
+                        </a>
+                        <button type="submit" class="sr-only">Submit</button>
+                    </form>
                 </div>
+
             </div>
-        </div>
         </div>
     </section>
 </x-guest-layout>
-

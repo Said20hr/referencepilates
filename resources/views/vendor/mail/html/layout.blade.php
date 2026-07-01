@@ -30,14 +30,12 @@
                         <div style="height:3px; background:linear-gradient(90deg,#5a9e96 0%,#c8a96a 50%,#5a9e96 100%); font-size:0; line-height:0;">&nbsp;</div>
 
                         {{-- Logo block --}}
-                        <div style="padding:28px 48px 24px;">
-                            {{-- Wordmark --}}
-                            <div style="font-family:'Cinzel',Georgia,'Times New Roman',serif; font-size:9px; letter-spacing:6px; text-transform:uppercase; color:rgba(255,255,255,0.4); margin:0 0 4px 0;">
-                                Référence
-                            </div>
-                            <div style="font-family:'Cinzel',Georgia,'Times New Roman',serif; font-size:26px; font-weight:400; color:#ffffff; letter-spacing:8px; margin:0 0 16px 0;">
-                                Pilates
-                            </div>
+                        <div style="padding:32px 48px 24px;">
+                            <img src="https://referencepilates.com/clients/assets/images/logo/Logo-blanc.svg"
+                                 alt="Référence Pilates"
+                                 width="180"
+                                 style="display:block; margin:0 auto 16px auto; width:180px; max-width:180px; height:auto;"/>
+
                             {{-- Gold rule --}}
                             <div style="width:36px; height:1px; background-color:#c8a96a; margin:0 auto 16px auto; font-size:0; line-height:0;">&nbsp;</div>
                             {{-- Tagline --}}
@@ -101,39 +99,39 @@
                     </td>
                 </tr>
 
-                {{-- ── Social links ── --}}
+                {{-- ── Social links — text-based, no external images ── --}}
                 <tr>
                     <td style="background-color:#f5f0eb; padding:18px 48px; text-align:center; border-top:1px solid #e8ddd0;">
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:#a8998f; margin:0 0 12px 0;">
+                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:#a8998f; margin:0 0 14px 0;">
                             Suivez-nous
                         </div>
                         <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">
                             <tr>
-                                {{-- Instagram --}}
-                                <td style="padding:0 6px;">
-                                    <a href="https://instagram.com/referencepilates"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none; line-height:36px; vertical-align:middle;">
-                                        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png"
-                                             width="18" height="18" alt="Instagram"
-                                             style="display:inline-block; vertical-align:middle; margin-top:9px; filter:brightness(0) invert(1);">
-                                    </a>
-                                </td>
                                 {{-- Facebook --}}
                                 <td style="padding:0 6px;">
-                                    <a href="https://facebook.com/referencepilates"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none; line-height:36px; vertical-align:middle;">
-                                        <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png"
-                                             width="18" height="18" alt="Facebook"
-                                             style="display:inline-block; vertical-align:middle; margin-top:9px; filter:brightness(0) invert(1);">
+                                    <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank"
+                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
+                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
+                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:16px; font-weight:bold; color:#ffffff; line-height:36px;">f</td></tr>
+                                        </table>
+                                    </a>
+                                </td>
+                                {{-- Instagram --}}
+                                <td style="padding:0 6px;">
+                                    <a href="https://www.instagram.com/reference_pilates/" target="_blank"
+                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
+                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
+                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:15px; font-weight:bold; color:#ffffff; line-height:36px;">IG</td></tr>
+                                        </table>
                                     </a>
                                 </td>
                                 {{-- YouTube --}}
                                 <td style="padding:0 6px;">
-                                    <a href="https://youtube.com/@referencepilates"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none; line-height:36px; vertical-align:middle;">
-                                        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png"
-                                             width="18" height="18" alt="YouTube"
-                                             style="display:inline-block; vertical-align:middle; margin-top:9px; filter:brightness(0) invert(1);">
+                                    <a href="https://www.youtube.com/channel/UCl--KCCs02eYZ2iS0bSKLDA" target="_blank"
+                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
+                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
+                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:14px; font-weight:bold; color:#ffffff; line-height:36px;">▶</td></tr>
+                                        </table>
                                     </a>
                                 </td>
                             </tr>
@@ -146,14 +144,14 @@
                     <td class="rp-pad"
                         style="padding:16px 48px 22px; text-align:center; background-color:#f0ebe4;">
                         <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 4px 0;">
-                            © {{ date('Y') }} Référence Pilates &nbsp;·&nbsp; Tours, France
+                            © {{ date('Y') }} Référence Pilates &nbsp;·&nbsp; Saint-Avertin, Tours, France
                         </div>
                         <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 12px 0;">
-                            <a href="#" style="color:#9a8b82; text-decoration:none;">Se désabonner</a>
+                            <a href="{{ route('policy') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">Mentions légales</a>
                             &nbsp;·&nbsp;
-                            <a href="#" style="color:#9a8b82; text-decoration:none;">Confidentialité</a>
+                            <a href="{{ route('terms') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">CGV</a>
                             &nbsp;·&nbsp;
-                            <a href="https://referencepilates.com" style="color:#9a8b82; text-decoration:none;">referencepilates.com</a>
+                            <a href="{{ route('home') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">referencepilates.com</a>
                         </div>
                         <div style="font-family:'Cinzel',Georgia,'Times New Roman',serif; font-size:9px; letter-spacing:4px; color:#c8a96a; text-transform:uppercase;">
                             Référence Pilates

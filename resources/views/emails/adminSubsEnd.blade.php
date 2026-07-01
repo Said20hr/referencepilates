@@ -1,17 +1,15 @@
 @component('mail::message')
+    # Bonjour {{ $mailInfo['firstName'] ?? '' }},
 
-<p>Bonjour {{ $mailInfo['adminFirstName'] }},
+    Bienvenue dans la newsletter de référence Pilates !
 
-  ({{ $mailInfo['firstName'] }}, {{ $mailInfo['lastName'] }}, {{ $mailInfo['email'] }}) termine sa
-  sa période d’essai au (date) et s’apprête à commencer son abonnement au sein
-  de
-  notre plateforme Référence Pilates.
+    Nous sommes ravis que vous ayez rejoint notre club privé référence Pilates.
 
-  Il s’agit alors de débuter son abonnement, s’il vous plaît !
+    En vous inscrivant à notre newsletter, vous serez informé en avant-première des dernières nouveautés de notre plateforme.
 
-  Merci encore, nous restons disponibles pour tout renseignement complémentaire.
+    L’occasion de découvrir nos évolutions, nos mises à jour, ainsi que les dernières tendances Pilates !
 
-  L’équipe {{ config('app.name') }}</p>
+    Bienvenue à vous et à très bientôt !
 
-
+    L’équipe {{ config('app.name') }}
 @endcomponent

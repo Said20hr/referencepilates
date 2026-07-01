@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Video extends Model
 {
     use HasFactory;
+
     protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords',];
 
     public function category()

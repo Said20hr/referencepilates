@@ -1,20 +1,22 @@
 @component('mail::message')
-<div class="text-center">
-    <p>Bonjour Admin,
+    # Bonjour Admin,
 
-        Informations de l'utilisateur: 
-        
-         {{ $mailInfo['firstName'] }},
-         
-         {{
-        $mailInfo['lastName'] }}, 
-        {{ $mailInfo['email'] }} 
-        {{ $mailInfo['phone'] }} 
-        -------------------------------------------------------------------------------------------------------
-        Sujet: {{ $mailInfo['subject'] }} 
-        Votre Question: {!! $mailInfo['question'] !!}
+    ## Informations de l'utilisateur
 
-        L’équipe {{ config('app.name') }}</p>
-</div>
+    - **Prénom :** {{ $mailInfo['firstName'] }}
+    - **Nom :** {{ $mailInfo['lastName'] }}
+    - **Email :** {{ $mailInfo['email'] }}
+    - **Téléphone :** {{ $mailInfo['phone'] }}
 
+    ---
+
+    - **Sujet :** {{ $mailInfo['subject'] }}
+
+    ## Question
+
+    {{ $mailInfo['question'] }}
+
+    ---
+
+    L’équipe {{ config('app.name') }}
 @endcomponent

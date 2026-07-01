@@ -45,7 +45,9 @@ Route::get('/', [HomePageController::class, 'index'])->name('home');
 Route::get('/contactez-nous', [HomePageController::class, 'contact'])->name('contact');
 Route::get('/qui-sommes-nous', [HomePageController::class, 'AboutUs'])->name('who-we-are');
 Route::get('videos', [CoursesController::class, 'index'])->name('videos');
-
+Route::view('/terms',   'client/terms')->name('terms');
+Route::view('/privacy', 'client/privacy')->name('privacy');
+Route::view('/policy', 'client/policy')->name('policy');
 Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
 
 /*
@@ -92,7 +94,6 @@ Route::middleware([
         // ── Subscription management ───────────────────────────────────────
         Route::resource('subscription', Subscription::class);
         Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
-        Route::delete('/cancel/paypal/{plan}', [Subscription::class, 'cancelPaypal'])->name('cancel.paypal');
         Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
 
         // ── Billing (card update, invoice history) ────────────────────────
@@ -138,8 +139,6 @@ Route::middleware([
         Route::delete('/calendar/{calendar}', [Calendar::class, 'destroy'])->name('calendar.destroy');
 
         // ── Static pages ──────────────────────────────────────────────────
-        Route::view('/terms',   'client/terms')->name('terms');
-        Route::view('/privacy', 'client/privacy')->name('privacy');
         Route::view('/help',    'client/help')->name('help');
         Route::view('/faq',     'client/faq')->name('faq');
     });

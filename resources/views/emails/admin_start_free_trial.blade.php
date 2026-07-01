@@ -1,17 +1,9 @@
 @component('mail::message')
-<div class="text-center">
-    <p>Bonjour {{ $mailInfo['adminFirstName'] }},
+    # Bonjour {{ $mailInfo['adminFirstName'] }},
 
-        Nous avons le plaisir de t'informer qu’un nouveau client ({{ $mailInfo['firstName'] }}, {{
-        $mailInfo['lastName'] }}, {{ $mailInfo['email'] }}) vient de commencer la
-        période
-        d’essai gratuite.
+    Nous avons le plaisir de vous informer qu’un nouveau client {{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) vient de débuter sa période d’essai gratuite.
 
-        <!-- Il s’agit alors de l’inscrire sur la plateforme. -->
+    Merci, nous restons disponibles pour tout renseignement complémentaire.
 
-        Merci, nous restons disponibles pour tout renseignement complémentaire.
-
-        L’équipe {{ config('app.name') }}</p>
-</div>
-
+    L’équipe {{ config('app.name') }}
 @endcomponent

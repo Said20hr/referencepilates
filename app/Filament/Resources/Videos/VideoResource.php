@@ -5,31 +5,337 @@ namespace App\Filament\Resources\Videos;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
 use App\Filament\Resources\Videos\Pages\EditVideo;
 use App\Filament\Resources\Videos\Pages\ListVideos;
-use App\Filament\Resources\Videos\Schemas\VideoForm;
-use App\Filament\Resources\Videos\Tables\VideosTable;
+use App\Models\Category;
 use App\Models\Video;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Columns\ViewColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
+use UnitEnum;
 
 class VideoResource extends Resource
 {
     protected static ?string $model = Video::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFilm;
 
-    protected static ?string $recordTitleAttribute = 'Video';
+    protected static ?string $recordTitleAttribute = 'title';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Contenu';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Vidéos';
+
+    protected static ?string $modelLabel = 'vidéo';
+
+    protected static ?string $pluralModelLabel = 'vidéos';
+
+    /**
+     * Nombre de niveaux affichés dans la pile de catégories.
+     */
+    public const MAX_LEVELS = 3;
+
+    /**
+     * Remonte la chaîne de catégories (de la catégorie elle-même jusqu'à la racine),
+     * puis la retourne dans l'ordre racine → feuille.
+     */
+    public static function getCategoryChain(?Category $category): array
+    {
+        $chain = [];
+
+        while ($category) {
+            $chain[] = $category->name;
+            $category = $category->parent;
+        }
+
+        return array_reverse($chain);
+    }
+
+    /**
+     * Construit la liste des catégories avec indentation pour
+     * distinguer visuellement les catégories principales des sous-catégories.
+     */
+    /**
+     * Construit la liste des catégories avec icônes Heroicon et couleurs par niveau.
+     */
+    protected static function getCategoryOptions(): array
+    {
+        $categories = Category::query()
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'parent_id']);
+
+        $colors = ['#f43f5e', '#14b8a6', '#0ea5e9', '#8b5cf6', '#f59e0b'];
+
+        // Icône Heroicon "arrow-right" (outline) en SVG brut
+        $arrowIcon = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%s" style="width:14px;height:14px;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"/></svg>';
+
+        $options = [];
+
+        $buildTree = function ($parentId, $depth) use (&$buildTree, &$options, $categories, $colors, $arrowIcon) {
+            foreach ($categories->where('parent_id', $parentId) as $category) {
+                $color = $colors[$depth % count($colors)];
+                $leftSpacing = $depth * 22; // pixels d'indentation par niveau
+                $icon = sprintf($arrowIcon, $color);
+
+                $options[$category->id] = '<span style="display:inline-flex;align-items:center;gap:8px;padding:6px 4px;margin-left:' . $leftSpacing . 'px;color:' . $color . ';font-weight:600;">'
+                    . ($depth > 0 ? $icon : '')
+                    . '<span>' . e($category->name) . '</span>'
+                    . '</span>';
+
+                $buildTree($category->id, $depth + 1);
+            }
+        };
+
+        $buildTree(null, 0);
+
+        return $options;
+    }
 
     public static function form(Schema $schema): Schema
     {
-        return VideoForm::configure($schema);
+        return $schema
+            ->columns(1)
+            ->components([
+                Tabs::make('Vidéo')
+                    ->columnSpanFull()
+                    ->tabs([
+
+                        Tab::make('Général')
+                            ->icon(Heroicon::OutlinedInformationCircle)
+                            ->schema([
+                                Section::make('Informations principales')
+                                    ->columns(1)
+                                    ->schema([
+                                        TextInput::make('title')
+                                            ->label('Titre')
+                                            ->required()
+                                            ->maxLength(255)
+                                            ->unique(ignoreRecord: true)
+                                            ->validationMessages([
+                                                'unique' => 'Ce titre est déjà utilisé par une autre vidéo. Veuillez en choisir un différent.',
+                                            ])
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function ($state, callable $set) {
+                                                $set('slug', Str::slug($state));
+                                            })
+                                            ->helperText('Le titre affiché sur la page de la vidéo et dans les listes. Le slug est généré automatiquement à partir de ce titre.'),
+
+                                        Hidden::make('slug')
+                                            ->required()
+                                            ->unique(ignoreRecord: true),
+
+                                        Select::make('category_id')
+                                            ->label('Catégorie')
+                                            ->options(fn () => self::getCategoryOptions())
+                                            ->allowHtml()
+                                            ->required()
+                                            ->searchable()
+                                            ->native(false)
+                                            ->helperText('Choisissez le niveau exact auquel appartient la vidéo : catégorie principale, sous-catégorie, ou sous-sous-catégorie.'),
+
+                                        Select::make('tags')
+                                            ->label('Tags')
+                                            ->relationship('tags', 'name')
+                                            ->multiple()
+                                            ->searchable()
+                                            ->preload()
+                                            ->helperText('Mots-clés associés à la vidéo, utilisés pour la recherche et les suggestions.'),
+
+                                        TextInput::make('vimeo_link')
+                                            ->label('Lien Vimeo')
+                                            ->required()
+                                            ->url()
+                                            ->regex('/^https:\/\/(www\.)?vimeo\.com\/[0-9]+(\/[a-zA-Z0-9]+)?$/')
+                                            ->validationMessages([
+                                                'regex' => 'Le lien doit être une URL Vimeo valide, ex : https://vimeo.com/123456789.',
+                                            ])
+                                            ->helperText('URL complète de la vidéo hébergée sur Vimeo.'),
+
+                                        TextInput::make('duration')
+                                            ->label('Durée')
+                                            ->required()
+                                            ->regex('/^([0-9]{1,2}):([0-5][0-9])$/')
+                                            ->validationMessages([
+                                                'regex' => 'La durée doit être au format minutes:secondes, ex : 12:45.',
+                                            ])
+                                            ->placeholder('12:45')
+                                            ->helperText('Durée de la vidéo au format mm:ss.'),
+                                    ]),
+
+                                Section::make('Visibilité')
+                                    ->columns(2)
+                                    ->schema([
+                                        Toggle::make('available')
+                                            ->label('Disponible')
+                                            ->onIcon('heroicon-m-check')
+                                            ->offIcon('heroicon-m-x-mark')
+                                            ->onColor('success')
+                                            ->offColor('danger')
+                                            ->helperText('Si désactivé, la vidéo est masquée du site mais reste dans l\'administration.'),
+
+                                        Toggle::make('new')
+                                            ->label('Nouveauté')
+                                            ->onIcon('heroicon-m-sparkles')
+                                            ->onColor('warning')
+                                            ->helperText('Affiche un badge "Nouveau" sur la vidéo pendant la période définie par le site.'),
+                                    ]),
+                            ]),
+
+                        Tab::make('Contenu')
+                            ->icon(Heroicon::OutlinedDocumentText)
+                            ->schema([
+                                FileUpload::make('image')
+                                    ->label('Image de couverture')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->maxSize(4096)
+                                    ->directory('videos')
+                                    ->helperText('Format JPG, PNG ou WEBP. Taille maximale 4 Mo. Cette image sert de miniature sur le site.'),
+
+                                Textarea::make('excerpt')
+                                    ->label('Extrait / Résumé')
+                                    ->required()
+                                    ->maxLength(300)
+                                    ->rows(3)
+                                    ->helperText('Court résumé affiché dans les listes de vidéos. 300 caractères maximum.'),
+
+                                RichEditor::make('body')
+                                    ->label('Description complète')
+                                    ->required()
+                                    ->columnSpanFull()
+                                    ->helperText('Description détaillée affichée sur la page de la vidéo. Mise en forme riche disponible.'),
+                            ]),
+
+                        Tab::make('SEO')
+                            ->icon(Heroicon::OutlinedMagnifyingGlass)
+                            ->schema([
+                                Section::make('Référencement')
+                                    ->description('Ces champs influencent l\'affichage de la vidéo dans les moteurs de recherche.')
+                                    ->columns(1)
+                                    ->schema([
+                                        TextInput::make('seo_title')
+                                            ->label('Titre SEO')
+                                            ->maxLength(60)
+                                            ->helperText('Titre affiché dans les résultats Google. 60 caractères maximum recommandé.'),
+
+                                        Textarea::make('meta_description')
+                                            ->label('Méta description')
+                                            ->maxLength(160)
+                                            ->rows(2)
+                                            ->helperText('Description affichée sous le titre dans les résultats Google. 160 caractères maximum recommandé.'),
+
+                                        TextInput::make('meta_keywords')
+                                            ->label('Mots-clés SEO')
+                                            ->maxLength(255)
+                                            ->helperText('Mots-clés séparés par des virgules, ex : pilates, renforcement, débutant.'),
+                                    ]),
+                            ]),
+                    ]),
+            ]);
     }
 
     public static function table(Table $table): Table
     {
-        return VideosTable::configure($table);
+        return $table
+            ->columns([
+                ImageColumn::make('image')
+                    ->label('Image')
+                    ->square(),
+
+                TextColumn::make('title')
+                    ->label('Titre')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('semibold')
+                    ->wrap()
+                    ->limit(30),
+
+                ViewColumn::make('category_stack')
+                    ->label('Catégorie et Ancêtres')
+                    ->view('filament.tables.columns.category-stack'),
+
+                ToggleColumn::make('available')
+                    ->label('Disponible')
+                    ->onColor('success')
+                    ->offColor('danger'),
+
+                TextColumn::make('duration')
+                    ->label('Durée')
+                    ->icon('heroicon-o-clock')
+                    ->iconPosition('before')
+                    ->color('gray'),
+
+                TextColumn::make('seen_count')
+                    ->label('Vues')
+                    ->state(fn (Video $record): int => $record->users()->wherePivot('seen', 1)->count())
+                    ->badge()
+                    ->icon('heroicon-o-eye')
+                    ->color('warning'),
+
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->color('gray'),
+
+                TextColumn::make('created_at')
+                    ->label('Ajoutée le')
+                    ->dateTime('d/m/Y')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                SelectFilter::make('category_id')
+                    ->label('Catégorie')
+                    ->options(fn () => self::getCategoryOptions())
+                    ->searchable(),
+
+                TernaryFilter::make('available')
+                    ->label('Disponibilité')
+                    ->placeholder('Toutes')
+                    ->trueLabel('Disponibles')
+                    ->falseLabel('Indisponibles'),
+            ])
+            ->recordActions([
+                EditAction::make()
+                    ->label('Éditer')
+                    ->modalHeading('Modifier la vidéo')
+                    ->modalDescription('Êtes-vous sûr de vouloir mettre à jour cette vidéo ? Les modifications seront visibles immédiatement sur le site si elle est disponible.')
+                    ->modalSubmitActionLabel('Oui, confirmer la mise à jour'),
+                DeleteAction::make()
+                    ->label('Supprimer')
+                    ->modalHeading('Supprimer la vidéo')
+                    ->modalDescription('Êtes-vous sûr de vouloir supprimer cette vidéo ? Cette action est irréversible.')
+                    ->modalSubmitActionLabel('Oui, supprimer'),
+            ])
+            ->toolbarActions([
+                DeleteBulkAction::make(),
+            ]);
     }
 
     public static function getRelations(): array
@@ -42,9 +348,9 @@ class VideoResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListVideos::route('/'),
+            'index'  => ListVideos::route('/'),
             'create' => CreateVideo::route('/create'),
-            'edit' => EditVideo::route('/{record}/edit'),
+            'edit'   => EditVideo::route('/{record}/edit'),
         ];
     }
 }

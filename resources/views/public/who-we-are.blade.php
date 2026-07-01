@@ -8,16 +8,58 @@
     <div class="rp-videos-hero rp-about-hero">
         <img src="{{ asset('guest/img/hero.png') }}"
              alt="Qui sommes-nous" class="rp-videos-hero__bg">
-        <div class="rp-videos-hero__overlay"></div>
+        <div class="absolute inset-0 bg-black/55"></div>
         <div class="rp-grain"></div>
         <div class="container relative z-10 mx-auto px-6 xl:px-0 text-center xl:py-16">
-            <p class="rp-label rp-label--center mb-4" style="color:black;">Notre histoire</p>
-            <h1 class="rp-videos-hero__title">
-                À propos de<br><em class="rp-em">Référence Pilates</em>
+            <p class="rp-label rp-label--center mb-4" style="color:#e8dfd5;">Notre histoire</p>
+            <h1 class="rp-videos-hero__title" style="color:#fff;">
+                À propos de<br><em class="rp-em" style="color:#90cdc5;">Référence Pilates</em>
             </h1>
-            <p class="rp-videos-hero__desc">
+            <p class="rp-videos-hero__desc" style="color:rgba(255,255,255,0.85);">
                 Nous accompagnons chaque personne vers une pratique plus consciente,<br>plus forte et plus équilibrée.
             </p>
+
+            {{-- ══════ Conditional pricing + CTA ══════ --}}
+            @guest
+                <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
+                            backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
+                    <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                    <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
+                    <span class="w-px h-6 bg-white/25"></span>
+                    <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">14 jours offerts</span>
+                </div>
+
+                <div class="flex justify-center mt-6">
+                    <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                        <span class="rp-btn__main">Commencer dès maintenant</span>
+                    </a>
+                </div>
+
+            @else
+                @php
+                    $user         = auth()->user();
+                    $hasActiveSub = $user->subscribed($plan->stripe_name ?? '') ?? false;
+                @endphp
+
+                @unless($hasActiveSub)
+                    <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
+                                backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
+                        <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                        <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
+                        <span class="w-px h-6 bg-white/25"></span>
+                        <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">Accès illimité</span>
+                    </div>
+
+                    <div class="flex justify-center mt-6">
+                        <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                            <span class="rp-btn__main">S'abonner maintenant</span>
+                        </a>
+                    </div>
+                @endunless
+            @endguest
+
         </div>
     </div>
 
@@ -31,20 +73,15 @@
                     <div class="rp-about-split__text">
                         <p class="rp-label mb-4">Notre philosophie</p>
                         <h2 class="rp-heading rp-heading--xl mb-6">Notre approche<br>du mouvement</h2>
-                        <div class="rp-about-bullets">
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Nous croyons en un Pilates fondé sur la précision, la compréhension et le respect de l'intégrité physique.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Chaque séance est conçue pour renforcer les muscles profonds, améliorer l'alignement et développer une conscience corporelle durable.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Notre objectif n'est pas seulement de vous faire bouger, mais de vous apprendre à bouger mieux.</p>
-                            </div>
-                        </div>
+                        <p class="rp-body-text mb-4">
+                            Nous croyons en un Pilates fondé sur la précision, la compréhension et le respect de
+                            l'intégrité physique. Chaque séance est conçue pour renforcer les muscles profonds,
+                            améliorer l'alignement et développer une conscience corporelle durable.
+                        </p>
+                        <p class="rp-body-text">
+                            Notre objectif n'est pas seulement de vous faire bouger, mais de vous apprendre à
+                            bouger mieux.
+                        </p>
                     </div>
                     <div class="rp-about-split__img-wrap">
                         <img src="{{ asset('guest/img/sec2-1.jpg') }}"
@@ -85,37 +122,33 @@
                     <div class="rp-about-coach__text">
                         <p class="rp-label mb-3">Instructeur</p>
                         <h2 class="rp-heading rp-heading--xl mb-6">
-                            Cyrille…<br>L'exigence du<br>mouvement juste
+                            Cyrille est là<br>pour vous guider<br>vers le bon geste
                         </h2>
-                        <div class="rp-about-bullets">
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Diplômé d'État depuis 1994, Cyrille a consacré sa vie professionnelle à l'étude du corps, de l'anatomie et de la performance physique.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Formateur Pilates depuis 2007, il transmet la méthode originelle avec rigueur, pédagogie et exigence, en veillant à ce que chaque pratiquant trouve l'adaptation qui respecte son intégrité physique.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Son approche allie précision, compréhension et progression intelligente.</p>
-                            </div>
-                        </div>
+                        <p class="rp-body-text mb-4">
+                            Diplômé d'État depuis 1994, Cyrille a consacré sa vie professionnelle à l'étude du
+                            corps, de l'anatomie et de la performance physique. Formateur Pilates depuis 2007, il
+                            transmet la méthode originelle avec rigueur, pédagogie et exigence, en veillant à ce
+                            que chaque pratiquant trouve l'adaptation qui respecte son intégrité physique.
+                        </p>
+                        <p class="rp-body-text">
+                            Son approche allie précision, compréhension et progression intelligente — toujours à
+                            vos côtés, séance après séance.
+                        </p>
                     </div>
                     <div class="rp-about-coach__visual">
                         <div class="rp-about-coach__photo-wrap">
                             <img src="{{ asset('/guest/img/coaches/cyrille.webp') }}"
                                  alt="Cyrille" class="rp-about-coach__photo">
                         </div>
-                        <div class="rp-about-badge rp-about-badge--tl">
+                        <div class="rp-about-badge rp-about-badge--tl rp-about-badge--float-1">
                             <span class="rp-about-badge__icon">⭐</span>
                             <span>Exigence &amp; précision</span>
                         </div>
-                        <div class="rp-about-badge rp-about-badge--tr">
+                        <div class="rp-about-badge rp-about-badge--tr rp-about-badge--float-2">
                             <span class="rp-about-badge__icon">📚</span>
                             <span>Pédagogie claire</span>
                         </div>
-                        <div class="rp-about-badge rp-about-badge--bl">
+                        <div class="rp-about-badge rp-about-badge--bl rp-about-badge--float-3">
                             <span class="rp-about-badge__icon">🎯</span>
                             <span>Adaptation personnalisée</span>
                         </div>
@@ -134,15 +167,15 @@
                             <img src="{{ asset('/guest/img/coaches/Saida.webp') }}"
                                  alt="Saïda" class="rp-about-coach__photo">
                         </div>
-                        <div class="rp-about-badge rp-about-badge--tl">
+                        <div class="rp-about-badge rp-about-badge--tl rp-about-badge--float-2">
                             <span class="rp-about-badge__icon">✅</span>
                             <span>Adaptation à chaque niveau</span>
                         </div>
-                        <div class="rp-about-badge rp-about-badge--tr">
+                        <div class="rp-about-badge rp-about-badge--tr rp-about-badge--float-1">
                             <span class="rp-about-badge__icon">🎧</span>
                             <span>Bienveillance et écoute</span>
                         </div>
-                        <div class="rp-about-badge rp-about-badge--bl">
+                        <div class="rp-about-badge rp-about-badge--bl rp-about-badge--float-3">
                             <span class="rp-about-badge__icon">💬</span>
                             <span>Transmission claire et accessible</span>
                         </div>
@@ -150,22 +183,17 @@
                     <div class="rp-about-coach__text">
                         <p class="rp-label mb-3">Instructrice</p>
                         <h2 class="rp-heading rp-heading--xl mb-6">
-                            Saïda…<br>La transmission<br>au cœur du mouvement
+                            Saïda est là<br>pour vous accompagner<br>pas à pas
                         </h2>
-                        <div class="rp-about-bullets">
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Diplômée d'État et instructrice depuis 2012, Saïda accompagne chaque élève avec enthousiasme et exigence.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Son expérience du terrain nourrit un enseignement structuré, précis et accessible, où la progression se construit dans l'écoute et l'adaptation.</p>
-                            </div>
-                            <div class="rp-about-bullet">
-                                <span class="rp-about-bullet__dot"></span>
-                                <p>Sa priorité : vous faire aimer le Pilates tout en respectant votre rythme et votre corps.</p>
-                            </div>
-                        </div>
+                        <p class="rp-body-text mb-4">
+                            Diplômée d'État et instructrice depuis 2012, Saïda accompagne chaque élève avec
+                            enthousiasme et exigence. Son expérience du terrain nourrit un enseignement structuré,
+                            précis et accessible, où la progression se construit dans l'écoute et l'adaptation.
+                        </p>
+                        <p class="rp-body-text">
+                            Sa priorité : vous faire aimer le Pilates tout en respectant votre rythme et votre
+                            corps — à chaque séance, à vos côtés.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -250,7 +278,7 @@
             <div class="rp-about-cta__overlay"></div>
             <div class="container relative z-10 mx-auto px-6 xl:px-0">
                 <div class="rp-about-cta__inner">
-                    <h2 class="rp-about-cta__title">Prête à commencer<br>votre transformation ?</h2>
+                    <h2 class="rp-about-cta__title">Prêt à commencer<br>votre transformation ?</h2>
                     <p class="rp-about-cta__desc">Rejoignez le studio et accédez à l'ensemble de nos cours dès aujourd'hui.</p>
                     <a href="{{ route('register') }}" class="rp-about-cta__btn">Rejoindre le studio</a>
                 </div>

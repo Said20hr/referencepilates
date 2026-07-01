@@ -1,7 +1,7 @@
 <x-layouts.client title_page="{{$video->title}}" title="{{$video->seo_title}}" description="{{$video->seo_description}}"
                   keywords="{{$video->meta_keywords}}">
 
-    <div class="min-h-screen pb-40" style="background:#f5f0eb;">
+    <div class="min-h-screen pb-40 select-none" style="background:#f5f0eb;" oncontextmenu="return false;">
 
         {{-- ══════════════════════════════════════════════
              VIDEO PLAYER
@@ -31,18 +31,16 @@
                 <div class="lg:col-span-2 flex flex-col gap-6">
 
                     {{-- ── Title card ── --}}
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm ">
-
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
 
                         <div class="flex items-start justify-between gap-4 mb-5">
                             <h3 class="rp-heading rp-heading--sm leading-snug">
                                 {{ $video->title }}
                             </h3>
-
                         </div>
 
                         {{-- Meta pills --}}
-                        <div class="flex flex-wrap items-center gap-2 mb-6">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="shrink-0 flex items-center gap-1.5 bg-teal-50 border border-teal-100
                                          text-teal-700 text-xs font-bold px-3 py-1.5 rounded-full ">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -83,33 +81,11 @@
                                 </span>
                             @endforeach
                         </div>
-
-                        {{-- Share row --}}
-                        <div class="flex items-center gap-3 pt-5 border-t border-dashed border-gray-100">
-                            <p class="rp-label mr-1">Partager</p>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                               target="_blank"
-                               class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-100
-                                      text-blue-600 text-xs font-bold hover:bg-blue-100 transition-colors duration-150">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
-                                </svg>
-                                Facebook
-                            </a>
-                            <button onclick="navigator.clipboard.writeText(window.location.href); this.textContent='Copié !'"
-                                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-50 border border-gray-200
-                                           text-gray-600 text-xs font-bold hover:bg-gray-100 transition-colors duration-150">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                                </svg>
-                                Copier le lien
-                            </button>
-                        </div>
                     </div>
 
                     {{-- ── Description ── --}}
                     @if($video->body)
-                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm  py-6"
+                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
                              x-data="{ expanded: false }">
                             <p class="rp-label mb-4">Description de la séance</p>
                             <div class="rp-body-text" :class="expanded ? '' : 'line-clamp-3'">
@@ -128,33 +104,8 @@
                         </div>
                     @endif
 
-                    {{-- ── What you'll work on ── --}}
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm py-6">
-                        <p class="rp-label mb-5">Ce que vous allez travailler</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            @foreach([
-                                ['Gainage profond',        'Renforcement des muscles stabilisateurs du tronc.'],
-                                ['Alignement postural',    'Correction et conscience de votre posture globale.'],
-                                ['Respiration contrôlée',  'Synchronisation du souffle avec chaque mouvement.'],
-                                ['Mobilité articulaire',   'Amélioration de la souplesse et de la fluidité.'],
-                            ] as [$title, $desc])
-                                <div class="flex items-start gap-4 p-4 rounded-xl bg-teal-50 border border-teal-100">
-                                    <span class="shrink-0 w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center mt-0.5">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <p class="text-sm font-bold text-teal-800">{{ $title }}</p>
-                                        <p class="text-xs text-teal-600 mt-1 leading-relaxed">{{ $desc }}</p>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
                     {{-- ── Tips card ── --}}
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm  py-6">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                         <p class="rp-label mb-5">Conseils avant de commencer</p>
                         <ul class="flex flex-col gap-4">
                             @foreach([
@@ -460,6 +411,31 @@
         <script>
             const iframe = document.querySelector('iframe');
             const player = new Vimeo.Player(iframe);
+
+            // ── Basic content protection ──────────────────────
+            // Disable right-click context menu
+            document.addEventListener('contextmenu', e => e.preventDefault());
+
+            // Disable text selection
+            document.addEventListener('selectstart', e => e.preventDefault());
+
+            // Disable common dev-tools / save / print shortcuts
+            document.addEventListener('keydown', e => {
+                const blocked =
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key)) ||
+                    (e.ctrlKey && ['s', 'S', 'p', 'P', 'u', 'U'].includes(e.key)) ||
+                    (e.metaKey && ['s', 'S', 'p', 'P'].includes(e.key));
+
+                if (blocked) e.preventDefault();
+            });
+
+            // Pause playback if the tab loses visibility (basic deterrent against screen recording handoff)
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    player.pause().catch(() => {});
+                }
+            });
         </script>
     @endpush
 

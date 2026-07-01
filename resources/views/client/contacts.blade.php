@@ -106,7 +106,7 @@
                         {{-- Input row --}}
                         <div class="rp-chat-inp-row" id="chat-inp-row">
                         <textarea id="chat-inp" class="rp-chat-inp-area"
-                                  placeholder="Écrivez votre message…" rows="1"
+                                  placeholder="Écrivez votre message…" rows="1" cols="2"
                                   onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();rpSend();}"></textarea>
                             <button type="button" onclick="rpSend()" class="rp-chat-send-btn" aria-label="Envoyer">
                                 <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;">
@@ -446,7 +446,6 @@
         /* ── INPUT ROW — fixed sizing ── */
         .rp-chat-inp-row {
             padding: 12px 14px;
-            border-top: 1px solid #e2e8f0;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -454,15 +453,16 @@
             flex-shrink: 0;
             min-height: 68px;
             box-sizing: border-box;
+            width: 94%;
         }
         .rp-chat-inp-area {
             flex: 1;
-            border: 1.5px solid #e2e8f0;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 10px 13px;
+            padding: 13px 13px;
             font-size: 13px;
             line-height: 1.5;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            font-family: var(--rp-body, 'Raleway', system-ui, sans-serif), serif;
             color: #1e293b;
             resize: none;
             outline: none;
@@ -471,6 +471,7 @@
             background: #f8fafc;
             transition: border-color .2s;
             box-sizing: border-box;
+            overflow: hidden;
             display: block;
         }
         .rp-chat-inp-area:focus { border-color: #5a9e96; background: #fff; }

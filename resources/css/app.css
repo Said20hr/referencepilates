@@ -2412,4 +2412,198 @@ input[type="color"] {
 .side-icon-wrap {
     @apply flex items-center justify-center w-7 h-7 rounded-lg text-white shrink-0;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+}
+.spinner-dark {
+    border-color: rgba(17,24,39,0.15);
+    border-top-color: #111827;
+}
+.spinner-teal {
+    border-color: rgba(13,148,136,0.2);
+    border-top-color: #0d9488;
+}
+.spinner-red {
+    border-color: rgba(220,38,38,0.2);
+    border-top-color: #dc2626;
+}
 
+/* ── Pulse badge (active) ── */
+@keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(13,148,136,.5); }
+    70%  { box-shadow: 0 0 0 8px rgba(13,148,136,0); }
+    100% { box-shadow: 0 0 0 0 rgba(13,148,136,0); }
+}
+.pulse-active { animation: pulse-ring 2.4s cubic-bezier(.4,0,.6,1) infinite; }
+
+/* ── Fade-in stagger ── */
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(14px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+.fade-up { opacity:0; animation: fadeUp .5s ease forwards; }
+.delay-1 { animation-delay:.09s; }
+.delay-2 { animation-delay:.18s; }
+.delay-3 { animation-delay:.27s; }
+.delay-4 { animation-delay:.36s; }
+.delay-5 { animation-delay:.45s; }
+
+/* ── Locked buttons ── */
+button[disabled], button.loading {
+    cursor: not-allowed !important;
+    opacity: .7;
+    pointer-events: none;
+}
+
+/* ── Modal entrance ── */
+.modal-panel { animation: modalIn .25s ease; }
+@keyframes modalIn {
+    from { opacity:0; transform:scale(.95) translateY(8px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+/* ── Trial dot blink ── */
+@keyframes dotBlink {
+    0%,100% { opacity:1; } 50% { opacity:.3; }
+}
+.dot-blink { animation: dotBlink 2s ease-in-out infinite; }
+
+/* ── Accessible base classes ── */
+.a11y-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #374151;
+}
+.a11y-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+}
+/* ── Price badge ── */
+.rp-hero__price-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    background: rgba(200,169,106,0.15);
+    border: 1.5px solid rgba(200,169,106,0.5);
+    border-radius: 999px;
+    padding: 22px 44px;
+    margin-bottom: 2.5rem;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 32px rgba(200,169,106,0.15);
+    animation: rp-price-badge-glow 3s ease-in-out infinite;
+}
+.rp-hero__price-badge-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rp-gold);
+    flex-shrink: 0;
+    animation: rp-scroll-bounce 1.6s ease-in-out infinite;
+}
+.rp-hero__price-badge-amount {
+    font-family: var(--rp-display);
+    font-size: 3rem;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: 0.01em;
+    line-height: 1;
+}
+.rp-hero__price-badge-period {
+    font-family: var(--rp-body);
+    font-size: 22px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.65);
+}
+.rp-hero__price-badge-sep {
+    width: 1.5px;
+    height: 36px;
+    background: rgba(255,255,255,0.25);
+}
+.rp-hero__price-badge-trial {
+    font-family: var(--rp-display);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rp-gold);
+}
+@keyframes rp-price-badge-glow {
+    0%, 100% { box-shadow: 0 8px 32px rgba(200,169,106,0.15); }
+    50%      { box-shadow: 0 8px 40px rgba(200,169,106,0.35); }
+}
+
+/* ── Main CTA button gets extra weight ── */
+.rp-hero__cta-main {
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+}
+/* ── Floating badge animation ── */
+.rp-about-badge--float-1 { animation: rp-badge-float 4.5s ease-in-out infinite; }
+.rp-about-badge--float-2 { animation: rp-badge-float 5.2s ease-in-out infinite 0.6s; }
+.rp-about-badge--float-3 { animation: rp-badge-float 4.8s ease-in-out infinite 1.1s; }
+
+@keyframes rp-badge-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+}
+
+/* preserve horizontal centering on the bottom badge while floating */
+.rp-about-badge--bl.rp-about-badge--float-3 {
+    animation-name: rp-badge-float-centered;
+}
+@keyframes rp-badge-float-centered {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-8px); }
+}
+/* ── Sidebar — rp design system ── */
+.side_links {
+    font-family: 'Raleway', sans-serif;
+}
+
+.side_links[data-sub-title]::before {
+    content: attr(data-sub-title);
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #b3a394;
+    padding: 1.5rem 1.25rem 0.6rem;
+}
+
+.side_links li a,
+.side_links li a:visited,
+.side_links li a:link {
+    font-family: 'Raleway', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #3a2e22;
+    border-radius: 10px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.side_links li a:hover {
+    color: #3d7b74;
+}
+
+.side_links li.active a,
+.side_links li.active a span {
+    color: #2d5a54 !important;
+    font-weight: 600;
+}
+
+.side-icon {
+    border-radius: 8px;
+    padding: 5px;
+    flex-shrink: 0;
+}

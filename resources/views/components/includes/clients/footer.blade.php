@@ -1,24 +1,39 @@
 @if(!request()->is('dashboard/calendar'))
-    <div class="px-8 border-t py-5 bg-gray-900">
-        <div class="flex flex-col items-center justify-between lg:flex-row max-w-6xl mx-auto lg:space-y-0 space-y-3">
-            <p class="capitalize font-medium text-white"> © copyright 2022  Pilates</p>
-            <div class="lg:flex space-x-4 text-white capitalize hidden">
-                <div class="copyright text-center text-sm text-muted text-lg-start">
-                    Made  <i class="fa fa-heart text-red-500"></i> by
-                    <a href="https://darlowparis.com" class="font-weight-bold text-white hover:text-gray-100" target="_blank"> Darlow Company</a>
+    <footer class="bg-[#1a1410] border-t border-[#9f8264]/10">
+        <div class="mx-auto px-6 xl:px-12 py-7">
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+
+                <p class="text-[11px] font-light tracking-wide text-gray-200"
+                   style="font-family:'Raleway',sans-serif;">
+                    © <span id="dashboard-footer-year"></span> Référence Pilates. Tous droits réservés.
+                </p>
+
+                <p class="text-[11px] font-light tracking-wide text-gray-500"
+                   style="font-family:'Raleway',sans-serif;">
+                    Conçu &amp; développé par
+                    <a href="ruya.studio" class="text-gray-400 font-medium">Ruya Studio</a>
+                </p>
+
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('policy.show') }}" target="_blank"
+                       class="text-[11px] font-light tracking-wide text-gray-200 hover:text-[#dccdb9]/60 transition-colors no-underline"
+                       style="font-family:'Raleway',sans-serif;">
+                        Mentions légales
+                    </a>
+                    <span class="text-[#9f8264]/20 text-[10px]">·</span>
+                    <a href="{{ route('terms.show') }}" target="_blank"
+                       class="text-[11px] font-light tracking-wide text-gray-200 hover:text-[#dccdb9]/60 transition-colors no-underline"
+                       style="font-family:'Raleway',sans-serif;">
+                        CGV
+                    </a>
                 </div>
+
             </div>
         </div>
-        @else
-            <div class="px-6 border-t py-4 bg-gray-900">
-                <div class="flex items-center justify-between lg:flex-row  mx-auto">
-                    <a class="capitalize font-medium text-white"> © copyright 2022  Pilates</a>
-                    <div class="lg:flex text-white capitalize hidden">
-                        <a href="#" class="text-gray-50 pl-4 text-sm"> A propos</a>
-                        <a href="#" class="text-gray-50 pl-4 text-sm"> Faq</a>
-                        <a href="#" class="text-gray-50 pl-4 text-sm"> Contactez-nous</a>
-                        <a href="#" class="text-gray-50 pl-4 text-sm"> Qui sommes-nous?</a>
-                    </div>
-                </div>
-            </div>
+    </footer>
+
+    <script>
+        document.getElementById('dashboard-footer-year').textContent = new Date().getFullYear();
+    </script>
 @endif

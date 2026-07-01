@@ -49,10 +49,18 @@
                         <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur expérience et leur passion.</span></span>
                     </p>
 
+                    {{-- ── Pricing highlight badge ── --}}
+                    <div class="rp-hero__price-badge">
+                        <span class="rp-hero__price-badge-dot"></span>
+                        <span class="rp-hero__price-badge-amount">14,90&nbsp;€</span>
+                        <span class="rp-hero__price-badge-period">/ mois</span>
+                        <span class="rp-hero__price-badge-sep"></span>
+                        <span class="rp-hero__price-badge-trial">14 jours offerts</span>
+                    </div>
+
                     <div class="rp-hero__cta">
-                        <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                        <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall rp-hero__cta-main">
                             <span class="rp-btn__main">Commencez dès à présent</span>
-                            <span class="rp-btn__sub">14,90 € / mois · 14 jours gratuits</span>
                         </a>
                         <a href="#" class="rp-hero__link">En savoir plus</a>
                     </div>
@@ -136,7 +144,7 @@
                 <div class="grid grid-cols-1 xl:grid-cols-3 lg:grid-cols-3 gap-8">
                     @foreach($categories as $i => $category)
                         <div class="rp-cat-card sr sr-d{{ min($i + 2, 5) }}">
-                            <img src="{{ $category->image ? Storage::url($category->image) : asset('guest/img/hero.png') }}"
+                            <img src="{{ $category->picture ? Storage::url($category->picture) : asset('guest/img/hero.png') }}"
                                  alt="{{ $category->name }}"
                                  class="rp-cat-card__img">
                             <div class="rp-cat-card__gradient"></div>

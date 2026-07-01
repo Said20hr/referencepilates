@@ -115,4 +115,9 @@ class CourseController extends Controller
         $categories = Category::all();
         return view('client.categories',compact('categories'));
     }
+
+    public function categoryVideo(Category $category)
+    {
+
+    }
 }

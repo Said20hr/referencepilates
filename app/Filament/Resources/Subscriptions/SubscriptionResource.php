@@ -20,7 +20,15 @@ class SubscriptionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'Subscription';
+    protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $navigationLabel = 'Abonnements';
+
+    protected static ?string $modelLabel = 'Abonnement';
+
+    protected static ?string $pluralModelLabel = 'Abonnements';
+
+    protected static string|null|\UnitEnum $navigationGroup = 'Gestion des abonnements';
 
     public static function form(Schema $schema): Schema
     {
@@ -34,17 +42,15 @@ class SubscriptionResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ListSubscriptions::route('/'),
+            'index'  => ListSubscriptions::route('/'),
             'create' => CreateSubscription::route('/create'),
-            'edit' => EditSubscription::route('/{record}/edit'),
+            'edit'   => EditSubscription::route('/{record}/edit'),
         ];
     }
 }

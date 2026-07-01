@@ -23,4 +23,5 @@ class Subscription extends \Laravel\Cashier\Subscription
     {
         return $this->belongsTo( User::class);
     }
+
 }

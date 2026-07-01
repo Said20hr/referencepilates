@@ -38,7 +38,29 @@
                     bg-white rounded-2xl border border-gray-100 shadow-2xl"
              style="min-width: 520px; max-height: 480px; overflow-y: auto;">
 
-            @if(!empty($videos))
+            @if(!$hasAccess)
+
+                {{-- ══════ NOT SUBSCRIBED — upsell state ══════ --}}
+                <div class="flex flex-col items-center justify-center py-12 px-8 text-center">
+                    <span class="w-16 h-16 rounded-2xl bg-teal-50 border border-teal-100
+                                 flex items-center justify-center mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                        </svg>
+                    </span>
+
+                    <p class="rp-heading mb-2" style="font-size:16px;">Recherche réservée aux abonnés</p>
+                    <p class="rp-body-text rp-body-text--sm max-w-xs mb-6">
+                        Abonnez-vous pour rechercher et accéder à l'ensemble de nos vidéos de Pilates,
+                        où que vous soyez.
+                    </p>
+
+                    <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--teal" style="padding:12px 28px;">
+                        <span class="rp-btn__main">S'abonner maintenant</span>
+                    </a>
+                </div>
+
+            @elseif(!empty($videos))
 
                 {{-- Header --}}
                 <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50 rounded-t-2xl">

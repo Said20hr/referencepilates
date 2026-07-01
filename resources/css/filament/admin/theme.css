@@ -1,0 +1,203 @@
+
+:root {
+    --rp-stone:    #f5f0eb;
+    --rp-sand:     #dfd6cb;
+    --rp-linen:    #f0e9e0;
+    --rp-brown:    #322218;
+    --rp-brown-m:  #6b4c38;
+    --rp-brown-l:  #9c7b68;
+    --rp-teal:     #5a9e96;
+    --rp-teal-l:   #90cdc5;
+    --rp-teal-d:   #3d7b74;
+    --rp-gold:     #c8a96a;
+    --rp-text:     #2a1f18;
+    --rp-muted:    #7a6558;
+}
+
+/* ── Global font ── */
+* {
+    font-family: 'Raleway', sans-serif !important;
+}
+
+/* ── Sidebar ── */
+.fi-sidebar {
+    background-color: var(--rp-brown) !important;
+    border-right: none !important;
+}
+
+.fi-sidebar-nav {
+    padding: 0.5rem !important;
+}
+
+.fi-logo {
+    padding: 1.5rem 1rem 1rem !important;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08) !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.fi-sidebar-item-button {
+    border-radius: 10px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.08em !important;
+    font-weight: 400 !important;
+    color: rgba(245,240,235,0.65) !important;
+    transition: background 0.2s, color 0.2s !important;
+    margin-bottom: 2px !important;
+}
+
+.fi-sidebar-item-button:hover {
+    background-color: rgba(255,255,255,0.07) !important;
+    color: rgba(245,240,235,0.95) !important;
+}
+
+.fi-sidebar-item-button.fi-active {
+    background-color: var(--rp-teal) !important;
+    color: #fff !important;
+}
+
+.fi-sidebar-group-label {
+    font-family: 'Cinzel', serif !important;
+    font-size: 9px !important;
+    letter-spacing: 0.3em !important;
+    text-transform: uppercase !important;
+    color: rgba(245,240,235,0.3) !important;
+    padding: 1rem 0.75rem 0.4rem !important;
+}
+
+.fi-sidebar-item-button .fi-icon {
+    color: rgba(245,240,235,0.5) !important;
+}
+.fi-sidebar-item-button.fi-active .fi-icon {
+    color: #fff !important;
+}
+
+/* ── Topbar ── */
+.fi-topbar {
+    background-color: var(--rp-stone) !important;
+    border-bottom: 0.5px solid var(--rp-sand) !important;
+    box-shadow: none !important;
+}
+
+/* ── Page header ── */
+.fi-header-heading {
+    font-family: 'Cinzel', serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em !important;
+    color: var(--rp-text) !important;
+}
+
+.fi-header-subheading {
+    font-weight: 300 !important;
+    color: var(--rp-muted) !important;
+}
+
+/* ── Main content area ── */
+.fi-main,
+.fi-page {
+    background-color: var(--rp-stone) !important;
+}
+
+/* ── Widgets ── */
+.fi-wi-stats-overview-stat {
+    background-color: #fff !important;
+    border: 0.5px solid var(--rp-sand) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 12px rgba(61,43,31,0.06) !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-family: 'Cinzel', serif !important;
+    font-size: 10px !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    color: var(--rp-muted) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: 'Cinzel', serif !important;
+    font-weight: 300 !important;
+    color: var(--rp-text) !important;
+}
+
+/* ── Section / Card wrapper ── */
+.fi-section {
+    background-color: #fff !important;
+    border: 0.5px solid var(--rp-sand) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 12px rgba(61,43,31,0.05) !important;
+}
+
+.fi-section-header-heading {
+    font-family: 'Cinzel', serif !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: var(--rp-text) !important;
+}
+
+/* ── Tables ── */
+.fi-ta-header-cell-label {
+    font-family: 'Cinzel', serif !important;
+    font-size: 9px !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    color: var(--rp-muted) !important;
+}
+
+.fi-ta-row:hover td {
+    background-color: rgba(245,240,235,0.6) !important;
+}
+
+.fi-ta-cell {
+    font-size: 13px !important;
+    color: var(--rp-text) !important;
+}
+
+/* ── Buttons ── */
+.fi-btn {
+    font-family: 'Cinzel', serif !important;
+    font-size: 10px !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    border-radius: 999px !important;
+}
+
+.fi-btn-color-primary {
+    background-color: var(--rp-teal) !important;
+    border-color: var(--rp-teal) !important;
+}
+
+.fi-btn-color-primary:hover {
+    background-color: var(--rp-teal-d) !important;
+}
+
+/* ── Badges ── */
+.fi-badge {
+    font-family: 'Cinzel', serif !important;
+    font-size: 9px !important;
+    letter-spacing: 0.15em !important;
+    text-transform: uppercase !important;
+    border-radius: 999px !important;
+}
+
+/* ── Form inputs ── */
+.fi-input {
+    font-size: 13px !important;
+    font-weight: 300 !important;
+    border-color: var(--rp-sand) !important;
+    border-radius: 10px !important;
+    background-color: #fff !important;
+    color: var(--rp-text) !important;
+}
+
+.fi-input:focus {
+    border-color: var(--rp-teal) !important;
+    box-shadow: 0 0 0 2px rgba(90,158,150,0.15) !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--rp-stone); }
+::-webkit-scrollbar-thumb { background: var(--rp-sand); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--rp-brown-l); }

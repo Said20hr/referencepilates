@@ -1,17 +1,11 @@
 @component('mail::message')
+    # Bonjour {{ $mailInfo['adminFirstName'] }},
 
+    {{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) a réintégré notre plateforme Référence Pilates.
 
-<p>Bonjour {{ $mailInfo['adminFirstName'] }},
+    Merci de bien vouloir procéder à la prolongation de son abonnement.
 
-  Nous avons le plaisir de voir ({{ $mailInfo['firstName'] }}, {{ $mailInfo['lastName'] }}, {{
-  $mailInfo['email'] }}) réintégrer notre plateforme Référence Pilates.
+    Nous restons à votre disposition pour tout renseignement complémentaire.
 
-  Il s’agit alors de prolonger son abonnement.
-
-  Merci encore, nous restons disponibles pour tout renseignement complémentaire.
-
-  L’équipe {{ config('app.name') }}</p>
-
-
-
+    L’équipe {{ config('app.name') }}
 @endcomponent

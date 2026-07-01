@@ -129,7 +129,7 @@
                                     </div>
 
                                     @if($directVids > 0)
-                                        <a href="{{ url('dashboard/courses#' . $root->slug) }}"
+                                        <a href="{{ route('dashboard.courses.index', ['category' => $root->id]) }}"
                                            class="inline-flex items-center gap-1.5 text-xs font-bold text-white
                                           px-3 py-1.5 rounded-lg {{ $tone['btn'] }}
                                           hover:opacity-80 transition-opacity">
@@ -161,7 +161,7 @@
                                             <div class="flex flex-wrap gap-2 pb-1">
                                                 @foreach($kids as $kid)
                                                     @php $kv = $kid->videos()->count(); @endphp
-                                                    <a href="{{ url('dashboard/courses#' . $kid->slug) }}"
+                                                    <a href="{{ route('dashboard.courses.index', ['category' => $root->id, 'subcategory' => $kid->id]) }}"
                                                        class="inline-flex items-center gap-2 border border-gray-200 bg-white
                                                       px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-700
                                                       hover:bg-teal-600 hover:text-white hover:border-teal-600

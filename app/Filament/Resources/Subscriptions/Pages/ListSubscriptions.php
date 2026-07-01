@@ -10,10 +10,13 @@ class ListSubscriptions extends ListRecords
 {
     protected static string $resource = SubscriptionResource::class;
 
+    protected static ?string $title = 'Abonnements';
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Créer un abonnement manuel'),
         ];
     }
 }

@@ -29,159 +29,66 @@
     <div class="rp-videos-hero rp-about-hero">
         <img src="{{ asset('guest/img/66d7e4284e1d90fb758.jpg') }}"
              alt="Nos vidéos" class="rp-videos-hero__bg">
-        <div class="rp-videos-hero__overlay"></div>
+        <div class="absolute inset-0 bg-black/55"></div>
         <div class="rp-grain"></div>
 
         <div class="container relative z-10 mx-auto px-6 xl:px-0 text-center xl:py-16">
-            <p class="rp-label rp-label--center mb-4" style="color:black;">Nos cours</p>
+            <p class="rp-label rp-label--center mb-4" style="color:#e8dfd5;">Nos cours</p>
 
-            <h1 class="rp-videos-hero__title">
-                Découvrez nos<br><em class="rp-em">vidéos de Pilates</em>
+            <h1 class="rp-videos-hero__title" style="color:#fff;">
+                Découvrez nos<br><em class="rp-em" style="color:#90cdc5;">vidéos de Pilates</em>
             </h1>
 
-            <p class="rp-videos-hero__desc">
+            <p class="rp-videos-hero__desc" style="color:rgba(255,255,255,0.85);">
                 Débutant ou confirmé, chaque séance est pensée pour vous accompagner<br>
                 à votre rythme et soutenir votre progression.
             </p>
+
+            {{-- ══════ Conditional pricing + CTA ══════ --}}
+            @guest
+                <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
+                        backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
+                    <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                    <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
+                    <span class="w-px h-6 bg-white/25"></span>
+                    <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">14 jours offerts</span>
+                </div>
+
+                <div class="flex justify-center mt-6">
+                    <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                        <span class="rp-btn__main">Commencer dès maintenant</span>
+                    </a>
+                </div>
+
+            @else
+                @php
+                    $user         = auth()->user();
+                    $hasActiveSub = $user->subscribed($plan->stripe_name ?? '') ?? false;
+                @endphp
+
+                @unless($hasActiveSub)
+                    <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
+                            backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
+                        <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                        <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
+                        <span class="w-px h-6 bg-white/25"></span>
+                        <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">Accès illimité</span>
+                    </div>
+
+                    <div class="flex justify-center mt-6">
+                        <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--light rp-btn--tall">
+                            <span class="rp-btn__main">S'abonner maintenant</span>
+                        </a>
+                    </div>
+                @endunless
+            @endguest
+
         </div>
     </div>
 
     <div style="background:#f5f0eb;">
-
-        {{-- ══════ COURS À LA UNE ══════ --}}
-        <section class="rp-vpage-section">
-            <div class="container mx-auto px-6 xl:px-0">
-                <div class="rp-vpage-header">
-                    <h2 class="rp-vpage-title">Cours à la une</h2>
-                    <p class="rp-vpage-subtitle">
-                        Découvrez un aperçu de nos séances. Même lorsqu'un travail spécifique est proposé,
-                        le Pilates reste une méthode complète qui engage tout le corps.
-                    </p>
-                </div>
-
-                {{-- Desktop --}}
-                <div class="xl:grid-cols-4 gap-8 hidden md:grid">
-                    @foreach($categories as $category)
-                        @if($category->shortVideos->isNotEmpty())
-                            @php $v = $category->shortVideos->first(); @endphp
-                            <div class="rp-vcard">
-                                <div class="rp-player" data-player>
-                                    <img
-                                        src="{{ asset('storage/' . $v->thumbnail) }}"
-                                        alt="{{ $v->title ?? $category->name }}"
-                                        class="rp-player__poster rp-lazy"
-                                        data-poster
-                                        loading="lazy"
-                                        decoding="async"
-                                    >
-                                    <div class="rp-player__idle" data-idle-play>
-                                        <div class="rp-player__idle-ring"></div>
-                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                    </div>
-                                    <video {{ $v->son ? '' : 'muted' }} poster="{{ asset('storage/' . $v->thumbnail) }}" class="rp-player__video" data-video preload="none" playsinline style="opacity:0">
-                                        <source data-src="{{ asset('storage/' . $v->video) }}" type="video/mp4">
-                                    </video>
-                                    <div class="rp-player__controls" data-controls>
-                                        <div class="rp-player__progress-wrap" data-progress-wrap>
-                                            <div class="rp-player__progress-track">
-                                                <div class="rp-player__progress-buffer" data-buffer></div>
-                                                <div class="rp-player__progress-fill" data-progress-fill></div>
-                                                <div class="rp-player__progress-thumb" data-progress-thumb></div>
-                                            </div>
-                                        </div>
-                                        <div class="rp-player__bar">
-                                            <button class="rp-player__btn rp-player__btn--play" data-play-btn aria-label="Play">
-                                                <svg class="rp-player__icon rp-player__icon--play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                                <svg class="rp-player__icon rp-player__icon--pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                                            </button>
-                                            <span class="rp-player__time" data-time>0:00 / 0:00</span>
-                                            <div class="rp-player__spacer"></div>
-                                            <button class="rp-player__btn" data-mute-btn aria-label="Mute">
-                                                <svg class="rp-player__icon rp-player__icon--vol" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-                                                <svg class="rp-player__icon rp-player__icon--mute" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-                                            </button>
-                                            <button class="rp-player__btn" data-fs-btn aria-label="Fullscreen">
-                                                <svg class="rp-player__icon rp-player__icon--expand" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-                                                <svg class="rp-player__icon rp-player__icon--shrink" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-
-                {{-- Mobile reels --}}
-                <div class="rp-reels md:hidden">
-                    @foreach($categories as $category)
-                        @if($category->shortVideos->isNotEmpty())
-                            @php $v = $category->shortVideos->first(); @endphp
-                            <div class="rp-reel" data-reel style="transform: translateY({{ $loop->index * 100 }}%)">
-                                <video loop {{ $v->son ? '' : 'muted' }} poster="{{ asset('storage/' . $v->thumbnail) }}" class="rp-reel__video" preload="none" playsinline>
-                                    <source data-src="{{ asset('storage/' . $v->video) }}" type="video/mp4">
-                                </video>
-                                <div class="rp-reel__overlay">
-                                    <div class="rp-reel__info">
-                                        <p class="rp-reel__category">{{ $category->name }}</p>
-                                        <p class="rp-reel__title">{{ $v->title ?? $category->name }}</p>
-                                        <p class="rp-reel__author">{{ $v->instructor ?? '' }}</p>
-                                    </div>
-                                    <button class="rp-reel__play-btn" data-play>
-                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                    </button>
-                                </div>
-                                <div class="rp-reel__progress"><div class="rp-reel__progress-bar" data-progress></div></div>
-                            </div>
-                        @endif
-                    @endforeach
-                    <div class="rp-reels__dots">
-                        @foreach($categories as $category)
-                            @if($category->shortVideos->isNotEmpty())
-                                <span class="rp-reels__dot {{ $loop->first ? 'rp-reels__dot--active' : '' }}"></span>
-                            @endif
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        {{-- ══════ EXPLORER NOS CATÉGORIES ══════ --}}
-        <section class="rp-vpage-section" style="background:#fff;">
-            <div class="container mx-auto px-6 xl:px-0">
-                <div class="rp-vpage-header">
-                    <h2 class="rp-vpage-title">Explorer nos catégories</h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-12">
-                    @foreach($categories as $category)
-                        <a href="#category-{{ $category->id }}" class="rp-catcard">
-                            <div class="relative rounded-sm overflow-hidden group cursor-pointer">
-                                <img
-                                    src="{{ asset('storage/' . $category->picture) }}"
-                                    alt="{{ $category->name }}"
-                                    class="w-full h-72 object-cover transition-transform duration-300 group-hover:scale-105 rp-lazy"
-                                    loading="lazy"
-                                    decoding="async"
-                                >
-                                @if($category->closed)
-                                    <span class="absolute top-3 right-3 bg-blue-500 text-white text-xs font-semibold px-3 py-1 shadow">
-                                        Disponible bientôt
-                                    </span>
-                                @endif
-                                <div class="absolute bottom-20 left-1/2 -translate-x-1/2 w-[90%]">
-                                    <div class="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 text-center shadow-md">
-                                        <span class="text-gray-800 font-semibold text-sm whitespace-nowrap">
-                                            {{ $category->name }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        </section>
 
 
         {{-- ══════ CATEGORY LOOPS ══════ --}}
@@ -297,23 +204,7 @@
                 </div>
             </section>
 
-            @if($loop->iteration === 2)
-                <section class="rp-vpage-cta">
-                    <div class="container mx-auto px-6 xl:px-0">
-                        <div class="rp-vpage-cta__inner">
-                            <div class="rp-vpage-cta__img-wrap">
-                                <img src="{{ asset('guest/img/section2-2.jpg') }}" alt="Accès complet" class="rp-vpage-cta__img rp-lazy" loading="lazy" decoding="async">
-                            </div>
-                            <div class="rp-vpage-cta__content">
-                                <p class="rp-label mb-4">Abonnement</p>
-                                <h2 class="rp-vpage-cta__heading">Accédez aux séances<br>complètes</h2>
-                                <p class="rp-vpage-cta__desc">Profitez de l'intégralité de nos cours et progressez à votre rythme.</p>
-                                <a href="{{ route('register') }}" class="rp-vpage-cta__btn">Rejoindre la communauté</a>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            @endif
+
 
         @endforeach
 

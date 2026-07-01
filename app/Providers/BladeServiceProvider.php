@@ -21,10 +21,6 @@ class BladeServiceProvider extends ServiceProvider
     //  HELPERS
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Returns the authenticated user or null.
-     * Never throws — safe to use in every directive.
-     */
     private function user(): ?\App\Models\User
     {
         try {
@@ -34,9 +30,6 @@ class BladeServiceProvider extends ServiceProvider
         }
     }
 
-    /**
-     * Safely call a callable — returns false on any exception.
-     */
     private function safe(callable $fn): bool
     {
         try {
@@ -44,6 +37,112 @@ class BladeServiceProvider extends ServiceProvider
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Core access check — mirrors the Paused middleware exactly.
+     * Returns true if the user has at least one valid subscription right now.
+     *
+     * Valid means any of:
+     *  - Admin (role_id = 1)
+     *  - VIP days still running
+     *  - Manual sub with no end date
+     *  - Manual sub with future ends_at
+     *  - Trial still active (trial_ends_at in the future, end-of-day aware)
+     *  - Active/trialing/past_due with no ends_at (Stripe-managed recurring)
+     *  - Any status with ends_at still in the future (grace period)
+     */
+    private function hasActiveAccess(\App\Models\User $user): bool
+    {
+        // Admin bypass
+        if ($user->role_id === 1) return true;
+
+        // VIP bypass
+        if ($user->vip && $user->vip > Carbon::parse($user->created_at)->diffInDays(Carbon::now())) {
+            return true;
+        }
+
+        $now = Carbon::now();
+
+        foreach ($user->subs as $sub) {
+            // Skip hard-canceled / incomplete
+            if (in_array($sub->stripe_status, ['canceled', 'incomplete_expired', 'incomplete'])) {
+                continue;
+            }
+
+            // Manual sub — admin-created, no Stripe
+            if ($sub->stripe_status === 'manual') {
+                if (is_null($sub->ends_at)) return true;
+                if ($now->lte(Carbon::parse($sub->ends_at)->endOfDay())) return true;
+                continue;
+            }
+
+            // Active trial
+            if ($sub->trial_ends_at && $now->lte(Carbon::parse($sub->trial_ends_at)->endOfDay())) {
+                return true;
+            }
+
+            // Stripe-managed recurring (no fixed end date)
+            if (is_null($sub->ends_at) && in_array($sub->stripe_status, ['active', 'trialing', 'past_due'])) {
+                return true;
+            }
+
+            // Still within ends_at (includes grace period)
+            if ($sub->ends_at && $now->lte(Carbon::parse($sub->ends_at)->endOfDay())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if a specific subscription is currently on trial.
+     */
+    private function isOnTrial(\App\Models\User $user, string $stripeName): bool
+    {
+        $now = Carbon::now();
+        foreach ($user->subs as $sub) {
+            if ($sub->name !== $stripeName) continue;
+            if ($sub->trial_ends_at && $now->lte(Carbon::parse($sub->trial_ends_at)->endOfDay())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check if a specific subscription has fully ended.
+     */
+    private function hasEnded(\App\Models\User $user, string $stripeName): bool
+    {
+        $now = Carbon::now();
+        foreach ($user->subs as $sub) {
+            if ($sub->name !== $stripeName) continue;
+            if (in_array($sub->stripe_status, ['canceled', 'incomplete_expired'])) return true;
+            if ($sub->ends_at && $now->gt(Carbon::parse($sub->ends_at)->endOfDay())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Check if a specific subscription is on grace period
+     * (canceled but ends_at still in the future).
+     */
+    private function isOnGracePeriod(\App\Models\User $user, string $stripeName): bool
+    {
+        $now = Carbon::now();
+        foreach ($user->subs as $sub) {
+            if ($sub->name !== $stripeName) continue;
+            if (
+                in_array($sub->stripe_status, ['canceled'])
+                && $sub->ends_at
+                && $now->lte(Carbon::parse($sub->ends_at)->endOfDay())
+            ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -58,27 +157,29 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('StripeSubscribedToProduct', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
-            return $this->safe(fn () =>
-            $user->subscribedToProduct($plan->stripe_name ?? $plan)
-            );
+            return $this->safe(function () use ($user, $plan) {
+                $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
+                // Active means: has access AND NOT on trial AND NOT on grace period
+                return $this->hasActiveAccess($user)
+                    && ! $this->isOnTrial($user, $stripeName)
+                    && ! $this->isOnGracePeriod($user, $stripeName);
+            });
         });
 
         /**
          * @StripeTrial($plan)
-         * User has an active Stripe trial.
+         * User has an active Stripe trial for this plan.
          */
         Blade::if('StripeTrial', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->subscribed($stripeName) &&
-                $user->subscription($stripeName)?->onTrial() === true
-            );
+            return $this->safe(function () use ($user, $plan) {
+                $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
+                return $this->isOnTrial($user, $stripeName);
+            });
         });
 
         /**
@@ -87,43 +188,37 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('StripeEnded', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->subscribed($stripeName) &&
-                $user->subscription($stripeName)?->ended() === true
-            );
+            return $this->safe(function () use ($user, $plan) {
+                $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
+                return $this->hasEnded($user, $stripeName);
+            });
         });
 
         /**
          * @StripeOnGracePeriod($plan)
-         * User cancelled but is still within the grace period.
+         * User canceled but is still within the grace period.
          */
         Blade::if('StripeOnGracePeriod', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->subscribed($stripeName) &&
-                $user->subscription($stripeName)?->onGracePeriod() === true
-            );
+            return $this->safe(function () use ($user, $plan) {
+                $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
+                return $this->isOnGracePeriod($user, $stripeName);
+            });
         });
 
         /**
          * @StripeSubscribe($plan)
-         * User has any Stripe subscription for this plan (active, trial, or grace).
+         * User has any valid access for this plan (active, trial, or grace).
          */
         Blade::if('StripeSubscribe', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () => $user->subscribed($stripeName));
+            return $this->safe(fn () => $this->hasActiveAccess($user));
         });
 
         /**
@@ -132,63 +227,21 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('StripeSubscribed', function (mixed $plans): bool {
             $user = $this->user();
-            if (!$user || empty($plans)) return false;
+            if (! $user || empty($plans)) return false;
 
-            return $this->safe(function () use ($user, $plans) {
-                foreach ($plans as $plan) {
-                    $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-                    if ($user->subscribed($stripeName)) {
-                        return true;
-                    }
-                }
-                return false;
-            });
+            return $this->safe(fn () => $this->hasActiveAccess($user));
         });
 
         /**
          * @StripeNotSubscribed($plans)
-         * User has NO active/valid Stripe subscription for any plan.
-         *
-         * Cases treated as "not subscribed":
-         *  - Never subscribed
-         *  - Subscription ended (ends_at < now)
-         *  - Trial ended (trial_ends_at < now)
-         *  - Subscription cancelled and grace period over
+         * User has NO valid subscription right now.
+         * Checks ends_at and trial_ends_at with endOfDay() to avoid false positives.
          */
         Blade::if('StripeNotSubscribed', function (mixed $plans): bool {
             $user = $this->user();
-            if (!$user || empty($plans)) return true;
+            if (! $user) return true;
 
-            return $this->safe(function () use ($user, $plans) {
-                // Check via subs relationship (covers edge cases not caught by subscribed())
-                $subs = $user->subs ?? collect();
-                foreach ($subs as $sub) {
-                    $endsAt      = $sub->ends_at      ? Carbon::parse($sub->ends_at)      : null;
-                    $trialEndsAt = $sub->trial_ends_at ? Carbon::parse($sub->trial_ends_at) : null;
-
-                    $trialExpired = $trialEndsAt && $trialEndsAt->isPast();
-                    $subExpired   = $endsAt      && $endsAt->isPast();
-
-                    // Still has valid access
-                    if (!$trialExpired && !$subExpired) {
-                        return false;
-                    }
-                }
-
-                // Fallback: check via Cashier subscribed()
-                foreach ($plans as $plan) {
-                    $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-                    if ($user->subscribed($stripeName)) {
-                        $sub = $user->subscription($stripeName);
-                        // Active (not ended, not grace period over)
-                        if ($sub && !$sub->ended()) {
-                            return false;
-                        }
-                    }
-                }
-
-                return true;
-            });
+            return $this->safe(fn () => ! $this->hasActiveAccess($user));
         });
     }
 
@@ -203,7 +256,7 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeSubscribedToProduct', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
             $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
 
@@ -218,7 +271,7 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeTrial', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
             $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
 
@@ -233,7 +286,7 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeEnded', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
             $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
 
@@ -248,7 +301,7 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeOnGracePeriod', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
             $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
 
@@ -263,7 +316,7 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeSubscribe', function (mixed $plan): bool {
             $user = $this->user();
-            if (!$user || !$plan) return false;
+            if (! $user || ! $plan) return false;
 
             $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
 
@@ -275,14 +328,12 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeSubscribed', function (mixed $plans): bool {
             $user = $this->user();
-            if (!$user || empty($plans)) return false;
+            if (! $user || empty($plans)) return false;
 
             return $this->safe(function () use ($user, $plans) {
                 foreach ($plans as $plan) {
                     $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-                    if ($user->braintreeSubscribed($stripeName)) {
-                        return true;
-                    }
+                    if ($user->braintreeSubscribed($stripeName)) return true;
                 }
                 return false;
             });
@@ -293,14 +344,14 @@ class BladeServiceProvider extends ServiceProvider
          */
         Blade::if('braintreeNotSubscribed', function (mixed $plans): bool {
             $user = $this->user();
-            if (!$user || empty($plans)) return true;
+            if (! $user || empty($plans)) return true;
 
             return $this->safe(function () use ($user, $plans) {
                 foreach ($plans as $plan) {
                     $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
                     if (
                         $user->braintreeSubscribed($stripeName) &&
-                        !$user->braintreeSubscription($stripeName)?->ended()
+                        ! $user->braintreeSubscription($stripeName)?->ended()
                     ) {
                         return false;
                     }
@@ -373,8 +424,6 @@ class BladeServiceProvider extends ServiceProvider
         /**
          * @notSubscribed($plans)
          * Has NO valid subscription on EITHER gateway.
-         *
-         * Both must return true (not subscribed) for this to be true.
          */
         Blade::if('notSubscribed', function (mixed $plans): bool {
             return Blade::check('StripeNotSubscribed', $plans)
