@@ -23,6 +23,64 @@
 
         .rp-player      { background: #e8e0d8; }
         .rp-catcard img { background: #e8e0d8; }
+
+        /* ══════ Category image / text alternating layout ══════ */
+        .rp-vcat-flex {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            margin-bottom: 2.5rem;
+        }
+        .rp-vcat-flex--reverse { flex-direction: row-reverse; }
+
+        .rp-vcat-image {
+            flex: 0 0 42%;
+            max-width: 42%;
+        }
+        .rp-vcat-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 16px;
+            display: block;
+            background: #e8e0d8;
+        }
+        .rp-vcat-text {
+            flex: 1;
+            min-width: 0;
+        }
+        .rp-vcat-text .rp-vpage-title,
+        .rp-vcat-text .rp-vpage-subtitle,
+        .rp-vcat-text .rp-label { text-align: left; }
+
+        @media (max-width: 768px) {
+            .rp-vcat-flex,
+            .rp-vcat-flex--reverse {
+                flex-direction: column;
+                gap: 1.25rem;
+            }
+            .rp-vcat-image { max-width: 100%; flex: none; }
+            .rp-vcat-text .rp-vpage-title,
+            .rp-vcat-text .rp-vpage-subtitle,
+            .rp-vcat-text .rp-label { text-align: center; }
+        }
+
+        /* ══════ Empty state (no videos) ══════ */
+        .rp-vempty {
+            padding: 3.5rem 1rem;
+            text-align: center;
+        }
+        .rp-vempty__text {
+            font-size: 1.6rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: #2b2b2b;
+            max-width: 640px;
+            margin: 0 auto 1.5rem;
+        }
+        @media (max-width: 640px) {
+            .rp-vempty__text { font-size: 1.25rem; }
+        }
     </style>
 
     {{-- ══════ HERO ══════ --}}
@@ -97,15 +155,31 @@
             <section id="category-{{ $category->id }}" class="rp-vpage-section {{ $loop->odd ? '' : 'rp-vpage-section--alt' }}">
                 <div class="container mx-auto px-6 xl:px-0">
 
-                    <div class="rp-vpage-header">
-                        <p class="rp-label rp-label--center mb-3">{{ $category->shortVideos->count() }} {{ $category->shortVideos->count() > 1 ? 'séances' : 'séance' }}</p>
-                        <h2 class="rp-vpage-title">{{ $category->name }}</h2>
-                        @if($category->description)
-                            <p class="rp-vpage-subtitle">{{ $category->description }}</p>
-                        @endif
-                        @if($category->closed)
-                            <span class="rp-vclosed-badge">Disponible bientôt</span>
-                        @endif
+                    {{-- ══════ Image / Text alternating header ══════ --}}
+                    <div class="rp-vcat-flex {{ $loop->odd ? '' : 'rp-vcat-flex--reverse' }}">
+                        <div class="rp-vcat-image">
+                            <img
+                                src="{{ asset('storage/' . $category->image) }}"
+                                alt="{{ $category->name }}"
+                                class="rp-vcat-img rp-lazy"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </div>
+
+                        <div class="rp-vcat-text">
+                            <p class="rp-label mb-3">
+                                {{ $category->shortVideos->count() }}
+                                {{ $category->shortVideos->count() > 1 ? 'séances' : 'séance' }}
+                            </p>
+                            <h2 class="rp-vpage-title">{{ $category->name }}</h2>
+                            @if($category->description)
+                                <p class="rp-vpage-subtitle">{{ $category->description }}</p>
+                            @endif
+                            @if($category->closed)
+                                <span class="rp-vclosed-badge">Disponible bientôt</span>
+                            @endif
+                        </div>
                     </div>
 
                     @if($category->shortVideos->isNotEmpty())
@@ -189,13 +263,11 @@
 
                     @else
 
-                        <div class="py-10 text-center">
-                            <p class="text-base font-semibold text-gray-700 mb-2">Aucun extrait disponible pour le moment.</p>
-                            <p class="text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
-                                Abonnez-vous pour accéder à l'intégralité des séances de cette catégorie —
-                                un accès complet à tout notre contenu Pilates, à votre rythme.
+                        <div class="rp-vempty">
+                            <p class="rp-vempty__text">
+                                Bientôt disponible — abonnez-vous pour tout débloquer.
                             </p>
-                            <a href="{{ route('register') }}" class="inline-block mt-5 px-6 py-2.5 bg-gray-800 text-white text-sm font-semibold rounded-full hover:bg-gray-900 transition-colors">
+                            <a href="{{ route('register') }}" class="inline-block px-6 py-2.5 bg-gray-800 text-white text-sm font-semibold rounded-full hover:bg-gray-900 transition-colors">
                                 Rejoindre la communauté
                             </a>
                         </div>
