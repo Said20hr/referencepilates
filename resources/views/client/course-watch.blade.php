@@ -412,6 +412,36 @@
             const iframe = document.querySelector('iframe');
             const player = new Vimeo.Player(iframe);
 
+            // ── Watch progress: resume where the member stopped, save as they watch ──
+            (() => {
+                const url = @json(route('dashboard.courses.progress', $video));
+                const token = document.querySelector('meta[name="csrf-token"]')?.content;
+                const resumeAt = {{ (int) ($resumeAt ?? 0) }};
+                let duration = 0, lastSent = -1;
+
+                player.getDuration().then(d => {
+                    duration = d;
+                    if (resumeAt > 5 && resumeAt < d - 10) player.setCurrentTime(resumeAt).catch(() => {});
+                });
+
+                const send = (seconds, force = false) => {
+                    if (!duration || !token) return;
+                    if (!force && Math.abs(seconds - lastSent) < 15) return;
+                    lastSent = seconds;
+                    const body = new FormData();
+                    body.append('seconds', Math.floor(seconds));
+                    body.append('duration', Math.floor(duration));
+                    body.append('_token', token);
+                    if (force && navigator.sendBeacon) { navigator.sendBeacon(url, body); return; }
+                    fetch(url, { method: 'POST', body, headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).catch(() => {});
+                };
+
+                player.on('timeupdate', e => { duration = e.duration || duration; send(e.seconds); });
+                player.on('pause', e => send(e.seconds, true));
+                player.on('ended', () => send(duration, true));
+                window.addEventListener('pagehide', () => player.getCurrentTime().then(t => send(t, true)).catch(() => {}));
+            })();
+
             // ── Basic content protection ──────────────────────
             // Disable right-click context menu
             document.addEventListener('contextmenu', e => e.preventDefault());

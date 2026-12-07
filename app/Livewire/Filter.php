@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Models\UserVideo;
 use App\Models\Video;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use App\Models\Category;
 use Livewire\WithPagination;
@@ -21,6 +23,7 @@ class Filter extends Component
     public ?string $seenFilter      = null;
     public ?string $durationFilter  = null;
     public bool    $newOnly         = false;
+    public string  $sort            = 'order';
     public bool    $filtersOpen     = true;
 
     public function mount()
@@ -108,6 +111,12 @@ class Filter extends Component
         $this->gotoPage(1);
     }
 
+    public function setSort(string $value): void
+    {
+        $this->sort = in_array($value, ['order', 'recent', 'popular', 'short'], true) ? $value : 'order';
+        $this->gotoPage(1);
+    }
+
     public function toggleFilters(): void
     {
         $this->filtersOpen = ! $this->filtersOpen;
@@ -116,7 +125,7 @@ class Filter extends Component
     public function resetAllFilters(): void
     {
         $this->reset('allTypesOfCategories', 'category', 'subCategory', 'subSubCategory',
-            'seenFilter', 'durationFilter', 'newOnly');
+            'seenFilter', 'durationFilter', 'newOnly', 'sort');
         $this->gotoPage(1);
     }
 
@@ -146,14 +155,17 @@ class Filter extends Component
             $query->whereIn('videos.category_id', $categoryIds);
         }
 
+        $seen = fn ($q) => $q->where('user_video.user_id', $userId)
+            ->where(fn ($w) => $w->where('user_video.seen', 1)->orWhere('user_video.completed', 1));
+        $started = fn ($q) => $q->where('user_video.user_id', $userId)
+            ->where('user_video.progress', '>', 0);
+
         if ($this->seenFilter === 'seen') {
-            $query->whereHas('users', fn ($q) =>
-            $q->where('user_id', $userId)->where('seen', 1)
-            );
+            $query->whereHas('users', $seen);
+        } elseif ($this->seenFilter === 'progress') {
+            $query->whereHas('users', $started)->whereDoesntHave('users', $seen);
         } elseif ($this->seenFilter === 'unseen') {
-            $query->whereDoesntHave('users', fn ($q) =>
-            $q->where('user_id', $userId)->where('seen', 1)
-            );
+            $query->whereDoesntHave('users', $seen)->whereDoesntHave('users', $started);
         }
 
         if ($this->newOnly) {
@@ -168,9 +180,33 @@ class Filter extends Component
             $query->whereRaw("CAST(SUBSTRING_INDEX(videos.duration, ':', 1) AS UNSIGNED) > 30");
         }
 
-        $query->orderBy('videos.order')->orderByDesc('videos.created_at');
+        $minutes = "CAST(SUBSTRING_INDEX(videos.duration, ':', 1) AS UNSIGNED)";
+
+        match ($this->sort) {
+            'recent'  => $query->orderByDesc('videos.created_at'),
+            'popular' => $query->orderByDesc(
+                DB::table('user_video')->selectRaw('count(distinct user_id)')->whereColumn('user_video.video_id', 'videos.id')
+            ),
+            'short'   => $query->orderByRaw("$minutes asc"),
+            default   => $query->orderBy('videos.order')->orderByDesc('videos.created_at'),
+        };
 
         $videos = $query->paginate(12);
+
+        // Per-member state and view counts for the videos on this page only.
+        $ids = $videos->pluck('id');
+
+        $watches = UserVideo::where('user_id', $userId)
+            ->whereIn('video_id', $ids)
+            ->get()
+            ->groupBy('video_id')
+            ->map(fn ($rows) => $rows->sortByDesc(fn ($r) => [$r->isSeen(), $r->progress])->first());
+
+        $views = DB::table('user_video')
+            ->whereIn('video_id', $ids)
+            ->groupBy('video_id')
+            ->selectRaw('video_id, count(distinct user_id) as total')
+            ->pluck('total', 'video_id');
 
         $activeFilterCount = collect([
             $this->category,
@@ -179,6 +215,11 @@ class Filter extends Component
             $this->newOnly ?: null,
         ])->filter()->count();
 
-        return view('livewire.filter', compact('videos', 'categories', 'activeFilterCount'));
+        $counts = [
+            'seen'     => UserVideo::where('user_id', $userId)->where(fn ($w) => $w->where('seen', 1)->orWhere('completed', 1))->distinct('video_id')->count('video_id'),
+            'progress' => UserVideo::where('user_id', $userId)->where('seen', 0)->where('completed', 0)->where('progress', '>', 0)->distinct('video_id')->count('video_id'),
+        ];
+
+        return view('livewire.filter', compact('videos', 'categories', 'activeFilterCount', 'watches', 'views', 'counts'));
     }
 }

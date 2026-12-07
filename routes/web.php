@@ -104,7 +104,12 @@ Route::middleware([
 
         // ── Courses ───────────────────────────────────────────────────────
         Route::resource('courses', CourseController::class)
+            ->only(['index', 'show'])
             ->middleware('paused');
+
+        Route::post('/courses/{video}/progress', [CourseController::class, 'progress'])
+            ->middleware(['paused', 'throttle:60,1'])
+            ->name('courses.progress');
 
         Route::get('/courses#{category?}', [CourseController::class, 'categoryVideo'])
             ->middleware('paused')
