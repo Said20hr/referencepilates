@@ -53,7 +53,7 @@ class AccountLoginResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('user'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
@@ -79,10 +79,10 @@ class AccountLoginResource extends Resource
             ->filters([
                 Filter::make('flagged')
                     ->label('Comptes suspects (7 jours)')
-                    ->query(fn (Builder $q) => $q->whereHas('user', fn ($u) => $u->where('sharing_alerted_at', '>=', now()->subDays(7)))),
+                    ->query(fn (Builder $query) => $query->whereHas('user', fn ($u) => $u->where('sharing_alerted_at', '>=', now()->subDays(7)))),
                 Filter::make('switches')
                     ->label('Changements d\'appareil uniquement')
-                    ->query(fn (Builder $q) => $q->where('replaced_other_device', true)),
+                    ->query(fn (Builder $query) => $query->where('replaced_other_device', true)),
             ])
             ->recordActions([
                 Action::make('signOut')

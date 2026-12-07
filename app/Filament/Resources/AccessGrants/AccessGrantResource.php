@@ -39,7 +39,7 @@ class AccessGrantResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['user', 'grantedBy']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'grantedBy']))
             ->columns([
                 TextColumn::make('user.name')
                     ->label('Membre')
@@ -86,11 +86,11 @@ class AccessGrantResource extends Resource
                     ->label('Statut')
                     ->default('active')
                     ->options(['active' => 'Actifs', 'ending' => 'Se terminent sous 7 jours', 'ended' => 'Terminés ou retirés'])
-                    ->query(fn (Builder $q, array $data) => match ($data['value'] ?? null) {
-                        'active' => $q->active(),
-                        'ending' => $q->active()->whereNotNull('ends_at')->where('ends_at', '<=', now()->addDays(7)),
-                        'ended'  => $q->where(fn ($q) => $q->whereNotNull('revoked_at')->orWhere('ends_at', '<=', now())),
-                        default  => $q,
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'active' => $query->active(),
+                        'ending' => $query->active()->whereNotNull('ends_at')->where('ends_at', '<=', now()->addDays(7)),
+                        'ended'  => $query->where(fn ($query) => $query->whereNotNull('revoked_at')->orWhere('ends_at', '<=', now())),
+                        default  => $query,
                     }),
             ])
             ->recordActions([

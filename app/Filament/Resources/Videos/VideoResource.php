@@ -5,6 +5,11 @@ namespace App\Filament\Resources\Videos;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
 use App\Filament\Resources\Videos\Pages\EditVideo;
 use App\Filament\Resources\Videos\Pages\ListVideos;
+use App\Filament\Resources\Videos\Pages\VideoStats;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Category;
 use App\Models\Video;
 use BackedEnum;
@@ -166,14 +171,16 @@ class VideoResource extends Resource
                                             ->helperText('Mots-clés associés à la vidéo, utilisés pour la recherche et les suggestions.'),
 
                                         TextInput::make('vimeo_link')
-                                            ->label('Lien Vimeo')
+                                            ->label('Vidéo Vimeo')
                                             ->required()
-                                            ->url()
-                                            ->regex('/^https:\/\/(www\.)?vimeo\.com\/[0-9]+(\/[a-zA-Z0-9]+)?$/')
+                                            ->regex('/^\s*(\d+|https:\/\/(www\.|player\.)?vimeo\.com\/(video\/)?\d+\S*)\s*$/')
                                             ->validationMessages([
-                                                'regex' => 'Le lien doit être une URL Vimeo valide, ex : https://vimeo.com/123456789.',
+                                                'regex' => 'Collez le lien Vimeo (ex : https://vimeo.com/123456789) ou seulement son numéro.',
                                             ])
-                                            ->helperText('URL complète de la vidéo hébergée sur Vimeo.'),
+                                            // The site stores and plays the numeric Vimeo id.
+                                            ->dehydrateStateUsing(fn (?string $state) => preg_match('/(\d{5,})/', (string) $state, $m) ? $m[1] : trim((string) $state))
+                                            ->unique(ignoreRecord: true)
+                                            ->helperText('Lien Vimeo ou numéro de la vidéo. Le numéro est enregistré automatiquement.'),
 
                                         TextInput::make('duration')
                                             ->label('Durée')
@@ -261,6 +268,13 @@ class VideoResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->addSelect([
+                    'viewers_count' => DB::table('user_video')->selectRaw('count(distinct user_id)')->whereColumn('user_video.video_id', 'videos.id'),
+                    'completed_count' => DB::table('user_video')->selectRaw('count(distinct user_id)')->whereColumn('user_video.video_id', 'videos.id')
+                        ->where(fn ($w) => $w->where('seen', 1)->orWhere('completed', 1)),
+                ]))
+            ->recordUrl(fn (Video $record) => static::getUrl('stats', ['record' => $record]))
             ->columns([
                 ImageColumn::make('image')
                     ->label('Image')
@@ -289,12 +303,21 @@ class VideoResource extends Resource
                     ->iconPosition('before')
                     ->color('gray'),
 
-                TextColumn::make('seen_count')
-                    ->label('Vues')
-                    ->state(fn (Video $record): int => $record->users()->wherePivot('seen', 1)->count())
+                TextColumn::make('viewers_count')
+                    ->label('Spectateurs')
+                    ->state(fn (Video $record): int => (int) $record->viewers_count)
                     ->badge()
                     ->icon('heroicon-o-eye')
-                    ->color('warning'),
+                    ->color('warning')
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('viewers_count', $direction)),
+
+                TextColumn::make('completion')
+                    ->label('Vue en entier')
+                    ->state(fn (Video $record) => $record->viewers_count
+                        ? round($record->completed_count / $record->viewers_count * 100).' %'
+                        : '—')
+                    ->description(fn (Video $record) => $record->completed_count ? $record->completed_count.' membres' : null)
+                    ->color('gray'),
 
                 TextColumn::make('id')
                     ->label('ID')
@@ -322,20 +345,25 @@ class VideoResource extends Resource
                     ->falseLabel('Indisponibles'),
             ])
             ->recordActions([
+                Action::make('stats')
+                    ->label('Statistiques')
+                    ->icon(Heroicon::OutlinedChartBar)
+                    ->url(fn (Video $record) => static::getUrl('stats', ['record' => $record])),
                 EditAction::make()
-                    ->label('Éditer')
-                    ->modalHeading('Modifier la vidéo')
-                    ->modalDescription('Êtes-vous sûr de vouloir mettre à jour cette vidéo ? Les modifications seront visibles immédiatement sur le site si elle est disponible.')
-                    ->modalSubmitActionLabel('Oui, confirmer la mise à jour'),
-                DeleteAction::make()
-                    ->label('Supprimer')
-                    ->modalHeading('Supprimer la vidéo')
-                    ->modalDescription('Êtes-vous sûr de vouloir supprimer cette vidéo ? Cette action est irréversible.')
-                    ->modalSubmitActionLabel('Oui, supprimer'),
+                    ->label('Éditer'),
+                ActionGroup::make([
+                    Action::make('toggleAvailable')
+                        ->label(fn (Video $record) => $record->available ? 'Masquer du site' : 'Remettre en ligne')
+                        ->icon(fn (Video $record) => $record->available ? Heroicon::OutlinedEyeSlash : Heroicon::OutlinedEye)
+                        ->action(fn (Video $record) => $record->update(['available' => ! $record->available])),
+                    DeleteAction::make()
+                        ->label('Supprimer définitivement')
+                        ->modalHeading('Supprimer définitivement la vidéo ?')
+                        ->modalDescription('La fiche, les statistiques et la place dans les programmes des membres seront perdues. Pour la retirer du site sans rien perdre, utilisez plutôt « Masquer du site ».')
+                        ->modalSubmitActionLabel('Oui, supprimer définitivement'),
+                ]),
             ])
-            ->toolbarActions([
-                DeleteBulkAction::make(),
-            ]);
+            ->toolbarActions([]);
     }
 
     public static function getRelations(): array
@@ -351,6 +379,7 @@ class VideoResource extends Resource
             'index'  => ListVideos::route('/'),
             'create' => CreateVideo::route('/create'),
             'edit'   => EditVideo::route('/{record}/edit'),
+            'stats'  => VideoStats::route('/{record}/stats'),
         ];
     }
 }

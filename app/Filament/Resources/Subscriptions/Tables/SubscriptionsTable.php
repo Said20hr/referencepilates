@@ -347,9 +347,9 @@ class SubscriptionsTable
                 // Status filter using our 4 real states
                 Filter::make('actif')
                     ->label('Abonnés actifs')
-                    ->query(fn (Builder $q) => $q
+                    ->query(fn (Builder $query) => $query
                         ->where('stripe_status', 'active')
-                        ->where(fn ($q) => $q
+                        ->where(fn ($query) => $query
                             ->whereNull('ends_at')
                             ->orWhere('ends_at', '>', Carbon::now()->addDays(self::GRACE_DAYS))
                         )
@@ -357,14 +357,14 @@ class SubscriptionsTable
 
                 Filter::make('trial')
                     ->label("En période d'essai")
-                    ->query(fn (Builder $q) => $q
+                    ->query(fn (Builder $query) => $query
                         ->where('stripe_status', 'trialing')
                         ->where('trial_ends_at', '>', Carbon::now())
                     ),
 
                 Filter::make('grace')
                     ->label('Période de grâce')
-                    ->query(fn (Builder $q) => $q
+                    ->query(fn (Builder $query) => $query
                         ->whereNotNull('ends_at')
                         ->where('ends_at', '>=', Carbon::now())
                         ->where('ends_at', '<=', Carbon::now()->addDays(self::GRACE_DAYS))
@@ -372,9 +372,9 @@ class SubscriptionsTable
 
                 Filter::make('expired')
                     ->label('Expirés')
-                    ->query(fn (Builder $q) => $q
-                        ->where(fn ($q) => $q
-                            ->where(fn ($q) => $q
+                    ->query(fn (Builder $query) => $query
+                        ->where(fn ($query) => $query
+                            ->where(fn ($query) => $query
                                 ->whereNotNull('ends_at')
                                 ->where('ends_at', '<', Carbon::now())
                             )
