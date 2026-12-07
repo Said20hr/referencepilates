@@ -15,6 +15,9 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageIndex extends SettingsPage
 {
+    // Replaced by in-place editing on the public pages (the public pages never read these settings).
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string $settings = IndexSettings::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;

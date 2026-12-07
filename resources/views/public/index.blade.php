@@ -52,7 +52,7 @@
                     {{-- ── Pricing highlight badge ── --}}
                     <div class="rp-hero__price-badge">
                         <span class="rp-hero__price-badge-dot"></span>
-                        <span class="rp-hero__price-badge-amount">14,90&nbsp;€</span>
+                        <span class="rp-hero__price-badge-amount">{{ \App\Models\Plan::displayPrice() }}</span>
                         <span class="rp-hero__price-badge-period">/ mois</span>
                         <span class="rp-hero__price-badge-sep"></span>
                         <span class="rp-hero__price-badge-trial">14 jours offerts</span>
@@ -286,7 +286,7 @@
 
                             <div class="rp-price-card__header">
                                 <p class="rp-price-card__amount">
-                                    <x-edit key="home.p21">14,90€<span class="rp-price-card__period">/mois</span></x-edit>
+                                    {{ \App\Models\Plan::displayPrice() }}<span class="rp-price-card__period">/mois</span>
                                 </p>
                                 <p class="rp-price-card__subtitle"><x-edit key="home.p22">Accès illimité à tous les cours</x-edit></p>
                             </div>

@@ -16,7 +16,7 @@ class BlogController extends Controller
      */
     public function index()
     {
-        $blogs=Post::with('tags')->get();
+        $blogs=Post::with('tags')->where('status', 'PUBLISHED')->latest()->get();
         $categories=Category::all();
         $tags=Tag::all();
         return view('client.blogs',compact('categories','blogs','tags'));
@@ -26,9 +26,9 @@ class BlogController extends Controller
         if (! $id) {
             return redirect()->route('dashboard.blogs.index');
         }
-        $blog = Post::findOrFail($id);
-        $recents= Post::where('id','!=',$id)->inRandomOrder()->take(3)->get();
-        $lies= Post::where('id','!=',$id)->where('category_id',$blog->category_id)->take(3)->get();
+        $blog = Post::where('status', 'PUBLISHED')->findOrFail($id);
+        $recents= Post::where('status', 'PUBLISHED')->where('id','!=',$id)->inRandomOrder()->take(3)->get();
+        $lies= Post::where('status', 'PUBLISHED')->where('id','!=',$id)->where('category_id',$blog->category_id)->take(3)->get();
         return view('client.blog-read', compact('blog','recents','lies'));
     }
 

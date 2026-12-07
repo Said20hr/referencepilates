@@ -42,7 +42,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.article.index' , [
-            'blogs' => Post::with('category')->when($this->category, function ($query,$category) {
+            'blogs' => Post::with('category')->where('status', 'PUBLISHED')->latest()->when($this->category, function ($query,$category) {
                 // dd($category);
                 return $query->where('category_id', $this->category->id);
             })->with('tags')->when($this->tag, function ($query,$tag) {
@@ -51,7 +51,7 @@ class Index extends Component
             ->take($this->amount)->get(),
             'categories'=> BlogCategory::whereNull('parent_id')->get(),
              'tags'=>Tag::all(),
-             'recents'=> Post::latest()->get(),
+             'recents'=> Post::where('status', 'PUBLISHED')->latest()->take(5)->get(),
         ]);
     }
 }

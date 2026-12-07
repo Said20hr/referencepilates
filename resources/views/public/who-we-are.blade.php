@@ -24,7 +24,7 @@
                 <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
                             backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
-                    <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                    <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">{{ \App\Models\Plan::displayPrice() }}</span>
                     <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
                     <span class="w-px h-6 bg-white/25"></span>
                     <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">14 jours offerts</span>
@@ -46,7 +46,7 @@
                     <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
                                 backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
-                        <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
+                        <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">{{ \App\Models\Plan::displayPrice() }}</span>
                         <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
                         <span class="w-px h-6 bg-white/25"></span>
                         <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">Accès illimité</span>

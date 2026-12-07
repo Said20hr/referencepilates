@@ -34,7 +34,7 @@ class CoursesController extends Controller
             ->map(function (Category $cat) use ($childrenOf, $videosByCat, $extracts) {
                 $ids = $this->descendantIds($cat->id, $childrenOf);
                 $members = $ids->flatMap(fn ($id) => $videosByCat->get($id, collect()))->values();
-                $clips = $extracts->get($cat->id, collect())->map(fn ($clip) => $this->describeClip($clip, $cat->name));
+                $clips = $extracts->get($cat->id, collect())->map(fn ($clip) => self::describeClip($clip, $cat->name));
 
                 return (object) [
                     'id'          => $cat->id,
@@ -79,7 +79,7 @@ class CoursesController extends Controller
     }
 
     /** Title, coach and URLs for a free extract, read from its file name. */
-    private function describeClip(ShortVideo $clip, string $category): object
+    public static function describeClip(ShortVideo $clip, string $category): object
     {
         $name = pathinfo((string) $clip->video, PATHINFO_FILENAME);
         $coach = null;

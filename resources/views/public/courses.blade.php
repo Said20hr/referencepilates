@@ -179,7 +179,7 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                             </a>
                             @unless($isMember)
-                                <span class="rpv-price"><b>14,90 €</b> / mois · sans engagement</span>
+                                <span class="rpv-price"><b>{{ \App\Models\Plan::displayPrice() }}</b> / mois · sans engagement</span>
                             @endunless
                         </div>
                     </div>
@@ -311,7 +311,7 @@
                 <div class="container mx-auto px-6 xl:px-0 rpv-reveal">
                     <span class="rpv-kicker" style="justify-content:center;">Rejoignez-nous</span>
                     <h2 style="margin-top:1rem;"><x-edit key="videos.h25">Prêt·e à dérouler <em>votre tapis&nbsp;?</em></x-edit></h2>
-                    <p><x-edit key="videos.p6">Toutes les séances, de nouvelles vidéos chaque mois, un programme à planifier et l'aide de Saïda et Cyrille. 14 jours offerts, puis 14,90 € par mois, sans engagement.</x-edit></p>
+                    <p><x-edit key="videos.p6">Toutes les séances, de nouvelles vidéos chaque mois, un programme à planifier et l'aide de Saïda et Cyrille. 14 jours offerts, puis</x-edit> {{ \App\Models\Plan::displayPrice() }} <x-edit key="videos.p6b">par mois, sans engagement.</x-edit></p>
                     <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold">{{ $joinLabel }}</a>
                 </div>
             </section>

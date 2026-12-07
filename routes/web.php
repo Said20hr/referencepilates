@@ -162,8 +162,8 @@ Route::middleware([
         Route::delete('/calendar/{calendar}', [Calendar::class, 'destroy'])->name('calendar.destroy');
 
         // ── Static pages ──────────────────────────────────────────────────
-        Route::view('/help',    'client/help')->name('help');
-        Route::view('/faq',     'client/faq')->name('faq');
+        Route::redirect('/help', '/mon-espace/faq')->name('help');
+        Route::get('/faq', fn () => view('client.faq', ['groups' => app(\App\Services\SupportAssistant::class)->faq(auth()->user())]))->name('faq');
     });
 
 require_once __DIR__ . '/jetstream.php';

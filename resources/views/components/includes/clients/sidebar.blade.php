@@ -104,6 +104,13 @@
         {{-- ── Assistance ── --}}
         <ul class="side_links" data-sub-title="Assistance">
 
+            <li class="{{ request()->is('mon-espace/faq') ? 'active' : '' }}">
+                <a href="{{ route('dashboard.faq') }}">
+                    <ion-icon name="help-circle-outline" class="side-icon" style="background:#c8a96a;color:#fff;"></ion-icon>
+                    <span>Questions fréquentes</span>
+                </a>
+            </li>
+
             <li class="{{ request()->is('mon-espace/contacts*') ? 'active' : '' }}">
                 <a href="{{ route('dashboard.contacts.index') }}">
                     <ion-icon name="mail-outline" class="side-icon" style="background:#5a9e96;color:#fff;"></ion-icon>
