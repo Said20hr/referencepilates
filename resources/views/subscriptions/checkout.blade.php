@@ -288,7 +288,7 @@
                                 En continuant, vous acceptez nos
                                 <a href="{{ route('terms.show') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">conditions d'utilisation</a>
                                 et notre
-                                <a href="{{ route('policy.show') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">politique de confidentialité</a>.
+                                <a href="{{ route('privacy') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">politique de confidentialité</a>.
                                 Votre abonnement se renouvelle automatiquement. Résiliable à tout moment.
                             </p>
 

@@ -69,7 +69,7 @@
                        class="text-xs text-gray-400 hover:text-teal-600 transition-colors duration-150 uppercase tracking-wider font-medium">
                         CGU
                     </a>
-                    <a href="{{ route('policy.show') }}"
+                    <a href="{{ route('privacy') }}"
                        class="text-xs text-gray-400 hover:text-teal-600 transition-colors duration-150 uppercase tracking-wider font-medium">
                         Confidentialité
                     </a>

@@ -32,21 +32,21 @@
 
                     <div class="rp-hero__label">
                         <div class="rp-hero__label-line"></div>
-                        <span class="rp-hero__label-text">Pilates en ligne</span>
+                        <span class="rp-hero__label-text"><x-edit key="home.span26">Pilates en ligne</x-edit></span>
                     </div>
 
                     <h1 class="rp-hero__title text-5xl">
-                        <span class="rp-hero__word">Des</span>
+                        <x-edit key="home.h11"><span class="rp-hero__word">Des</span>
                         <span class="rp-hero__word"> Vidéos</span>
                         <em class="rp-hero__word rp-hero__word--gold"> de&nbsp;Pilates</em><br>
                         <span class="rp-hero__word">pour tous </span>
-                        <span class="rp-hero__word rp-hero__word--dim">en illimité.</span>
+                        <span class="rp-hero__word rp-hero__word--dim">en illimité.</span></x-edit>
                     </h1>
 
                     <p class="rp-hero__desc text-3xl">
-                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">Par des professeurs diplômés d'État consacrant</span></span>
+                        <x-edit key="home.p2"><span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">Par des professeurs diplômés d'État consacrant</span></span>
                         <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur vie à la méthode Pilates — venez partager</span></span>
-                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur expérience et leur passion.</span></span>
+                        <span class="rp-hero__line-wrap"><span class="rp-hero__line-inner">leur expérience et leur passion.</span></span></x-edit>
                     </p>
 
                     {{-- ── Pricing highlight badge ── --}}
@@ -86,17 +86,17 @@
 
                 <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-16">
                     <div class="xl:w-1/2">
-                        <p class="rp-label sr sr-d1 mb-5">Notre philosophie</p>
+                        <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.p3">Notre philosophie</x-edit></p>
                         <h2 class="rp-heading rp-heading--xl sr sr-d2">
-                            Force.<br>Souplesse.<br>
-                            <em class="rp-em rp-em--teal">Posture.</em>
+                            <x-edit key="home.h24">Force.<br>Souplesse.<br>
+                            <em class="rp-em rp-em--teal">Posture.</em></x-edit>
                         </h2>
                     </div>
                     <div class="xl:w-5/12 xl:pb-3">
                         <p class="rp-body-text sr sr-d3">
-                            Nous pensons que le mouvement doit être une source de bien-être et d'équilibre.
+                            <x-edit key="home.p5">Nous pensons que le mouvement doit être une source de bien-être et d'équilibre.
                             Notre studio accueille chaque niveau avec une approche bienveillante qui
-                            accompagne votre progression, dans le corps comme dans l'esprit.
+                            accompagne votre progression, dans le corps comme dans l'esprit.</x-edit>
                         </p>
                     </div>
                 </div>
@@ -104,14 +104,14 @@
                 <div class="flex flex-col xl:flex-row gap-6 items-end">
 
                     <div class="xl:w-4/12 w-full sr-left sr-d2 rp-img-wrap rp-img-wrap--tall">
-                        <img src="{{ asset('guest/img/section2-2.jpg') }}" alt="Pilates group"
-                             class="rp-img rp-img--bottom">
+                        <x-edit-img key="home.img1" src="{{ asset('guest/img/section2-2.jpg') }}"  alt="Pilates group"
+                             class="rp-img rp-img--bottom" />
                     </div>
 
                     <div class="xl:w-8/12 w-full sr-right sr-d3">
                         <div class="rp-img-wrap rp-img-wrap--medium">
-                            <img src="{{ asset('guest/img/lesindispensable.jpg') }}" alt="Pilates reformer"
-                                 class="rp-img rp-img--right">
+                            <x-edit-img key="home.img2" src="{{ asset('guest/img/lesindispensable.jpg') }}"  alt="Pilates reformer"
+                                 class="rp-img rp-img--right" />
                         </div>
                         <div class="flex justify-start mt-7">
                             <a href="{{ route('register') }}" class="rp-btn rp-btn--outline">Nous rejoindre</a>
@@ -130,14 +130,14 @@
             <div class="container mx-auto px-6 xl:px-0">
 
                 <div class="text-center mb-16">
-                    <p class="rp-label rp-label--center sr sr-d1 mb-5">Nos cours</p>
+                    <p class="rp-label rp-label--center sr sr-d1 mb-5"><x-edit key="home.p6">Nos cours</x-edit></p>
                     <h3 class="rp-heading rp-heading--lg sr sr-d2">
-                        Découvrez nos vidéos<br>
-                        <em class="rp-em rp-em--teal">créées spécialement pour vous</em>
+                        <x-edit key="home.h37">Découvrez nos vidéos<br>
+                        <em class="rp-em rp-em--teal">créées spécialement pour vous</em></x-edit>
                     </h3>
                     <div class="rp-divider sr sr-d2 mt-8 mb-5">Toutes disciplines</div>
                     <p class="rp-body-text rp-body-text--center rp-body-text--capped sr sr-d3">
-                        Des aperçus de nos cours pour vous donner un avant-goût de notre pédagogie et de notre passion du Pilates.
+                        <x-edit key="home.p8">Des aperçus de nos cours pour vous donner un avant-goût de notre pédagogie et de notre passion du Pilates.</x-edit>
                     </p>
                 </div>
 
@@ -172,46 +172,46 @@
                 <div class="flex flex-col xl:flex-row items-center gap-16 xl:gap-24">
 
                     <div class="xl:w-3/5 w-full">
-                        <p class="rp-label rp-label--brown sr sr-d1 mb-5">Nos instructeurs</p>
+                        <p class="rp-label rp-label--brown sr sr-d1 mb-5"><x-edit key="home.p9">Nos instructeurs</x-edit></p>
                         <h2 class="rp-heading rp-heading--lg rp-heading--brown sr sr-d2 mb-5">
-                            Une expertise passionnée,<br>
-                            <em class="rp-em">à vos côtés</em>
+                            <x-edit key="home.h210">Une expertise passionnée,<br>
+                            <em class="rp-em">à vos côtés</em></x-edit>
                         </h2>
                         <div class="rp-rule sr sr-d2 mb-5"></div>
                         <p class="rp-body-text rp-body-text--brown rp-body-text--faded sr sr-d3">
-                            Un encadrement expert, une attention aux détails et une approche consciente
+                            <x-edit key="home.p11">Un encadrement expert, une attention aux détails et une approche consciente
                             pour révéler le potentiel de votre corps.
                             Chaque séance est pensée pour renforcer en profondeur, améliorer la posture
-                            et développer une connexion durable entre mouvement et respiration.
+                            et développer une connexion durable entre mouvement et respiration.</x-edit>
                         </p>
                     </div>
 
                     <div class="xl:w-2/5 w-full flex gap-5">
 
                         <div class="rp-coach-card sr-left sr-d2">
-                            <img src="{{ asset('/guest/img/coaches/cyrille.webp') }}" alt="Cyrille PESCHER"
-                                 class="rp-coach-card__photo">
+                            <x-edit-img key="home.img3" src="{{ asset('/guest/img/coaches/cyrille.webp') }}"  alt="Cyrille PESCHER"
+                                 class="rp-coach-card__photo" />
                             <div class="rp-coach-card__label">
-                                <p class="rp-coach-card__name">Cyrille PESCHER</p>
-                                <p class="rp-coach-card__role">Formateur & Instructeur Pilates</p>
+                                <p class="rp-coach-card__name"><x-edit key="home.p12">Cyrille PESCHER</x-edit></p>
+                                <p class="rp-coach-card__role"><x-edit key="home.p13">Formateur & Instructeur Pilates</x-edit></p>
                             </div>
                             <div class="rp-coach-card__overlay">
-                                <img src="{{ asset('guest/img/icons/quotes.png') }}" alt="quotes" class="mb-6 h-4 w-6">
-                                <p class="rp-coach-card__quote">"Le Pilates m'a appris que la force vient de l'intérieur. Je transmets cette conviction à chaque séance."</p>
+                                <x-edit-img key="home.img4" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="quotes" class="mb-6 h-4 w-6" />
+                                <p class="rp-coach-card__quote"><x-edit key="home.p14">"Le Pilates m'a appris que la force vient de l'intérieur. Je transmets cette conviction à chaque séance."</x-edit></p>
                                 <a href="{{ route('who-we-are') }}#Cyrille" class="rp-coach-card__link">Voir plus</a>
                             </div>
                         </div>
 
                         <div class="rp-coach-card sr-right sr-d3">
-                            <img src="{{ asset('/guest/img/coaches/Saida.webp') }}" alt="Saïda SOLA"
-                                 class="rp-coach-card__photo">
+                            <x-edit-img key="home.img5" src="{{ asset('/guest/img/coaches/Saida.webp') }}"  alt="Saïda SOLA"
+                                 class="rp-coach-card__photo" />
                             <div class="rp-coach-card__label">
-                                <p class="rp-coach-card__name">Saïda SOLA</p>
-                                <p class="rp-coach-card__role">Instructrice Pilates</p>
+                                <p class="rp-coach-card__name"><x-edit key="home.p15">Saïda SOLA</x-edit></p>
+                                <p class="rp-coach-card__role"><x-edit key="home.p16">Instructrice Pilates</x-edit></p>
                             </div>
                             <div class="rp-coach-card__overlay">
-                                <img src="{{ asset('guest/img/icons/quotes.png') }}" alt="quotes" class="mb-6 h-4 w-6">
-                                <p class="rp-coach-card__quote">"Chaque corps est unique. Mon rôle est de vous accompagner avec bienveillance vers votre meilleure version."</p>
+                                <x-edit-img key="home.img6" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="quotes" class="mb-6 h-4 w-6" />
+                                <p class="rp-coach-card__quote"><x-edit key="home.p17">"Chaque corps est unique. Mon rôle est de vous accompagner avec bienveillance vers votre meilleure version."</x-edit></p>
                                 <a href="{{ route('who-we-are') }}#Saida" class="rp-coach-card__link">Voir plus</a>
                             </div>
                         </div>
@@ -234,14 +234,14 @@
                 <div class="flex flex-col xl:flex-row items-start gap-12 xl:gap-16">
 
                     <div class="xl:w-5/12 w-full">
-                        <p class="rp-label sr sr-d1 mb-5">Abonnement</p>
+                        <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.p18">Abonnement</x-edit></p>
                         <h2 class="rp-heading rp-heading--md sr sr-d2 mb-5">
-                            Accédez à tous nos cours avec
-                            <em class="rp-em rp-em--teal">un seul abonnement.</em>
+                            <x-edit key="home.h219">Accédez à tous nos cours avec
+                            <em class="rp-em rp-em--teal">un seul abonnement.</em></x-edit>
                         </h2>
                         <p class="rp-body-text sr sr-d3 mb-8">
-                            Transformez votre pratique avec un accès complet à tous nos cours Pilates.
-                            Développez votre force, améliorez votre souplesse et retrouvez un équilibre durable.
+                            <x-edit key="home.p20">Transformez votre pratique avec un accès complet à tous nos cours Pilates.
+                            Développez votre force, améliorez votre souplesse et retrouvez un équilibre durable.</x-edit>
                         </p>
 
                         <div class="rp-trial-box sr sr-d3">
@@ -286,9 +286,9 @@
 
                             <div class="rp-price-card__header">
                                 <p class="rp-price-card__amount">
-                                    14,90€<span class="rp-price-card__period">/mois</span>
+                                    <x-edit key="home.p21">14,90€<span class="rp-price-card__period">/mois</span></x-edit>
                                 </p>
-                                <p class="rp-price-card__subtitle">Accès illimité à tous les cours</p>
+                                <p class="rp-price-card__subtitle"><x-edit key="home.p22">Accès illimité à tous les cours</x-edit></p>
                             </div>
 
                             <div class="rp-price-card__divider"></div>
@@ -332,7 +332,7 @@
                             @endauth
 
                             <p class="rp-price-card__note">
-                                Vous ne serez pas facturé pendant votre essai gratuit
+                                <x-edit key="home.p23">Vous ne serez pas facturé pendant votre essai gratuit</x-edit>
                             </p>
 
                         </div>
@@ -351,14 +351,14 @@
                 <div class="flex flex-col xl:flex-row gap-14 xl:gap-20 items-start">
 
                     <div class="xl:w-2/6 w-full">
-                        <p class="rp-label sr sr-d1 mb-5">Questions fréquentes</p>
+                        <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.p24">Questions fréquentes</x-edit></p>
                         <h2 class="rp-heading rp-heading--sm sr sr-d2 mb-8">
-                            On répond à vos
-                            <em class="rp-em rp-em--teal">questions</em>
+                            <x-edit key="home.h225">On répond à vos
+                            <em class="rp-em rp-em--teal">questions</em></x-edit>
                         </h2>
                         <div class="rp-img-wrap rp-img-wrap--faq sr-scale sr-d2">
-                            <img src="{{ asset('guest/img/fa.jpg') }}" alt="FAQ Pilates"
-                                 class="rp-img rp-img--top">
+                            <x-edit-img key="home.img7" src="{{ asset('guest/img/fa.jpg') }}"  alt="FAQ Pilates"
+                                 class="rp-img rp-img--top" />
                         </div>
                     </div>
 

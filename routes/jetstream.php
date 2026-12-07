@@ -8,8 +8,7 @@ use Laravel\Jetstream\Jetstream;
 
 Route::group(['middleware' => config('jetstream.middleware', ['web'])], function () {
     if (Jetstream::hasTermsAndPrivacyPolicyFeature()) {
-        Route::get('/cgv', [TermsOfServiceController::class, 'show'])->name('terms.show');
-        Route::get('/mentions-legales', [PrivacyPolicyController::class, 'show'])->name('policy.show');
+        // /cgv and /mentions-legales are defined in routes/web.php (real pages).
     }
 
     $authMiddleware = config('jetstream.guard')

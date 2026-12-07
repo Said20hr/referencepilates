@@ -21,8 +21,11 @@ class BlogController extends Controller
         $tags=Tag::all();
         return view('client.blogs',compact('categories','blogs','tags'));
     }
-    public function read($id)
+    public function read($id = null)
     {
+        if (! $id) {
+            return redirect()->route('dashboard.blogs.index');
+        }
         $blog = Post::findOrFail($id);
         $recents= Post::where('id','!=',$id)->inRandomOrder()->take(3)->get();
         $lies= Post::where('id','!=',$id)->where('category_id',$blog->category_id)->take(3)->get();

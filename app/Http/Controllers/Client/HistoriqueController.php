@@ -20,8 +20,12 @@ class HistoriqueController extends Controller
         return view('client/historique-payments',compact('invoices'));
     }
 
-    public function download($invoice)
+    public function download($invoice = null)
     {
+        // Invoices are downloaded from the billing page (one link per invoice).
+        if (! is_object($invoice)) {
+            return redirect()->route('dashboard.billing.index');
+        }
         $invoices = auth()->user()->invoices();
 
         return  auth()->user()->downloadInvoice($invoice->id, [

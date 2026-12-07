@@ -152,17 +152,17 @@
 
         {{-- ══════ HERO ══════ --}}
         <section class="rpv-hero">
-            <img src="{{ asset('guest/img/66d7e4284e1d90fb758.jpg') }}" alt="" class="rpv-hero__bg" fetchpriority="high">
+            <x-edit-img key="videos.img1" src="{{ asset('guest/img/66d7e4284e1d90fb758.jpg') }}"  alt="" class="rpv-hero__bg" fetchpriority="high" />
             <div class="rpv-hero__shade"></div>
 
             <div class="container mx-auto px-6 xl:px-0">
                 <div class="rpv-hero__grid">
                     <div>
                         <span class="rpv-kicker">Nos vidéos</span>
-                        <h1>Le Pilates chez vous,<br><em>à votre rythme.</em></h1>
+                        <h1><x-edit key="videos.h11">Le Pilates chez vous,<br><em>à votre rythme.</em></x-edit></h1>
                         <p class="lead">
-                            Des séances guidées par Saïda et Cyrille, du premier enroulé aux
-                            circuits les plus toniques. Regardez quelques extraits offerts ci-dessous.
+                            <x-edit key="videos.p2">Des séances guidées par Saïda et Cyrille, du premier enroulé aux
+                            circuits les plus toniques. Regardez quelques extraits offerts ci-dessous.</x-edit>
                         </p>
 
                         <div class="rpv-stats">
@@ -275,7 +275,7 @@
                                             <div class="rpv-lock"><span>Réservé aux membres</span></div>
                                         </div>
                                         <h3>{{ $video->title }}</h3>
-                                        <p>Séance complète</p>
+                                        <p><x-edit key="videos.p3">Séance complète</x-edit></p>
                                     </a>
                                 @endforeach
                             @else
@@ -287,7 +287,7 @@
                                             <span class="rpv-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
                                         </div>
                                         <h3>{{ $video->title }}</h3>
-                                        <p>Séance complète</p>
+                                        <p><x-edit key="videos.p4">Séance complète</x-edit></p>
                                     </a>
                                 @endforeach
                             @endunless
@@ -310,8 +310,8 @@
             <section class="rpv-band">
                 <div class="container mx-auto px-6 xl:px-0 rpv-reveal">
                     <span class="rpv-kicker" style="justify-content:center;">Rejoignez-nous</span>
-                    <h2 style="margin-top:1rem;">Prêt·e à dérouler <em>votre tapis&nbsp;?</em></h2>
-                    <p>Toutes les séances, de nouvelles vidéos chaque mois, un programme à planifier et l'aide de Saïda et Cyrille. 14 jours offerts, puis 14,90 € par mois, sans engagement.</p>
+                    <h2 style="margin-top:1rem;"><x-edit key="videos.h25">Prêt·e à dérouler <em>votre tapis&nbsp;?</em></x-edit></h2>
+                    <p><x-edit key="videos.p6">Toutes les séances, de nouvelles vidéos chaque mois, un programme à planifier et l'aide de Saïda et Cyrille. 14 jours offerts, puis 14,90 € par mois, sans engagement.</x-edit></p>
                     <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold">{{ $joinLabel }}</a>
                 </div>
             </section>

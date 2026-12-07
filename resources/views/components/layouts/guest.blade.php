@@ -76,5 +76,8 @@
     </script>
 @endif
 
+@if(\App\Support\SiteEditor::canEdit())
+    @include('components.site-editor')
+@endif
 </body>
 </html>

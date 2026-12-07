@@ -9,12 +9,12 @@
             <div class="w-full xl:w-4/12 lg:w-4/12 pr-8">
 
                 <a href="{{ route('home') }}" class="inline-block mb-5">
-                    <img src="{{ asset('guest/img/logo/black.png') }}" alt="Référence Pilates" class="rp-footer__logo">
+                    <x-edit-img key="footer.img1" src="{{ asset('guest/img/logo/black.png') }}"  alt="Référence Pilates" class="rp-footer__logo" />
                 </a>
 
                 <p class="rp-footer__tagline mb-6">
-                    Le Pilates enseigné avec précision,<br>
-                    passion et bienveillance — pour tous les niveaux.
+                    <x-edit key="footer.p1">Le Pilates enseigné avec précision,<br>
+                    passion et bienveillance — pour tous les niveaux.</x-edit>
                 </p>
 
                 <ul class="rp-footer__contact-list mt-5">
@@ -47,7 +47,7 @@
 
             {{-- Column 2: Pages --}}
             <div class="w-full xl:w-2/12 lg:w-2/12 px-4">
-                <p class="rp-footer__col-label">Découvrir</p>
+                <p class="rp-footer__col-label"><x-edit key="footer.p2">Découvrir</x-edit></p>
                 <ul class="rp-footer__nav-list">
                     <li><a href="{{ route('who-we-are') }}" class="rp-footer__nav-link">Qui sommes-nous ?</a></li>
                     <li><a href="{{ route('videos') }}"     class="rp-footer__nav-link">Nos vidéos</a></li>
@@ -57,7 +57,7 @@
 
             {{-- Column 3: Autres --}}
             <div class="w-full xl:w-2/12 lg:w-2/12 px-4">
-                <p class="rp-footer__col-label">Mon espace</p>
+                <p class="rp-footer__col-label"><x-edit key="footer.p3">Mon espace</x-edit></p>
                 <ul class="rp-footer__nav-list">
                     <li><a href="{{ route('login') }}"    class="rp-footer__nav-link">Se connecter</a></li>
                     <li><a href="{{ route('register') }}" class="rp-footer__nav-link">S'inscrire</a></li>
@@ -67,14 +67,14 @@
             {{-- Column 4: Newsletter + Social --}}
             <div class="w-full xl:w-4/12 lg:w-4/12 px-4">
 
-                <p class="rp-footer__col-label">Restez inspirée</p>
+                <p class="rp-footer__col-label"><x-edit key="footer.p4">Restez inspirée</x-edit></p>
                 @livewire('newsletter')
                 <p class="rp-footer__newsletter-note">
-                    Conseils Pilates, nouveaux cours et actualités du studio — une fois par semaine, sans spam. Désabonnement libre à tout moment.
+                    <x-edit key="footer.p5">Conseils Pilates, nouveaux cours et actualités du studio — une fois par semaine, sans spam. Désabonnement libre à tout moment.</x-edit>
                 </p>
 
                 <div class="mt-8">
-                    <p class="rp-footer__col-label">Suivez l'aventure</p>
+                    <p class="rp-footer__col-label"><x-edit key="footer.p6">Suivez l'aventure</x-edit></p>
                     <div class="rp-footer__social">
                         <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank"
                            class="rp-footer__social-link" aria-label="Facebook">
@@ -105,7 +105,7 @@
                 <a href="{{ route('terms') }}"  target="_blank" class="rp-footer__bottom-link">Conditions générales de vente</a>
             </div>
             <p class="rp-footer__copyright">
-                © <span id="get-current-year"></span> Référence Pilates. Tous droits réservés.
+                <x-edit key="footer.p7">© <span id="get-current-year"></span> Référence Pilates. Tous droits réservés.</x-edit>
             </p>
         </div>
     </div>

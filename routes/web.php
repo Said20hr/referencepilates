@@ -42,12 +42,18 @@ Route::post(
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomePageController::class, 'index'])->name('home');
+Route::middleware(['auth'])->prefix('site-content')->name('site-content.')->group(function () {
+    Route::post('/', [\App\Http\Controllers\SiteContentController::class, 'save'])->middleware('throttle:60,1')->name('save');
+    Route::post('/image', [\App\Http\Controllers\SiteContentController::class, 'upload'])->middleware('throttle:30,1')->name('upload');
+});
 Route::get('/contactez-nous', [HomePageController::class, 'contact'])->name('contact');
 Route::get('/qui-sommes-nous', [HomePageController::class, 'AboutUs'])->name('who-we-are');
 Route::get('videos', [CoursesController::class, 'index'])->name('videos');
 Route::view('/terms',   'client/terms')->name('terms');
 Route::view('/privacy', 'client/privacy')->name('privacy');
-Route::view('/policy', 'client/policy')->name('policy');
+Route::view('/policy', 'client/legal')->name('policy');
+Route::redirect('/cgv', '/terms')->name('terms.show');
+Route::redirect('/mentions-legales', '/policy')->name('policy.show');
 Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
 
 /*

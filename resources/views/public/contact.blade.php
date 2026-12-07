@@ -7,20 +7,20 @@
 
     {{-- ══════ HERO ══════ --}}
     <div class="rp-videos-hero rp-about-hero">
-        <img src="{{ asset('guest/img/c81125a9f35e4ad402b39c5e36025be7091c6f3e.jpg') }}"
-             alt="Contactez-nous" class="rp-videos-hero__bg">
+        <x-edit-img key="contact.img1" src="{{ asset('guest/img/c81125a9f35e4ad402b39c5e36025be7091c6f3e.jpg') }}" 
+             alt="Contactez-nous" class="rp-videos-hero__bg" />
         <div class="absolute inset-0 bg-black/55"></div>
         <div class="rp-grain"></div>
 
         <div class="container relative z-10 mx-auto px-6 xl:px-0 text-center xl:py-16">
-            <p class="rp-label rp-label--center mb-4" style="color:#e8dfd5;">Référence Pilates</p>
+            <p class="rp-label rp-label--center mb-4" style="color:#e8dfd5;"><x-edit key="contact.p1">Référence Pilates</x-edit></p>
             <h1 class="rp-videos-hero__title" style="color:#fff;">
-                Contactez-<br><em class="rp-em" style="color:#90cdc5;">nous</em>
+                <x-edit key="contact.h12">Contactez-<br><em class="rp-em" style="color:#90cdc5;">nous</em></x-edit>
             </h1>
 
             <p class="rp-videos-hero__desc" style="color:rgba(255,255,255,0.85);">
-                Nous attachons une grande importance à l'échange et à l'accompagnement.<br>
-                N'hésitez pas à nous écrire, nous vous répondrons dans les plus brefs délais.
+                <x-edit key="contact.p3">Nous attachons une grande importance à l'échange et à l'accompagnement.<br>
+                N'hésitez pas à nous écrire, nous vous répondrons dans les plus brefs délais.</x-edit>
             </p>
 
             <div class="flex justify-center mt-7">
@@ -40,9 +40,9 @@
 
                 <a href="tel:0661879870" class="rp-about-why__item block hover:-translate-y-1 transition-transform duration-200">
                     <div class="rp-about-why__num">01</div>
-                    <h3 class="rp-about-why__title">Appelez-nous</h3>
+                    <h3 class="rp-about-why__title"><x-edit key="contact.h34">Appelez-nous</x-edit></h3>
                     <p class="rp-about-why__desc">
-                        Vous préférez échanger de vive voix&nbsp;? Nos instructeurs sont disponibles pour répondre à toutes vos questions.
+                        <x-edit key="contact.p5">Vous préférez échanger de vive voix&nbsp;? Nos instructeurs sont disponibles pour répondre à toutes vos questions.</x-edit>
                     </p>
                     <div class="mt-4 space-y-1">
                         <span class="block font-semibold text-teal-700 hover:text-teal-900 transition-colors">06.61.87.98.70</span>
@@ -52,9 +52,9 @@
 
                 <a href="mailto:Contact@referencepilates.com" class="rp-about-why__item block hover:-translate-y-1 transition-transform duration-200">
                     <div class="rp-about-why__num">02</div>
-                    <h3 class="rp-about-why__title">Écrivez-nous</h3>
+                    <h3 class="rp-about-why__title"><x-edit key="contact.h36">Écrivez-nous</x-edit></h3>
                     <p class="rp-about-why__desc">
-                        Pour toute demande d'information sur nos cours, abonnements ou tarifs, notre équipe vous répond dans les plus brefs délais.
+                        <x-edit key="contact.p7">Pour toute demande d'information sur nos cours, abonnements ou tarifs, notre équipe vous répond dans les plus brefs délais.</x-edit>
                     </p>
                     <div class="mt-4">
                         <span class="block font-semibold text-teal-700 hover:text-teal-900 transition-colors break-all">Contact@referencepilates.com</span>
@@ -65,9 +65,9 @@
                    target="_blank" rel="noopener"
                    class="rp-about-why__item block hover:-translate-y-1 transition-transform duration-200">
                     <div class="rp-about-why__num">03</div>
-                    <h3 class="rp-about-why__title">Retrouvez-nous</h3>
+                    <h3 class="rp-about-why__title"><x-edit key="contact.h38">Retrouvez-nous</x-edit></h3>
                     <p class="rp-about-why__desc">
-                        Notre studio est situé à Saint-Avertin, à proximité de Tours. Venez nous rendre visite et découvrir notre espace.
+                        <x-edit key="contact.p9">Notre studio est situé à Saint-Avertin, à proximité de Tours. Venez nous rendre visite et découvrir notre espace.</x-edit>
                     </p>
                     <div class="mt-4">
                         <span class="block font-semibold text-teal-700 hover:text-teal-900 transition-colors">
@@ -101,11 +101,11 @@
 
                     {{-- Card header --}}
                     <div class="px-8 pt-8 pb-6 border-b border-dashed border-gray-200 text-center">
-                        <p class="rp-label rp-label--center mb-2">Écrivez-nous</p>
-                        <h2 class="rp-heading xl:text-2xl">Une question ? Un message ?</h2>
+                        <p class="rp-label rp-label--center mb-2"><x-edit key="contact.p10">Écrivez-nous</x-edit></p>
+                        <h2 class="rp-heading xl:text-2xl"><x-edit key="contact.h211">Une question ? Un message ?</x-edit></h2>
                         <p class="rp-body-text rp-body-text--center mt-3 text-sm">
-                            Remplissez le formulaire ci-dessous et nous vous répondrons<br>
-                            dans les plus brefs délais.
+                            <x-edit key="contact.p12">Remplissez le formulaire ci-dessous et nous vous répondrons<br>
+                            dans les plus brefs délais.</x-edit>
                         </p>
                     </div>
 

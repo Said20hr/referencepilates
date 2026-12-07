@@ -233,7 +233,7 @@
                                                 les conditions d'utilisation
                                             </a>
                                             et la
-                                            <a href="{{ route('policy.show') }}"
+                                            <a href="{{ route('privacy') }}"
                                                class="font-semibold text-gray-700 hover:text-teal-600 underline underline-offset-2 transition-colors duration-150">
                                                 politique de confidentialité
                                             </a>
