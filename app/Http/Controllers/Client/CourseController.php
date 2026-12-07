@@ -71,14 +71,20 @@ class CourseController extends Controller
         $watch->progress        = max((int) $watch->progress, $percent);
         $watch->last_watched_at = now();
 
-        if ($percent >= UserVideo::COMPLETE_AT && ! $watch->isSeen()) {
+        $finishedNow = $percent >= UserVideo::COMPLETE_AT;
+
+        if ($finishedNow) {
             $watch->seen      = 1;
             $watch->completed = 1;
             $watch->progress  = 100;
-            $watch->date      = now();
+            $watch->date      = now(); // last time it was watched to the end
         }
 
         $watch->save();
+
+        if ($finishedNow) {
+            \App\Models\PlannedSession::markWatched($request->user()->id, $video->id);
+        }
 
         return response()->json(['progress' => $watch->progress, 'seen' => $watch->isSeen()]);
     }

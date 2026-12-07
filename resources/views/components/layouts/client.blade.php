@@ -94,6 +94,7 @@
 
 {{-- Per-page scripts (Stripe, charts, etc.) --}}
 @stack('scripts')
+@stack('js')
 
 </body>
 </html>
