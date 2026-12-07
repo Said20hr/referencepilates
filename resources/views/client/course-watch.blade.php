@@ -7,14 +7,23 @@
              VIDEO PLAYER
         ══════════════════════════════════════════════ --}}
         <div class="w-full bg-black">
-            <div class="container mx-auto max-w-5xl">
-                <div class="embed-video" style="border-radius:0;">
-                    <iframe
-                        src="https://player.vimeo.com/video/{{$video->vimeo_link}}?h=9f7a3265f6&title=0&byline=0&portrait=0"
-                        frameborder="0"
+            <div class="container mx-auto max-w-5xl px-0">
+                <div id="rp-player" class="rp-player" oncontextmenu="return false;">
+                    <iframe id="rp-player-frame"
+                        data-src="https://player.vimeo.com/video/{{ $video->vimeo_link }}?h=9f7a3265f6&title=0&byline=0&portrait=0&dnt=1&playsinline=1"
                         allow="autoplay; fullscreen; picture-in-picture"
-                        allowfullscreen>
-                    </iframe>
+                        allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        title="{{ $video->title }}"></iframe>
+
+                    {{-- Member watermark: discourages screen recordings being shared. --}}
+                    <div class="rp-player__mark" aria-hidden="true">{{ auth()->user()->email }}</div>
+
+                    <button type="button" id="rp-fullscreen" class="rp-player__fs" hidden
+                            aria-label="Plein écran" title="Plein écran">
+                        <svg class="rp-fs-enter" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                        <svg class="rp-fs-exit" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
@@ -47,7 +56,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                 </svg>
-                                {{ number_format($video->users()->count()) }} vues
+                                {{ number_format($video->viewersCount(), 0, ',', ' ') }} vues
                             </span>
                             @if($video->duration)
                                 <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-500
@@ -175,7 +184,7 @@
                                 </span>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">Vues</p>
-                                    <p class="text-base font-bold text-gray-800">{{ number_format($video->users()->count()) }}</p>
+                                    <p class="text-base font-bold text-gray-800">{{ number_format($video->viewersCount(), 0, ',', ' ') }}</p>
                                 </div>
                             </li>
                             @if($video->tags->count())
@@ -409,8 +418,35 @@
     @push('js')
         <script src="https://player.vimeo.com/api/player.js"></script>
         <script>
-            const iframe = document.querySelector('iframe');
+            // ── Player: our own fullscreen keeps the watermark on screen. Phones
+            //    without element fullscreen (iPhone) keep Vimeo's own button. ──
+            const wrap = document.getElementById('rp-player');
+            const iframe = document.getElementById('rp-player-frame');
+            const fsButton = document.getElementById('rp-fullscreen');
+            const canFullscreen = !!(wrap.requestFullscreen || wrap.webkitRequestFullscreen);
+
+            iframe.src = iframe.dataset.src + (canFullscreen ? '&fullscreen=0' : '');
             const player = new Vimeo.Player(iframe);
+
+            if (canFullscreen) {
+                fsButton.hidden = false;
+                const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+                const toggle = () => isFull()
+                    ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+                    : (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
+                fsButton.addEventListener('click', toggle);
+                document.addEventListener('keydown', e => {
+                    if ((e.key === 'f' || e.key === 'F') && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) toggle();
+                });
+                ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev =>
+                    document.addEventListener(ev, () => wrap.classList.toggle('is-fullscreen', !!isFull())));
+            }
+
+            // Move the watermark now and then so it can't simply be cropped out.
+            const mark = wrap.querySelector('.rp-player__mark');
+            const spots = [['8%', '10%'], ['70%', '12%'], ['12%', '78%'], ['62%', '74%'], ['38%', '44%']];
+            let spot = 0;
+            setInterval(() => { spot = (spot + 1) % spots.length; mark.style.left = spots[spot][0]; mark.style.top = spots[spot][1]; }, 25000);
 
             // ── Watch progress: resume where the member stopped, save as they watch ──
             (() => {

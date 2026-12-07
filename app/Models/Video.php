@@ -29,6 +29,13 @@ class Video extends Model
         return $this->belongsToMany(User::class);
     }
 
+    /** Number of different members who opened this video. */
+    public function viewersCount(): int
+    {
+        return (int) \Illuminate\Support\Facades\DB::table('user_video')
+            ->where('video_id', $this->id)->distinct()->count('user_id');
+    }
+
     public function seen()
     {
         return $this->users()->newPivotStatementForId(auth()->user()->id)
