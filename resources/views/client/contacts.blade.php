@@ -513,7 +513,9 @@
 
     <script>
         (function(){
-            const firstName   = @json(explode(' ', auth()->user()->name ?? 'vous')[0]);
+            const firstName   = @json(auth()->user()->greetingName());
+            const askUrl      = @json(route('dashboard.assistant'));
+            const csrf        = @json(csrf_token());
             const pendingCount = {{ $pendingCount }};
             const maxPending  = 2;
             const canSend     = pendingCount < maxPending;
@@ -539,12 +541,12 @@
                 'Fréquence idéale': { reply: `<strong>3 fois par semaine</strong> est idéal. Les premières semaines, 2 séances suffisent. La régularité prime sur l'intensité !`, chips: ['Retour au menu'] },
                 'Mon abonnement': { reply: `Je peux vous aider avec votre abonnement. Que souhaitez-vous savoir ?`, chips: ['Tarif & formules','Résilier','Problème de paiement','Accès refusé','Retour au menu'] },
                 'Tarif & formules': { reply: `L'abonnement mensuel donne accès <strong>illimité à toutes les vidéos</strong>. Le tarif est sur la page d'inscription — accès immédiat à la souscription.`, chips: ['Résilier','Retour au menu'] },
-                'Résilier': { reply: `Résiliez depuis votre espace membre dans <strong>«&nbsp;Mon compte&nbsp;»</strong>. Vous gardez l'accès jusqu'à la fin de la période.`, chips: ['Retour au menu'] },
+                'Résilier': { reply: `Résiliez à tout moment dans <strong>«&nbsp;Mon abonnement&nbsp;»</strong>. Vous gardez l'accès jusqu'à la fin de la période déjà payée.`, chips: ['Retour au menu'] },
                 'Problème de paiement': { reply: `Vérifiez que votre carte est valide. Si le problème persiste, nos coachs peuvent vous aider.`, chips: ['Parler aux coachs','Retour au menu'] },
-                'Accès refusé': { reply: `Déconnectez-vous puis reconnectez-vous. Si cela persiste, nos instructeurs interviennent rapidement.`, chips: ['Parler aux coachs','Retour au menu'] },
-                'Planning & cours': { reply: `Nos vidéos sont accessibles <strong>24h/24, 7j/7</strong>. Pas de planning fixe — vous pratiquez quand vous voulez !`, chips: ['Nouvelles vidéos','Organisation des catégories','Retour au menu'] },
-                'Nouvelles vidéos': { reply: `Cyrille et Saïda publient du nouveau contenu chaque mois. Suivez-nous sur Instagram pour être informée en avant-première !`, chips: ['Retour au menu'] },
-                'Organisation des catégories': { reply: `6 catégories : <strong>Les indispensables, Pilates tapis, Petit matériel, Avec matériel, Les essentiels</strong>, et des séances thématiques.`, chips: ['Retour au menu'] },
+                'Accès refusé': { reply: `Vérifiez l'état de votre abonnement dans <strong>«&nbsp;Mon abonnement&nbsp;»</strong>. Un compte ne s'utilise que sur un appareil à la fois : si vous avez été déconnectée, reconnectez-vous simplement.`, chips: ['Parler aux coachs','Retour au menu'] },
+                'Planning & cours': { reply: `Les vidéos sont accessibles <strong>24h/24, 7j/7</strong>. Dans <strong>«&nbsp;Mon programme&nbsp;»</strong>, planifiez une séance : vous recevez un email le matin et un rappel avant l'heure.`, chips: ['Nouvelles vidéos','Organisation des catégories','Retour au menu'] },
+                'Nouvelles vidéos': { reply: `De nouvelles vidéos arrivent régulièrement et vous recevez un email à chaque nouveauté. Le filtre <strong>«&nbsp;Nouvelles séances&nbsp;»</strong> les affiche en premier.`, chips: ['Retour au menu'] },
+                'Organisation des catégories': { reply: `Sur la page Vidéos, <strong>«&nbsp;Trouver une séance&nbsp;»</strong> filtre par catégorie, niveau, durée et progression (pas commencées, en cours, vues).`, chips: ['Retour au menu'] },
                 'Problème technique': { reply: `Quel type de problème rencontrez-vous ?`, chips: ['Vidéo ne charge pas','Connexion impossible','Sur mobile','Autre bug','Retour au menu'] },
                 'Vidéo ne charge pas': { reply: `1. <strong>Videz le cache</strong> du navigateur<br>2. Testez Chrome ou Firefox<br>3. Désactivez AdBlock/VPN<br>4. Vérifiez votre connexion.<br>Si ça persiste, nos coachs peuvent intervenir.`, chips: ['Parler aux coachs','Retour au menu'] },
                 'Connexion impossible': { reply: `Utilisez <strong>«&nbsp;Mot de passe oublié&nbsp;»</strong> si besoin. Si votre compte est bloqué, contactez nos instructeurs.`, chips: ['Parler aux coachs','Retour au menu'] },
@@ -632,7 +634,31 @@
                 }, 700 + Math.random() * 450);
             }
 
-            window.rpSend = function() {
+            function escapeHtml(t) {
+                const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
+            }
+
+            let lastQuestion = '';
+
+            function offerCoaches(question) {
+                document.getElementById('esc-subject').value = question.substring(0, 80);
+                document.getElementById('esc-msg').value     = question;
+                showEscalate();
+            }
+
+            function setFollowUp() {
+                chipsEl.innerHTML = '';
+                [['Merci, c\'est clair', () => { addMsg('Merci, c\'est clair', 'usr'); addMsg('Avec plaisir ! Autre chose ?', 'bot'); setChips(KB['__menu__'].chips); }],
+                 ['Envoyer ma question aux coachs', () => { addMsg('Je préfère poser la question aux coachs', 'usr'); offerCoaches(lastQuestion); }]
+                ].forEach(([label, fn], i) => {
+                    const c = document.createElement('div');
+                    c.className = 'rp-chip' + (i === 1 ? ' rp-chip--teal' : '');
+                    c.textContent = label; c.onclick = fn;
+                    chipsEl.appendChild(c);
+                });
+            }
+
+            window.rpSend = async function() {
                 const v = inpEl.value.trim();
                 if (!v) return;
 
@@ -641,25 +667,36 @@
                     return;
                 }
 
-                addMsg(v, 'usr');
+                lastQuestion = v;
+                addMsg(escapeHtml(v), 'usr');
                 inpEl.value = '';
                 chipsEl.innerHTML = '';
-
-                // Pre-fill hidden form
-                document.getElementById('esc-subject').value = v.substring(0, 80);
-                document.getElementById('esc-msg').value     = v;
-
                 showTyping();
+
+                let data = null;
+                try {
+                    const res = await fetch(askUrl, {
+                        method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: JSON.stringify({ question: v })
+                    });
+                    if (res.ok) data = await res.json();
+                } catch (e) { /* falls back to the coaches */ }
+
                 setTimeout(() => {
                     removeTyping();
-                    addMsg(`Merci <strong>${firstName}</strong> ! Votre message a bien été transmis à Saïda et Cyrille. Ils vous répondront sous 24 à 48h. 🙏`, 'bot');
+                    if (!data) { addMsg('Je n\'arrive pas à répondre pour le moment. Vous pouvez envoyer votre question à Saïda et Cyrille.', 'bot'); offerCoaches(v); return; }
 
-                    // Auto-submit to DB after confirmation shown
-                    setTimeout(() => {
-                        showSentState();
-                        document.getElementById('escalate-form-el').submit();
-                    }, 1800);
-                }, 900);
+                    let html = data.answer;
+                    if (data.links && data.links.length) {
+                        html += '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">' + data.links.map(l =>
+                            `<a href="${l.url}" style="display:inline-block;padding:6px 12px;border-radius:999px;background:#3d7b74;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">${escapeHtml(l.label)} →</a>`).join('') + '</div>';
+                    }
+                    addMsg(html, 'bot');
+
+                    if (data.escalate) { offerCoaches(v); return; }
+                    setFollowUp();
+                }, 500 + Math.random() * 400);
             };
 
             /* ── Boot ── */

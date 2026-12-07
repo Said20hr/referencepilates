@@ -95,6 +95,11 @@ Route::middleware([
         Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
         Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
 
+        // ── Support assistant: instant answers before reaching the coaches ──
+        Route::post('/assistant', [ContactController::class, 'ask'])
+            ->middleware('throttle:30,1')
+            ->name('assistant');
+
         // ── Light / dark theme, remembered per member ─────────────────────
         Route::post('/theme', function (Request $request) {
             $data = $request->validate(['theme' => ['required', 'in:light,dark']]);
