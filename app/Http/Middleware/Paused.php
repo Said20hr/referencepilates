@@ -28,6 +28,11 @@ class Paused
             return $next($request);
         }
 
+        // ── Free access given by an admin ─────────────────────────────────
+        if ($user->accessGrants()->active()->exists()) {
+            return $next($request);
+        }
+
         // ── Check all subscriptions for any valid access ──────────────────
         $now = Carbon::now();
 

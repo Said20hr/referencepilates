@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Concerns\GrantsAccess;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -11,6 +13,8 @@ use Filament\Tables\Table;
 
 class UsersTable
 {
+    use GrantsAccess;
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -91,6 +95,10 @@ class UsersTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ActionGroup::make([
+                    self::grantAccessAction(),
+                    self::revokeAccessAction(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

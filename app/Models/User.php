@@ -119,6 +119,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Contact::class);
     }
 
+    public function accessGrants()
+    {
+        return $this->hasMany(AccessGrant::class)->latest('starts_at');
+    }
+
+    /** Free access given by an admin, still running. */
+    public function activeAccessGrant(): ?AccessGrant
+    {
+        return $this->accessGrants()->active()->orderByRaw('ends_at is null desc')->orderByDesc('ends_at')->first();
+    }
+
+    /** A real Stripe subscription that is active, trialing or in its paid grace period. */
+    public function hasPaidSubscription(): bool
+    {
+        return $this->subscriptions()
+            ->where('stripe_status', '!=', 'manual')
+            ->get()
+            ->contains(fn ($sub) => $sub->valid());
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Role helpers
