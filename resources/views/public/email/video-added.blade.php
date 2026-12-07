@@ -102,7 +102,7 @@ body {
 }
 
 .box p {
-	color: #312940;
+	color: #322218;
 	margin: 10px;
     font-size: 18px;
     text-align:justify;
@@ -118,7 +118,7 @@ body {
     color:#fff;
     text-decoration: none;
     border-radius: 6px;
-	background-color: #b316b9;
+	background-color: #3d7b74;
 	border: 0;
 	border-radius: 50px;
 	font-size: 14px;

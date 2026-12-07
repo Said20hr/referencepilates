@@ -130,9 +130,9 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-3 flex-wrap">
-                                <h2 class="rp-heading" style="font-size:15px;letter-spacing:0.06em;{{ $isEnded ? 'color:#6b7280' : '' }}">{{ $plan->name }}</h2>
+                                <h2 class="rp-heading" style="font-size:15px;letter-spacing:0.06em;{{ $isEnded ? 'color:#7a6558' : '' }}">{{ $plan->name }}</h2>
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold {{ $statusColor }}"
-                                      style="font-family:'Raleway',sans-serif;letter-spacing:0.06em;">
+                                      style="font-family:var(--rp-body);letter-spacing:0.06em;">
                                     @if($isActive)<span class="w-1.5 h-1.5 rounded-full bg-teal-700 inline-block"></span>@endif
                                     @if($isManual)<span class="w-1.5 h-1.5 rounded-full bg-purple-700 inline-block"></span>@endif
                                     {{ $statusLabel }}
@@ -436,21 +436,21 @@
                             @endif
                             <div class="relative w-full max-w-sm rounded-2xl p-6 bg-gradient-to-br from-gray-700 to-gray-900 text-white shadow-xl select-none">
                                 <div class="flex items-center justify-between mb-8">
-                                    <p class="text-sm font-semibold tracking-widest uppercase text-white/80" style="font-family:'Raleway',sans-serif;">{{ $paymentMethod['brand'] }}</p>
+                                    <p class="text-sm font-semibold tracking-widest uppercase text-white/80" style="font-family:var(--rp-body);">{{ $paymentMethod['brand'] }}</p>
                                     <div class="flex">
                                         <div class="w-7 h-7 rounded-full bg-red-500 opacity-85"></div>
                                         <div class="w-7 h-7 rounded-full bg-orange-400 opacity-85 -ml-3"></div>
                                     </div>
                                 </div>
-                                <p class="text-lg font-bold tracking-[0.35em] mb-6" style="font-family:'Raleway',sans-serif;">•••• •••• •••• {{ $paymentMethod['last4'] }}</p>
+                                <p class="text-lg font-bold tracking-[0.35em] mb-6" style="font-family:var(--rp-body);">•••• •••• •••• {{ $paymentMethod['last4'] }}</p>
                                 <div class="flex items-end justify-between">
                                     <div>
-                                        <p class="text-xs text-white/50 uppercase tracking-widest mb-1" style="font-family:'Cinzel',serif;">Expire</p>
-                                        <p class="text-sm font-semibold {{ $paymentMethod['expired'] ? 'text-red-300' : 'text-white' }}" style="font-family:'Raleway',sans-serif;">
+                                        <p class="text-xs text-white/50 uppercase tracking-widest mb-1" style="font-family:var(--rp-display);">Expire</p>
+                                        <p class="text-sm font-semibold {{ $paymentMethod['expired'] ? 'text-red-300' : 'text-white' }}" style="font-family:var(--rp-body);">
                                             {{ $paymentMethod['exp_month'] }} / {{ $paymentMethod['exp_year'] }}
                                         </p>
                                     </div>
-                                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="font-family:'Raleway',sans-serif;
+                                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full" style="font-family:var(--rp-body);
                                         {{ $paymentMethod['expired'] ? 'background:rgba(239,68,68,0.25);color:#fca5a5;outline:1px solid rgba(239,68,68,0.4);' : ($paymentMethod['expiring_soon'] ? 'background:rgba(245,158,11,0.25);color:#fcd34d;outline:1px solid rgba(245,158,11,0.4);' : 'background:rgba(20,184,166,0.25);color:#5eead4;outline:1px solid rgba(20,184,166,0.4);') }}">
                                         {{ $paymentMethod['expired'] ? '✗ Expirée' : ($paymentMethod['expiring_soon'] ? '⚠ Expire bientôt' : '✓ Active') }}
                                     </span>
@@ -544,13 +544,13 @@
                         @csrf @method('PUT')
                         <input type="hidden" name="payment_method" id="update-payment-method-input"/>
                         <div class="mb-5">
-                            <label class="block mb-2" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Nom sur la carte</label>
+                            <label class="block mb-2" style="font-family:var(--rp-display);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Nom sur la carte</label>
                             <input id="update-card-holder" type="text" placeholder="Jean Dupont" value="{{ auth()->user()->name }}"
                                    class="block w-full py-3 px-4 border border-gray-200 rounded-xl text-gray-800 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors"
-                                   style="font-family:'Raleway',sans-serif;"/>
+                                   style="font-family:var(--rp-body);"/>
                         </div>
                         <div class="mb-7">
-                            <label class="block mb-2" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Numéro de carte</label>
+                            <label class="block mb-2" style="font-family:var(--rp-display);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Numéro de carte</label>
                             <div id="update-card-element" class="w-full py-3.5 px-4 border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-teal-400 transition-all"></div>
                         </div>
                         <div class="space-y-3">
@@ -577,12 +577,12 @@
             <div class="modal-panel relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
                 <div class="flex items-center gap-2 px-6 pt-6 pb-0">
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full bg-gray-900 flex items-center justify-center text-white font-semibold" style="font-family:'Cinzel',serif;font-size:10px;" id="step-1-dot">1</div>
+                        <div class="w-6 h-6 rounded-full bg-gray-900 flex items-center justify-center text-white font-semibold" style="font-family:var(--rp-display);font-size:10px;" id="step-1-dot">1</div>
                         <span class="rp-body-text rp-body-text--sm font-semibold text-gray-800" id="step-1-label">Confirmation</span>
                     </div>
                     <div class="flex-1 h-px bg-gray-200 mx-2"></div>
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-semibold" style="font-family:'Cinzel',serif;font-size:10px;" id="step-2-dot">2</div>
+                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-semibold" style="font-family:var(--rp-display);font-size:10px;" id="step-2-dot">2</div>
                         <span class="rp-body-text rp-body-text--sm font-semibold text-gray-400" id="step-2-label">Résiliation</span>
                     </div>
                 </div>
@@ -711,7 +711,10 @@
 
                 @if($setupIntent)
                 const stripe   = Stripe('{{ config("cashier.key") }}');
-                const elements = stripe.elements({ locale: 'fr' });
+                const elements = stripe.elements({
+                    locale: 'fr',
+                    fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap' }],
+                });
                 let cardEl = null, cardMounted = false;
 
                 const errBox = $('update-card-errors');
@@ -727,12 +730,12 @@
                         disableLink: true,
                         style: {
                             base: {
-                                iconColor: '#0d9488',
-                                color: '#111827',
-                                fontFamily: 'Raleway, sans-serif',
+                                iconColor: '#3d7b74',
+                                color: '#322218',
+                                fontFamily: 'Manrope, system-ui, sans-serif',
                                 fontWeight: '400',
                                 fontSize: '15px',
-                                '::placeholder': { color: '#9ca3af' },
+                                '::placeholder': { color: '#b5a597' },
                             },
                             invalid: { iconColor: '#dc2626', color: '#dc2626' },
                         },

@@ -2,8 +2,8 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700&display=swap");
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+/* Brand fonts: Fraunces for headings, Manrope for everything else. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Manrope:wght@400;500;600;700&display=swap');
 
 @layer base {
     html {
@@ -30,8 +30,8 @@
     --rp-gold:    #c8a96a;
     --rp-text:    #2a1f18;
     --rp-muted:   #7a6558;
-    --rp-display: 'Cinzel', serif;
-    --rp-body:    'Raleway', sans-serif;
+    --rp-display: 'Fraunces', Georgia, serif;
+    --rp-body:    'Manrope', system-ui, sans-serif;
 }
 a:hover {
     text-decoration: none;
@@ -202,9 +202,9 @@ a {
 
 /* scrollbar */
 ::-webkit-scrollbar       { width: 8px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #34136a; }
-::-webkit-scrollbar-thumb:hover { background: #1f0632; }
+::-webkit-scrollbar-track { background: #f5f0eb; }
+::-webkit-scrollbar-thumb { background: #b5a597; }
+::-webkit-scrollbar-thumb:hover { background: #7a6558; }
 
 @media (min-width: 960px) { .view-on-mobile { display: none; } }
 @media (max-width: 960px) { .hide-on-mobile { display: none; } }
@@ -484,7 +484,7 @@ input[type="color"] {
 .rp-em--teal     { color: var(--rp-teal); }
 
 .rp-label {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     font-weight: 400;
     letter-spacing: 0.35em;
@@ -509,7 +509,7 @@ input[type="color"] {
     display: flex;
     align-items: center;
     gap: 16px;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
@@ -550,7 +550,7 @@ input[type="color"] {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.18em;
@@ -688,7 +688,7 @@ input[type="color"] {
     flex-shrink: 0;
 }
 .rp-hero__label-text {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     font-weight: 400;
     letter-spacing: 0.3em;
@@ -736,7 +736,7 @@ input[type="color"] {
 }
 
 .rp-hero__link {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     font-weight: 400;
     letter-spacing: 0.22em;
@@ -781,7 +781,7 @@ input[type="color"] {
     animation: rp-scroll-bounce 2s ease-in-out infinite;
 }
 .rp-hero__scroll-text {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 9px;
     letter-spacing: 0.28em;
     text-transform: uppercase;
@@ -928,7 +928,7 @@ input[type="color"] {
 }
 .rp-coach-card__link {
     margin-top: 16px;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -948,7 +948,7 @@ input[type="color"] {
     padding: 24px 26px;
 }
 .rp-trial-box__label {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 9px;
     font-weight: 400;
     letter-spacing: 0.28em;
@@ -1008,7 +1008,7 @@ input[type="color"] {
     gap: 8px;
     background: var(--rp-teal);
     color: #fff;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 9px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -1311,7 +1311,7 @@ input[type="color"] {
 
 /* Column labels — matches rp-label style from index */
 .rp-footer__col-label {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.2em;
@@ -1454,7 +1454,7 @@ input[type="color"] {
 }
 
 .rp-nav__link {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.18em;
@@ -1484,7 +1484,7 @@ input[type="color"] {
 }
 
 .rp-nav__cta {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 10px;
     font-weight: 400;
     letter-spacing: 0.18em;
@@ -1558,7 +1558,7 @@ input[type="color"] {
 }
 .rp-nav__mobile-link {
     display: block;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.18em;
@@ -1653,7 +1653,7 @@ input[type="color"] {
     gap: 6px;
     background: var(--rp-teal);
     color: #fff;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 9px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1816,7 +1816,7 @@ input[type="color"] {
     align-items: center;
     background: var(--rp-gold);
     color: #fff;
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 9px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1873,7 +1873,7 @@ input[type="color"] {
 .rp-catcard__badge {
     position: absolute; top: 10px; left: 10px;
     background: var(--rp-gold); color: #fff;
-    font-family: var(--rp-display); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+    font-family: var(--rp-body); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
     padding: 4px 12px; border-radius: 999px; z-index: 2;
 }
 .rp-catcard__label {
@@ -2097,7 +2097,7 @@ input[type="color"] {
 }
 .rp-reel__info    { display: flex; flex-direction: column; }
 .rp-reel__category {
-    font-family: var(--rp-display); font-size: 9px; font-weight: 400;
+    font-family: var(--rp-body); font-size: 9px; font-weight: 400;
     letter-spacing: 0.3em; text-transform: uppercase;
     color: var(--rp-teal-l); margin-bottom: 6px;
 }
@@ -2428,7 +2428,7 @@ input[type="color"] {
 }
 .spinner-teal {
     border-color: rgba(13,148,136,0.2);
-    border-top-color: #0d9488;
+    border-top-color: #3d7b74;
 }
 .spinner-red {
     border-color: rgba(220,38,38,0.2);
@@ -2530,7 +2530,7 @@ button[disabled], button.loading {
     background: rgba(255,255,255,0.25);
 }
 .rp-hero__price-badge-trial {
-    font-family: var(--rp-display);
+    font-family: var(--rp-body);
     font-size: 16px;
     font-weight: 400;
     letter-spacing: 0.1em;
@@ -2566,13 +2566,13 @@ button[disabled], button.loading {
 }
 /* ── Sidebar — rp design system ── */
 .side_links {
-    font-family: 'Raleway', sans-serif;
+    font-family: var(--rp-body);
 }
 
 .side_links[data-sub-title]::before {
     content: attr(data-sub-title);
     display: block;
-    font-family: 'Cinzel', serif;
+    font-family: var(--rp-display);
     font-size: 10px;
     font-weight: 400;
     letter-spacing: 0.22em;
@@ -2584,7 +2584,7 @@ button[disabled], button.loading {
 .side_links li a,
 .side_links li a:visited,
 .side_links li a:link {
-    font-family: 'Raleway', sans-serif;
+    font-family: var(--rp-body);
     font-size: 14px;
     font-weight: 500;
     color: #3a2e22;

@@ -39,7 +39,7 @@
                             {{-- Gold rule --}}
                             <div style="width:36px; height:1px; background-color:#c8a96a; margin:0 auto 16px auto; font-size:0; line-height:0;">&nbsp;</div>
                             {{-- Tagline --}}
-                            <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:10px; font-weight:300; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.45);">
+                            <div style="font-family:Helvetica, Arial, sans-serif; font-size:10px; font-weight:300; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.45);">
                                 Bougez. Progressez. Durez.
                             </div>
                         </div>
@@ -49,7 +49,7 @@
                 {{-- ── Teal accent bar ── --}}
                 <tr>
                     <td style="background-color:#5a9e96; padding:10px 48px; text-align:center;">
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:rgba(255,255,255,0.9);">
+                        <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:rgba(255,255,255,0.9);">
                             Espace Membre
                         </div>
                     </td>
@@ -59,7 +59,7 @@
                 <tr>
                     <td class="rp-pad"
                         style="padding:38px 48px 32px; background:#ffffff; border-bottom:1px solid #f0ebe4;">
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:14px; font-weight:300; color:#4a3b33; line-height:1.9;">
+                        <div style="font-family:Helvetica, Arial, sans-serif; font-size:14px; font-weight:300; color:#4a3b33; line-height:1.9;">
                             {{ Illuminate\Mail\Markdown::parse($slot) }}
                         </div>
                     </td>
@@ -70,7 +70,7 @@
                     <tr>
                         <td class="rp-pad"
                             style="padding:16px 48px; background-color:#faf7f4; border-bottom:1px solid #f0ebe4;">
-                            <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:11px; font-weight:300; color:#9a8b82; line-height:1.8; text-align:center;">
+                            <div style="font-family:Helvetica, Arial, sans-serif; font-size:11px; font-weight:300; color:#9a8b82; line-height:1.8; text-align:center;">
                                 {{ $subcopy }}
                             </div>
                         </td>
@@ -83,16 +83,16 @@
                         <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                             <tr>
                                 <td align="center" style="padding:0 8px; border-right:1px solid rgba(255,255,255,0.1);">
-                                    <div style="font-family:'Cinzel',Georgia,serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">67+</div>
-                                    <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Cours</div>
+                                    <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">67+</div>
+                                    <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Cours</div>
                                 </td>
                                 <td align="center" style="padding:0 8px; border-right:1px solid rgba(255,255,255,0.1);">
-                                    <div style="font-family:'Cinzel',Georgia,serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">2</div>
-                                    <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Instructeurs</div>
+                                    <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">2</div>
+                                    <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Instructeurs</div>
                                 </td>
                                 <td align="center" style="padding:0 8px;">
-                                    <div style="font-family:'Cinzel',Georgia,serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">100%</div>
-                                    <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">En ligne</div>
+                                    <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">100%</div>
+                                    <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">En ligne</div>
                                 </td>
                             </tr>
                         </table>
@@ -102,7 +102,7 @@
                 {{-- ── Social links — text-based, no external images ── --}}
                 <tr>
                     <td style="background-color:#f5f0eb; padding:18px 48px; text-align:center; border-top:1px solid #e8ddd0;">
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:9px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:#a8998f; margin:0 0 14px 0;">
+                        <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:#a8998f; margin:0 0 14px 0;">
                             Suivez-nous
                         </div>
                         <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">
@@ -143,17 +143,17 @@
                 <tr>
                     <td class="rp-pad"
                         style="padding:16px 48px 22px; text-align:center; background-color:#f0ebe4;">
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 4px 0;">
+                        <div style="font-family:Helvetica, Arial, sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 4px 0;">
                             © {{ date('Y') }} Référence Pilates &nbsp;·&nbsp; Saint-Avertin, Tours, France
                         </div>
-                        <div style="font-family:'Raleway',Helvetica,Arial,sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 12px 0;">
+                        <div style="font-family:Helvetica, Arial, sans-serif; font-size:10px; font-weight:300; color:#b0a098; line-height:1.8; margin:0 0 12px 0;">
                             <a href="{{ route('policy') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">Mentions légales</a>
                             &nbsp;·&nbsp;
                             <a href="{{ route('terms') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">CGV</a>
                             &nbsp;·&nbsp;
                             <a href="{{ route('home') }}" target="_blank" style="color:#9a8b82; text-decoration:none;">referencepilates.com</a>
                         </div>
-                        <div style="font-family:'Cinzel',Georgia,'Times New Roman',serif; font-size:9px; letter-spacing:4px; color:#c8a96a; text-transform:uppercase;">
+                        <div style="font-family:Georgia, 'Times New Roman', serif; font-size:9px; letter-spacing:4px; color:#c8a96a; text-transform:uppercase;">
                             Référence Pilates
                         </div>
                     </td>

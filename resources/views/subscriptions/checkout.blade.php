@@ -585,16 +585,18 @@
                 const btnLoading    = document.getElementById('btn-loading');
 
                 const stripe   = Stripe('{{ config("cashier.key") }}');
-                const elements = stripe.elements();
+                const elements = stripe.elements({
+                    fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap' }],
+                });
                 elements.update({ locale: 'fr' });
 
                 const cardElement = elements.create('card', {
                     hidePostalCode: true,
                     style: {
                         base: {
-                            iconColor: '#0d9488', color: '#1f2937',
-                            fontFamily: 'Nunito, sans-serif', fontWeight: '600', fontSize: '15px',
-                            '::placeholder': { color: '#9ca3af' },
+                            iconColor: '#3d7b74', color: '#322218',
+                            fontFamily: 'Manrope, system-ui, sans-serif', fontWeight: '600', fontSize: '15px',
+                            '::placeholder': { color: '#b5a597' },
                         },
                         invalid: { iconColor: '#ef4444', color: '#ef4444' },
                     },

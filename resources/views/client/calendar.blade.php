@@ -128,10 +128,10 @@
         <div id="CreateEvent" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
             <div id="CreateEvent-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
             <div style="position:relative;z-index:1;width:100%;max-width:580px;margin:1.5rem;
-                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f5f0eb;
                         box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
 
-                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f5f0eb;">
                     <p class="rp-label mb-2">Calendrier</p>
                     <h5 class="text-xl font-bold text-gray-900">Planifier une séance</h5>
                     <p class="text-sm text-gray-400 mt-1">Choisissez une vidéo et une date</p>
@@ -191,10 +191,10 @@
         <div id="EventInfo" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
             <div id="EventInfo-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
             <div style="position:relative;z-index:1;width:100%;max-width:580px;margin:1.5rem;
-                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f5f0eb;
                         box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
 
-                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f5f0eb;">
                     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;">
                         <div>
                             <p class="rp-label mb-2">Détail de la séance</p>
@@ -207,8 +207,8 @@
 
                 <div style="padding:1.75rem 2rem;display:flex;flex-direction:column;gap:1rem;">
 
-                    <div style="display:flex;align-items:flex-start;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f0fdfa;border:1px solid #99f6e4;">
-                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#0d9488;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="display:flex;align-items:flex-start;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f1f7f6;border:1px solid #bcdcd8;">
+                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#3d7b74;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <svg xmlns="http://www.w3.org/2000/svg" style="width:1.1rem;height:1.1rem;color:#fff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -220,9 +220,9 @@
                         </div>
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f9fafb;border:1px solid #f3f4f6;">
-                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#e5e7eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                            <svg xmlns="http://www.w3.org/2000/svg" style="width:1.1rem;height:1.1rem;color:#6b7280;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#fbf9f6;border:1px solid #f5f0eb;">
+                        <span style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#ece4da;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="width:1.1rem;height:1.1rem;color:#7a6558;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </span>
@@ -274,18 +274,18 @@
         <div id="DragConfirm" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
             <div id="DragConfirm-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:0;backdrop-filter:blur(2px);"></div>
             <div style="position:relative;z-index:1;width:100%;max-width:500px;margin:1.5rem;
-                        background:#fff;border-radius:1.25rem;border:1px solid #f3f4f6;
+                        background:#fff;border-radius:1.25rem;border:1px solid #f5f0eb;
                         box-shadow:0 25px 60px rgba(0,0,0,0.15);overflow:hidden;">
 
-                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f3f4f6;">
+                <div style="padding:2rem 2rem 1.25rem;border-bottom:1px solid #f5f0eb;">
                     <p class="rp-label mb-2">Calendrier</p>
                     <h5 class="text-xl font-bold text-gray-900">Déplacer la séance ?</h5>
                     <p class="text-sm text-gray-400 mt-1">Confirmez le changement de date</p>
                 </div>
 
                 <div style="padding:1.75rem 2rem;">
-                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f0fdfa;border:1px solid #99f6e4;">
-                        <svg xmlns="http://www.w3.org/2000/svg" style="width:1.25rem;height:1.25rem;color:#0d9488;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:0.875rem;background:#f1f7f6;border:1px solid #bcdcd8;">
+                        <svg xmlns="http://www.w3.org/2000/svg" style="width:1.25rem;height:1.25rem;color:#3d7b74;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                         <p class="text-sm font-semibold text-teal-800" id="drag_confirm_text"></p>
@@ -331,14 +331,14 @@
             .fc .fc-toolbar-title {
                 font-size: 1.125rem !important;
                 font-weight: 800 !important;
-                color: #111827;
+                color: #322218;
                 letter-spacing: -0.01em;
             }
 
             /* Buttons */
             .fc .fc-button {
-                background: #0d9488 !important;
-                border-color: #0d9488 !important;
+                background: #3d7b74 !important;
+                border-color: #3d7b74 !important;
                 border-radius: 0.625rem !important;
                 font-size: 0.75rem !important;
                 font-weight: 700 !important;
@@ -347,20 +347,20 @@
                 letter-spacing: 0.02em;
                 transition: background 0.15s ease !important;
             }
-            .fc .fc-button:hover       { background: #0f766e !important; border-color: #0f766e !important; }
+            .fc .fc-button:hover       { background: #336660 !important; border-color: #336660 !important; }
             .fc .fc-button-active,
-            .fc .fc-button:focus       { background: #0f766e !important; border-color: #0f766e !important; box-shadow: none !important; outline: none !important; }
+            .fc .fc-button:focus       { background: #336660 !important; border-color: #336660 !important; box-shadow: none !important; outline: none !important; }
             .fc .fc-button-group       { gap: 0.25rem; }
 
             /* Column headers */
             .fc .fc-col-header-cell {
                 padding: 0.75rem 0 !important;
-                border-color: #f3f4f6 !important;
+                border-color: #f5f0eb !important;
             }
             .fc .fc-col-header-cell-cushion {
                 font-size: 0.7rem;
                 font-weight: 700;
-                color: #9ca3af;
+                color: #b5a597;
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
                 text-decoration: none !important;
@@ -368,7 +368,7 @@
 
             /* Day cells */
             .fc .fc-daygrid-day {
-                border-color: #f3f4f6 !important;
+                border-color: #f5f0eb !important;
             }
             .fc .fc-daygrid-day-frame {
                 padding: 0.5rem !important;
@@ -377,7 +377,7 @@
             .fc .fc-daygrid-day-number {
                 font-size: 0.8rem;
                 font-weight: 600;
-                color: #6b7280;
+                color: #7a6558;
                 text-decoration: none !important;
                 padding: 0 !important;
                 line-height: 1;
@@ -385,12 +385,12 @@
 
             /* Today */
             .fc .fc-daygrid-day.fc-day-today {
-                background: #f0fdf9 !important;
+                background: #f1f7f6 !important;
             }
             .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
-                color: #0d9488;
+                color: #3d7b74;
                 font-weight: 800;
-                background: #ccfbf1;
+                background: #dcecea;
                 border-radius: 50%;
                 width: 1.6rem;
                 height: 1.6rem;
@@ -412,31 +412,31 @@
             .fc-event:active { cursor: grabbing !important; }
             .fc-event .fc-event-title { font-weight: 600 !important; }
 
-            .bg-gradient-success { background: #0d9488 !important; }
-            .bg-secondary         { background: #9ca3af !important; }
+            .bg-gradient-success { background: #3d7b74 !important; }
+            .bg-secondary         { background: #b5a597 !important; }
 
             /* Drag highlight */
-            .fc .fc-highlight { background: #ccfbf1 !important; }
+            .fc .fc-highlight { background: #dcecea !important; }
 
             /* Popover */
             .fc .fc-popover {
                 z-index: 100 !important;
                 border-radius: 0.875rem !important;
-                border: 1px solid #f3f4f6 !important;
+                border: 1px solid #f5f0eb !important;
                 box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
             }
             .fc .fc-popover-header {
-                background: #f9fafb !important;
+                background: #fbf9f6 !important;
                 border-radius: 0.875rem 0.875rem 0 0 !important;
                 padding: 0.75rem 1rem !important;
                 font-size: 0.75rem !important;
                 font-weight: 700 !important;
-                color: #374151 !important;
+                color: #5c4a3e !important;
             }
 
             /* List view */
             .fc .fc-list-event-title a { text-decoration: none !important; color: inherit !important; font-weight: 600; }
-            .fc .fc-list-day-cushion    { background: #f9fafb !important; padding: 0.75rem 1rem !important; }
+            .fc .fc-list-day-cushion    { background: #fbf9f6 !important; padding: 0.75rem 1rem !important; }
             .fc .fc-list-table td       { padding: 0.75rem 1rem !important; }
 
             /* Responsive */
@@ -463,7 +463,7 @@
             ════════════════════════════════ */
             .choices__inner {
                 border-radius: 0.75rem !important;
-                border-color: #e5e7eb !important;
+                border-color: #ece4da !important;
                 font-size: 0.875rem !important;
                 padding: 0.6rem 1rem !important;
                 background: #fff !important;
@@ -471,12 +471,12 @@
             }
             .choices__list--dropdown {
                 border-radius: 0.75rem !important;
-                border-color: #e5e7eb !important;
+                border-color: #ece4da !important;
                 box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
                 margin-top: 0.25rem !important;
             }
             .choices__list--dropdown .choices__item--selectable.is-highlighted {
-                background: #0d9488 !important;
+                background: #3d7b74 !important;
             }
             .choices[data-type*=select-one] .choices__inner { padding-bottom: 0.6rem !important; }
 
@@ -621,7 +621,7 @@
 
                         document.getElementById('modal_seen_badge').innerHTML = seen
                             ? '<span style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:0.3rem 0.75rem;border-radius:9999px;">✓ Vue</span>'
-                            : '<span style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700;background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:0.3rem 0.75rem;border-radius:9999px;">En attente</span>';
+                            : '<span style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700;background:#fbf9f6;border:1px solid #ece4da;color:#7a6558;padding:0.3rem 0.75rem;border-radius:9999px;">En attente</span>';
 
                         document.getElementById('deleteEventForm').action =
                             deleteUrl.replace('__ID__', ev.id);

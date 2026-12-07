@@ -132,9 +132,9 @@
                                 @foreach($messages as $index => $msg)
                                     @php
                                         $palettes = [
-                                            ['bg'=>'#f0fdf9','border'=>'#99f6e4','icon_bg'=>'#0d9488','accent'=>'#0f766e'],
+                                            ['bg'=>'#f1f7f6','border'=>'#bcdcd8','icon_bg'=>'#3d7b74','accent'=>'#336660'],
                                             ['bg'=>'#fdf6f2','border'=>'#f5c6a0','icon_bg'=>'#c2410c','accent'=>'#9a3412'],
-                                            ['bg'=>'#faf5ff','border'=>'#d8b4fe','icon_bg'=>'#7c3aed','accent'=>'#6d28d9'],
+                                            ['bg'=>'#faf5ff','border'=>'#d8b4fe','icon_bg'=>'#3d7b74','accent'=>'#3d7b74'],
                                             ['bg'=>'#eff6ff','border'=>'#93c5fd','icon_bg'=>'#2563eb','accent'=>'#1d4ed8'],
                                             ['bg'=>'#fefce8','border'=>'#fde047','icon_bg'=>'#ca8a04','accent'=>'#a16207'],
                                         ];
@@ -290,7 +290,7 @@
             background: #fff;
             border-radius: 20px;
             overflow: hidden;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #ece4da;
             display: flex;
             flex-direction: column;
             min-height: 520px;
@@ -298,7 +298,7 @@
         }
 
         /* Header */
-        .rp-chat-hdr { background: linear-gradient(135deg,#1e293b 0%,#0f4c4c 100%); flex-shrink: 0; }
+        .rp-chat-hdr { background: linear-gradient(135deg,#322218 0%,#0f4c4c 100%); flex-shrink: 0; }
         .rp-chat-hdr-stripe { height: 3px; background: linear-gradient(90deg,#5a9e96,#c8a96a,#5a9e96); }
         .rp-chat-hdr-body { padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
         .rp-chat-av {
@@ -311,11 +311,11 @@
         .rp-chat-dot {
             position: absolute; bottom: 1px; right: 1px;
             width: 10px; height: 10px; border-radius: 50%;
-            background: #4ade80; border: 2px solid #1e293b;
+            background: #4ade80; border: 2px solid #322218;
         }
         .rp-chat-hdr-text { flex: 1; min-width: 0; }
         .rp-chat-hdr-name {
-            font-family: var(--rp-display,'Cinzel',Georgia,serif);
+            font-family: var(--rp-display);
             font-size: 13px; font-weight: 400; color: #fff;
             letter-spacing: 0.07em; margin-bottom: 2px;
         }
@@ -330,7 +330,7 @@
         .rp-chat-msgs {
             flex: 1; overflow-y: auto; padding: 20px 18px 10px;
             display: flex; flex-direction: column; gap: 12px;
-            scrollbar-width: thin; scrollbar-color: #e2e8f0 transparent;
+            scrollbar-width: thin; scrollbar-color: #ece4da transparent;
             background: #f8fafc; min-height: 280px;
         }
         .rp-msg { display: flex; gap: 9px; align-items: flex-end; max-width: 82%; }
@@ -338,24 +338,24 @@
         .rp-msg.rp-usr { align-self: flex-end; flex-direction: row-reverse; }
         .rp-msg-av {
             width: 28px; height: 28px; border-radius: 50%;
-            background: linear-gradient(135deg,#5a9e96,#0f766e);
+            background: linear-gradient(135deg,#5a9e96,#336660);
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .rp-msg-av svg { width: 13px; height: 13px; color: #fff; }
-        .rp-msg-av.rp-usr-av { background: linear-gradient(135deg,#334155,#1e293b); }
+        .rp-msg-av.rp-usr-av { background: linear-gradient(135deg,#334155,#322218); }
         .rp-bubble {
             padding: 10px 14px; font-size: 13px; line-height: 1.75;
             border-radius: 18px; max-width: 100%;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            font-family: var(--rp-body);
         }
         .rp-bot .rp-bubble {
-            background: #fff; color: #1e293b;
+            background: #fff; color: #322218;
             border-radius: 4px 18px 18px 18px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #ece4da;
             box-shadow: 0 1px 4px rgba(0,0,0,0.04);
         }
         .rp-usr .rp-bubble {
-            background: linear-gradient(135deg,#1e293b,#0f4c4c);
+            background: linear-gradient(135deg,#322218,#0f4c4c);
             color: #fff; border-radius: 18px 4px 18px 18px;
         }
         .rp-bubble strong { font-weight: 700; }
@@ -368,16 +368,16 @@
             border-top: 1px solid #f1f5f9; flex-shrink: 0;
         }
         .rp-chip {
-            background: #fff; border: 1.5px solid #e2e8f0;
+            background: #fff; border: 1.5px solid #ece4da;
             border-radius: 999px; padding: 7px 13px;
             font-size: 12px; font-weight: 600; color: #334155;
             cursor: pointer; transition: all .18s;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            font-family: var(--rp-body);
             box-shadow: 0 1px 3px rgba(0,0,0,0.04);
             user-select: none;
         }
         .rp-chip:hover { background: #0f4c4c; color: #fff; border-color: #0f4c4c; transform: translateY(-1px); }
-        .rp-chip.rp-chip--teal { border-color: #5a9e96; color: #0f766e; background: #f0fdf9; }
+        .rp-chip.rp-chip--teal { border-color: #5a9e96; color: #336660; background: #f1f7f6; }
         .rp-chip.rp-chip--teal:hover { background: #5a9e96; color: #fff; border-color: #5a9e96; }
 
         /* Typing */
@@ -385,7 +385,7 @@
             display: flex; gap: 4px; align-items: center;
             padding: 10px 14px; background: #fff;
             border-radius: 4px 18px 18px 18px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #ece4da;
             box-shadow: 0 1px 4px rgba(0,0,0,0.04);
         }
         .rp-typing span {
@@ -407,37 +407,37 @@
         .rp-escalate-coaches { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
         .rp-escalate-pill {
             display: flex; align-items: center; gap: 9px;
-            background: #f8fafc; border: 1px solid #e2e8f0;
+            background: #f8fafc; border: 1px solid #ece4da;
             border-radius: 12px; padding: 8px 12px; flex: 1; min-width: 120px;
         }
         .rp-escalate-init {
             width: 28px; height: 28px; border-radius: 50%;
-            background: linear-gradient(135deg,#1e293b,#0f4c4c);
+            background: linear-gradient(135deg,#322218,#0f4c4c);
             color: #c8a96a; font-size: 11px; font-weight: 700;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .rp-escalate-name { font-size: 12px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+        .rp-escalate-name { font-size: 12px; font-weight: 700; color: #322218; line-height: 1.3; }
         .rp-escalate-role { font-size: 10px; color: #94a3b8; }
 
         /* Escalation form */
         .rp-esc-form-body {
-            padding: 12px 16px 14px; background: #f0fdf9;
+            padding: 12px 16px 14px; background: #f1f7f6;
             border-top: 1px solid #d1fae5; flex-shrink: 0;
             display: flex; flex-direction: column; gap: 10px;
         }
         .rp-esc-textarea {
             width: 100%; border: 1.5px solid #a7f3d0; border-radius: 12px;
-            padding: 10px 13px; font-size: 13px; color: #1e293b;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            padding: 10px 13px; font-size: 13px; color: #322218;
+            font-family: var(--rp-body);
             resize: none; outline: none; background: #fff;
             transition: border-color .2s; box-sizing: border-box;
         }
         .rp-esc-textarea:focus { border-color: #5a9e96; }
         .rp-esc-btn {
-            width: 100%; background: #0f766e; color: #fff;
+            width: 100%; background: #336660; color: #fff;
             border: none; border-radius: 10px; padding: 12px 18px;
             font-size: 13px; font-weight: 600; cursor: pointer;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            font-family: var(--rp-body);
             transition: background .2s;
             display: flex; align-items: center; justify-content: center; gap: 8px;
         }
@@ -457,13 +457,13 @@
         }
         .rp-chat-inp-area {
             flex: 1;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #ece4da;
             border-radius: 12px;
             padding: 13px 13px;
             font-size: 13px;
             line-height: 1.5;
-            font-family: var(--rp-body, 'Raleway', system-ui, sans-serif), serif;
-            color: #1e293b;
+            font-family: var(--rp-body);
+            color: #322218;
             resize: none;
             outline: none;
             height: 44px;
@@ -483,7 +483,7 @@
             min-width: 44px;
             min-height: 44px;
             border-radius: 12px;
-            background: #1e293b;
+            background: #322218;
             border: none;
             cursor: pointer;
             display: flex;
@@ -500,14 +500,14 @@
         /* Sent state */
         .rp-chat-sent-state {
             padding: 14px 18px;
-            border-top: 1px solid #e2e8f0;
-            background: #f0fdf9;
+            border-top: 1px solid #ece4da;
+            background: #f1f7f6;
             text-align: center;
             flex-shrink: 0;
         }
         .rp-chat-sent-state p {
-            font-size: 12px; color: #0f766e; font-weight: 500;
-            font-family: var(--rp-body,'Raleway',system-ui,sans-serif);
+            font-size: 12px; color: #336660; font-weight: 500;
+            font-family: var(--rp-body);
         }
     </style>
 

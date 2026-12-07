@@ -26,7 +26,7 @@
             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
             </svg>
-            <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">
+            <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">
                 Trouver une séance
                 @if($activeFilterCount > 0)
                     <span class="ml-2 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold
@@ -48,7 +48,7 @@
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
-                <span style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">Tout effacer</span>
+                <span style="font-family:var(--rp-body);font-size:14px;font-weight:700;">Tout effacer</span>
             </button>
         @endif
     </div>
@@ -62,7 +62,7 @@
         <div class="p-6 {{ ($category) ? 'border-b-2 border-gray-100' : '' }}">
             <div class="flex items-center gap-2 mb-4">
                 <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#322218] text-white text-xs font-bold shrink-0">1</span>
-                <p style="font-family:'Cinzel',serif;font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;">
+                <p style="font-family:var(--rp-display);font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;">
                     Quel type de séance cherchez-vous ?
                 </p>
             </div>
@@ -77,7 +77,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Toutes les séances</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Toutes les séances</span>
                 </button>
 
                 @foreach($categories as $category_item)
@@ -91,7 +91,7 @@
                                 Str::contains($key, 'intermédiaire') => ['#c2540a', 'text-white'],
                                 Str::contains($key, 'avancé')        => ['#b91c1c', 'text-white'],
                                 Str::contains($key, 'maternité')     => ['#be185d', 'text-white'],
-                                Str::contains($key, 'dos')           => ['#6d28d9', 'text-white'],
+                                Str::contains($key, 'dos')           => ['#3d7b74', 'text-white'],
                                 Str::contains($key, 'respiration')   => ['#1d4ed8', 'text-white'],
                                 default                                => ['#6b4c38', 'text-white'],
                             };
@@ -116,7 +116,7 @@
                             @else
                                 <svg class="w-4 h-4 shrink-0 {{ $isActive ? 'text-white' : 'text-gray-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             @endif
-                            <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">{{ $category_item->name }}</span>
+                            <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">{{ $category_item->name }}</span>
                         </button>
                     @endif
                 @endforeach
@@ -128,7 +128,7 @@
             <div class="p-6 bg-teal-50/40 {{ $subCategory ? 'border-b-2 border-gray-100' : '' }}">
                 <div class="flex items-center gap-2 mb-4">
                     <span class="flex items-center justify-center w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold shrink-0">2</span>
-                    <p style="font-family:'Cinzel',serif;font-size:13px;font-weight:500;letter-spacing:0.06em;color:#1a4640;">
+                    <p style="font-family:var(--rp-display);font-size:13px;font-weight:500;letter-spacing:0.06em;color:#1a4640;">
                         Précisez le niveau dans « {{ $category->name }} »
                     </p>
                 </div>
@@ -144,7 +144,7 @@
                                 @if($isActive)
                                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                 @endif
-                                <span style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">{{ $subcat->name }}</span>
+                                <span style="font-family:var(--rp-body);font-size:14px;font-weight:700;">{{ $subcat->name }}</span>
                             </button>
                         @endif
                     @endforeach
@@ -157,7 +157,7 @@
             <div class="p-6 bg-teal-50/70">
                 <div class="flex items-center gap-2 mb-4">
                     <span class="flex items-center justify-center w-6 h-6 rounded-full bg-teal-800 text-white text-xs font-bold shrink-0">3</span>
-                    <p style="font-family:'Cinzel',serif;font-size:13px;font-weight:500;letter-spacing:0.06em;color:#1a4640;">
+                    <p style="font-family:var(--rp-display);font-size:13px;font-weight:500;letter-spacing:0.06em;color:#1a4640;">
                         Choisissez un type de séance dans « {{ $subCategory->name }} »
                     </p>
                 </div>
@@ -173,7 +173,7 @@
                                 @if($isActive)
                                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                 @endif
-                                <span style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">{{ $subSubCat->name }}</span>
+                                <span style="font-family:var(--rp-body);font-size:14px;font-weight:700;">{{ $subSubCat->name }}</span>
                             </button>
                         @endif
                     @endforeach
@@ -185,7 +185,7 @@
 
         {{-- ── Avancement ── --}}
         <div class="p-6 border-t-2 border-gray-100">
-            <p style="font-family:'Cinzel',serif;font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;" class="mb-4">
+            <p style="font-family:var(--rp-display);font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;" class="mb-4">
                 Avez-vous déjà vu ces séances ?
             </p>
             <div class="flex flex-wrap gap-3">
@@ -197,7 +197,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Pas encore vues</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Pas encore vues</span>
                 </button>
 
                 <button wire:click="setSeenFilter('seen')"
@@ -208,7 +208,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Déjà vues</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Déjà vues</span>
                 </button>
 
                 <button wire:click="toggleNewOnly"
@@ -219,14 +219,14 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Nouvelles séances</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Nouvelles séances</span>
                 </button>
             </div>
         </div>
 
         {{-- ── Durée ── --}}
         <div class="p-6 border-t-2 border-gray-100">
-            <p style="font-family:'Cinzel',serif;font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;" class="mb-4">
+            <p style="font-family:var(--rp-display);font-size:13px;font-weight:500;letter-spacing:0.06em;color:#322218;" class="mb-4">
                 Combien de temps avez-vous ?
             </p>
             <div class="flex flex-wrap gap-3">
@@ -238,7 +238,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Moins de 15 min</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Moins de 15 min</span>
                 </button>
 
                 <button wire:click="setDurationFilter('medium')"
@@ -249,7 +249,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">15 à 30 min</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">15 à 30 min</span>
                 </button>
 
                 <button wire:click="setDurationFilter('long')"
@@ -260,7 +260,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span style="font-family:'Raleway',sans-serif;font-size:15px;font-weight:700;">Plus de 30 min</span>
+                    <span style="font-family:var(--rp-body);font-size:15px;font-weight:700;">Plus de 30 min</span>
                 </button>
             </div>
         </div>
@@ -272,11 +272,11 @@
     ══════════════════════════════════════════════ --}}
     @if($category || $seenFilter || $durationFilter || $newOnly)
         <div class="flex items-center gap-3 mb-8 flex-wrap">
-            <span style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:600;color:#6b5a4d;">Vous cherchez :</span>
+            <span style="font-family:var(--rp-body);font-size:14px;font-weight:600;color:#6b5a4d;">Vous cherchez :</span>
 
             @if($category)
                 <span class="flex items-center gap-1.5 bg-[#322218] text-white px-4 py-2 rounded-full"
-                      style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">
+                      style="font-family:var(--rp-body);font-size:14px;font-weight:700;">
                     {{ $category->name }}
                     @if($subCategory)
                         <svg class="w-3 h-3 text-white/60 mx-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -291,21 +291,21 @@
 
             @if($seenFilter)
                 <span class="bg-blue-700 text-white px-4 py-2 rounded-full"
-                      style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">
+                      style="font-family:var(--rp-body);font-size:14px;font-weight:700;">
                     {{ $seenFilter === 'seen' ? 'Déjà vues' : 'Pas encore vues' }}
                 </span>
             @endif
 
             @if($newOnly)
                 <span class="bg-amber-600 text-white px-4 py-2 rounded-full"
-                      style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">
+                      style="font-family:var(--rp-body);font-size:14px;font-weight:700;">
                     Nouvelles
                 </span>
             @endif
 
             @if($durationFilter)
                 <span class="bg-gray-700 text-white px-4 py-2 rounded-full"
-                      style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">
+                      style="font-family:var(--rp-body);font-size:14px;font-weight:700;">
                     {{ match($durationFilter) { 'short' => 'Moins de 15 min', 'medium' => '15 à 30 min', 'long' => 'Plus de 30 min', default => '' } }}
                 </span>
             @endif
