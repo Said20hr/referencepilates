@@ -393,7 +393,8 @@ class BillingController extends Controller
                 if ($invoice->rawTotal() <= 0) continue;
                 if (Payment::where('transaction_id', $invoice->id)->exists()) continue;
 
-                $brand = $last4 = $expMonth = $expYear = '—';
+                $brand = '—';
+                $last4 = $expMonth = $expYear = 0; // integer columns
                 $receiptUrl = $paymentMethod = null;
 
                 try {
@@ -426,15 +427,13 @@ class BillingController extends Controller
                 Payment::create([
                     'user_id'        => $user->id,
                     'plan_id'        => $plan?->id,
-                    'type'           => 'subscription',
-                    'method'         => 'stripe',
                     'transaction_id' => $invoice->id,
                     'url_stripe'     => $receiptUrl,
                     'brand'          => $brand,
                     'last4'          => $last4,
                     'exp_month'      => $expMonth,
                     'exp_year'       => $expYear,
-                    'amount'         => number_format($invoice->rawTotal() / 100, 2),
+                    'amount'         => round($invoice->rawTotal() / 100, 2),
                     'status'         => $invoice->status === 'paid',
                     'payment_method' => $paymentMethod,
                 ]);

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Exceptions\IncompletePayment;
 
 class CheckoutController extends Controller
@@ -30,7 +31,7 @@ class CheckoutController extends Controller
             return redirect()->route('dashboard.courses.index');
         }
 
-        return view('subscriptions.Checkout', [
+        return view('subscriptions.checkout', [
             'intent'    => $user->createSetupIntent(),
             'plans'     => $plans,
             'firstPlan' => $plans->first(),
@@ -42,6 +43,7 @@ class CheckoutController extends Controller
         $request->validate([
             'payment_method' => ['required', 'string', 'starts_with:pm_'],
             'plans'          => ['nullable', 'integer', 'exists:plans,id'],
+            'coupon'         => ['nullable', 'string', 'max:64'],
         ]);
 
         $user  = auth()->user();
@@ -70,10 +72,23 @@ class CheckoutController extends Controller
 
         try {
             $builder = $user->newSubscription($plan->stripe_name, $plan->stripe_id);
+            $givesTrial = ! $user->trial_used;
 
-            if (!$user->trial_used) {
+            if ($givesTrial) {
                 Log::info('[Checkout] Applying 14-day trial', ['user_id' => $user->id]);
                 $builder->trialDays(14);
+            }
+
+            // Apply the promo code the member entered, if Stripe knows it.
+            if ($request->filled('coupon')) {
+                $promotionCode = $this->findPromotionCode($request->coupon);
+
+                if (! $promotionCode) {
+                    return redirect()->route('checkout.index')
+                        ->withErrors(['payment' => 'Ce code promo est invalide ou a expiré.']);
+                }
+
+                $builder->withPromotionCode($promotionCode->id);
             }
 
             Log::info('[Checkout] Calling Stripe newSubscription->create()', [
@@ -91,14 +106,9 @@ class CheckoutController extends Controller
                 'trial_ends_at'   => $subscription->trial_ends_at,
             ]);
 
-            if (!$user->trial_used) {
+            if ($givesTrial) {
                 $user->forceFill(['trial_used' => 1])->save();
                 Log::info('[Checkout] Marked trial_used = 1', ['user_id' => $user->id]);
-            }
-
-            if ($user->trial_used && $subscription->onTrial()) {
-                $subscription->forceFill(['trial_ends_at' => Carbon::now()])->save();
-                Log::info('[Checkout] Skipped trial, set trial_ends_at to now', ['user_id' => $user->id]);
             }
 
             $this->sendSubscriptionEmails($user, $admin, $plan);
@@ -166,7 +176,8 @@ class CheckoutController extends Controller
 
     public function thankYou(): View|RedirectResponse
     {
-        if (session()->has('success_message')) {
+        // Only reachable right after a successful checkout.
+        if (! session()->has('success_message')) {
             return redirect()->route('dashboard.courses.index');
         }
 
@@ -201,60 +212,67 @@ class CheckoutController extends Controller
         }
     }
 
+    /**
+     * Checks a promo code against the promotion codes set up in Stripe,
+     * so the discount shown at checkout is the one actually applied.
+     */
     public function validateCoupon(Request $request): \Illuminate\Http\JsonResponse
     {
-        $code = strtoupper(trim($request->input('code', '')));
+        $code = strtoupper(trim((string) $request->input('code', '')));
 
-        if (empty($code)) {
+        if ($code === '') {
             return response()->json([
                 'valid'   => false,
                 'message' => 'Veuillez saisir un code promo.',
             ], 422);
         }
 
-        $coupons = [
-            'PILATES14' => [
-                'name'           => 'Bienvenue chez Référence Pilates !',
-                'type'           => 'percent',
-                'value'          => 100,
-                'discount_label' => '−100%',
-            ],
-            'WELCOME50' => [
-                'name'           => '50% de réduction sur le premier mois',
-                'type'           => 'percent',
-                'value'          => 50,
-                'discount_label' => '−50%',
-            ],
-            'SUMMER10' => [
-                'name'           => '10€ de réduction',
-                'type'           => 'fixed',
-                'value'          => 10,
-                'discount_label' => '−10,00€',
-            ],
-            'VIP2024' => [
-                'name'           => 'Accès VIP — 3 mois offerts',
-                'type'           => 'months',
-                'value'          => 3,
-                'discount_label' => '3 mois offerts',
-            ],
-        ];
+        $promotionCode = $this->findPromotionCode($code);
 
-        if (!array_key_exists($code, $coupons)) {
+        if (! $promotionCode) {
             return response()->json([
                 'valid'   => false,
                 'message' => 'Ce code promo est invalide ou a expiré.',
             ], 422);
         }
 
-        $coupon = $coupons[$code];
+        $coupon = $promotionCode->coupon;
 
         return response()->json([
             'valid'          => true,
             'code'           => $code,
-            'name'           => $coupon['name'],
-            'type'           => $coupon['type'],
-            'value'          => $coupon['value'],
-            'discount_label' => $coupon['discount_label'],
+            'name'           => $coupon->name ?: 'Code promo appliqué !',
+            'discount_label' => $this->discountLabel($coupon),
         ]);
+    }
+
+    private function findPromotionCode(string $code): ?\Stripe\PromotionCode
+    {
+        try {
+            $codes = Cashier::stripe()->promotionCodes->all([
+                'code'   => strtoupper(trim($code)),
+                'active' => true,
+                'limit'  => 1,
+            ]);
+
+            return $codes->data[0] ?? null;
+        } catch (\Exception $e) {
+            Log::warning('[Checkout] Promo code lookup failed', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    private function discountLabel(\Stripe\Coupon $coupon): string
+    {
+        $amount = $coupon->percent_off
+            ? '−'.rtrim(rtrim(number_format($coupon->percent_off, 2, ',', ''), '0'), ',').'%'
+            : '−'.number_format(($coupon->amount_off ?? 0) / 100, 2, ',', ' ').'€';
+
+        return match ($coupon->duration) {
+            'repeating' => $amount.' pendant '.$coupon->duration_in_months.' mois',
+            'once'      => $amount.' sur le premier paiement',
+            default     => $amount,
+        };
     }
 }

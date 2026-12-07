@@ -584,7 +584,7 @@
                 const btnDefault    = document.getElementById('btn-default');
                 const btnLoading    = document.getElementById('btn-loading');
 
-                const stripe   = Stripe('{{ env("STRIPE_KEY") }}');
+                const stripe   = Stripe('{{ config("cashier.key") }}');
                 const elements = stripe.elements();
                 elements.update({ locale: 'fr' });
 

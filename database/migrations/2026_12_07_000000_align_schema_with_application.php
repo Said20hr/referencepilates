@@ -19,6 +19,10 @@ return new class extends Migration
             Schema::table('subscriptions', function (Blueprint $table) {
                 $table->renameColumn('name', 'type');
             });
+        } elseif (! Schema::hasColumn('subscriptions', 'type')) {
+            Schema::table('subscriptions', function (Blueprint $table) {
+                $table->string('type')->default('default')->after('user_id');
+            });
         }
 
         // Legacy payment columns are no longer filled in; they must not block

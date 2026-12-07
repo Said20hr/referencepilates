@@ -7,7 +7,6 @@ use App\Mail\AdminResumeSubscription;
 use App\Mail\AdminSubsCanceled;
 use App\Mail\ResumeSubscription;
 use App\Mail\SubsCanceled;
-use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -24,25 +23,12 @@ class Subscription extends Controller
 
     public function cancel(int $id): RedirectResponse
     {
-        $user  = auth()->user();
-        $plan  = Plan::first();
-        $subs  = \App\Models\Subscription::find($id);
+        $user = auth()->user();
+        $subs = $user->subscriptions()->find($id);
 
         if (! $subs) {
             Log::warning('[Subscription] Cancel — subscription not found', ['id' => $id]);
             return redirect()->back()->withErrors(['error' => 'Abonnement introuvable.']);
-        }
-
-        if ($subs->user_id !== $user->id) {
-            Log::warning('[Subscription] Cancel — unauthorized', [
-                'user_id' => $user->id,
-                'subs_id' => $id,
-            ]);
-            abort(403);
-        }
-
-        if ($subs->stripe_price !== $plan->stripe_id) {
-            return redirect()->back()->withErrors(['error' => 'Abonnement invalide.']);
         }
 
         if ($subs->canceled()) {
@@ -50,7 +36,7 @@ class Subscription extends Controller
         }
 
         try {
-            $user->subscription($plan->stripe_name)->cancel();
+            $subs->cancel();
 
             Log::info('[Subscription] Canceled', ['user_id' => $user->id, 'subs_id' => $id]);
 
@@ -73,32 +59,20 @@ class Subscription extends Controller
     public function resume(int $id): RedirectResponse
     {
         $user = auth()->user();
-        $plan = Plan::first();
-        $subs = \App\Models\Subscription::find($id);
+        $subs = $user->subscriptions()->find($id);
 
         if (! $subs) {
             Log::warning('[Subscription] Resume — subscription not found', ['id' => $id]);
             return redirect()->back()->withErrors(['error' => 'Abonnement introuvable.']);
         }
 
-        if ($subs->user_id !== $user->id) {
-            Log::warning('[Subscription] Resume — unauthorized', [
-                'user_id' => $user->id,
-                'subs_id' => $id,
-            ]);
-            abort(403);
-        }
-
-        if ($subs->stripe_price !== $plan->stripe_id) {
-            return redirect()->back()->withErrors(['error' => 'Abonnement invalide.']);
-        }
 
         if (! $subs->onGracePeriod()) {
             return redirect()->back()->withErrors(['error' => 'Cet abonnement ne peut pas être repris (période de grâce expirée).']);
         }
 
         try {
-            $user->subscription($plan->stripe_name)->resume();
+            $subs->resume();
 
             Log::info('[Subscription] Resumed', ['user_id' => $user->id, 'subs_id' => $id]);
 

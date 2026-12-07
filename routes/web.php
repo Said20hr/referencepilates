@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::post(
     'stripe/webhook',
-    [StripeWebhookController::class, 'handle']
+    [StripeWebhookController::class, 'handleWebhook']
 )->name('cashier.webhook');
 
 /*
@@ -60,7 +60,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
 
     Route::get('/remerciement', [CheckoutController::class, 'thankYou'])->name('thank.you');
 
-    Route::resource('checkout', CheckoutController::class);
+    Route::resource('checkout', CheckoutController::class)->only(['index', 'store']);
     Route::post('coupon', [CheckoutController::class, 'validateCoupon'])->name('coupon.validate');
 
     Route::resource('complete', completeProfileController::class);
@@ -92,7 +92,6 @@ Route::middleware([
             ->name('dashboard');
 
         // ── Subscription management ───────────────────────────────────────
-        Route::resource('subscription', Subscription::class);
         Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
         Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
 

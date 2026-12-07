@@ -15,16 +15,16 @@ class StripeWebhookController extends CashierWebhookController
     // ══════════════════════════════════════════════════════════════
     //  ENTRY POINT — override to add diagnostics
     //
-    //  The parent handle() method:
+    //  The parent handleWebhook() method:
     //    1. Verifies the Stripe-Signature header against STRIPE_WEBHOOK_SECRET
     //    2. Decodes the payload
     //    3. Calls handleEventType() which dispatches to your handleXxx() methods
     //
-    //  If handle() returns 400 on every request, your STRIPE_WEBHOOK_SECRET
+    //  If handleWebhook() returns 400 on every request, your STRIPE_WEBHOOK_SECRET
     //  is wrong. Run: stripe listen --print-secret and paste that value.
     // ══════════════════════════════════════════════════════════════
 
-    public function handle(Request $request): Response
+    public function handleWebhook(Request $request): Response
     {
         $eventType = $request->json('type', 'unknown');
 
@@ -34,7 +34,7 @@ class StripeWebhookController extends CashierWebhookController
             'secret_set' => ! empty(config('cashier.webhook.secret')),
         ]);
 
-        $response = parent::handle($request);
+        $response = parent::handleWebhook($request);
 
         Log::info('[Webhook] ◀ Response sent', [
             'type'   => $eventType,
@@ -111,14 +111,14 @@ class StripeWebhookController extends CashierWebhookController
         try {
             Payment::create([
                 'user_id'        => $user->id,
-                'plan_id'        => Plan::first()?->id,
+                'plan_id'        => $this->planIdForInvoice($invoice),
                 'transaction_id' => $invoice['id'],
                 'url_stripe'     => $receiptUrl,
                 'brand'          => $brand,
                 'last4'          => $last4,
                 'exp_month'      => $expMonth,
                 'exp_year'       => $expYear,
-                'amount'         => number_format($invoice['amount_paid'] / 100, 2),
+                'amount'         => round($invoice['amount_paid'] / 100, 2),
                 'status'         => true,
                 'payment_method' => $paymentMethod,
             ]);
@@ -162,7 +162,7 @@ class StripeWebhookController extends CashierWebhookController
         try {
             Payment::create([
                 'user_id'        => $user->id,
-                'plan_id'        => Plan::first()?->id,
+                'plan_id'        => $this->planIdForInvoice($invoice),
                 // Fixed key — no time() suffix so the idempotency check above
                 // reliably prevents duplicates even under concurrent retries.
                 'transaction_id' => $invoice['id'] . '_failed',
@@ -171,7 +171,7 @@ class StripeWebhookController extends CashierWebhookController
                 'last4'          => 0,
                 'exp_month'      => 0,
                 'exp_year'       => 0,
-                'amount'         => number_format(($invoice['amount_due'] ?? 0) / 100, 2),
+                'amount'         => round(($invoice['amount_due'] ?? 0) / 100, 2),
                 'status'         => false,
                 'payment_method' => '—',
             ]);
@@ -427,6 +427,18 @@ class StripeWebhookController extends CashierWebhookController
     // ══════════════════════════════════════════════════════════════
     //  PRIVATE HELPERS
     // ══════════════════════════════════════════════════════════════
+
+    /**
+     * The plan whose Stripe price appears on the invoice (falls back to the first plan).
+     */
+    private function planIdForInvoice(array $invoice): ?int
+    {
+        $priceIds = collect($invoice['lines']['data'] ?? [])
+            ->map(fn ($line) => $line['price']['id'] ?? $line['pricing']['price_details']['price'] ?? null)
+            ->filter();
+
+        return Plan::whereIn('stripe_id', $priceIds)->value('id') ?? Plan::first()?->id;
+    }
 
     private function getUserByCustomerId(?string $customerId): ?User
     {
