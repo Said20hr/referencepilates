@@ -23,7 +23,7 @@ class AccessGrantEnding extends Notification
     public function toMail($notifiable): MailMessage
     {
         $date = $this->grant->ends_at->translatedFormat('j F Y');
-        $mail = (new MailMessage)->greeting('Bonjour '.($notifiable->firstName ?: $notifiable->name).',');
+        $mail = (new MailMessage)->greeting('Bonjour '.$notifiable->greetingName().',');
 
         return match ($this->stage) {
             '7d' => $mail->subject('Votre accès offert se termine dans 7 jours')

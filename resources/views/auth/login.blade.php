@@ -21,6 +21,11 @@
 
                 {{-- Form --}}
                 <div class="px-8 py-8 border-b border-dashed border-gray-200">
+                    @if (session('status'))
+                        <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="status">
+                            {{ session('status') }}
+                        </div>
+                    @endif
                     <x-validation-errors class="mb-5"/>
                     <form method="POST" action="{{ route('login') }}">
                         @csrf

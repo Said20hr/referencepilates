@@ -26,7 +26,7 @@ class AccessGranted extends Notification
 
         return (new MailMessage)
             ->subject('Votre accès offert à Référence Pilates')
-            ->greeting('Bonjour '.($notifiable->firstName ?: $notifiable->name).',')
+            ->greeting('Bonjour '.$notifiable->greetingName().',')
             ->line("L'équipe Référence Pilates vous offre l'accès à toutes les vidéos, {$until}.")
             ->line("Aucune carte bancaire n'est nécessaire : connectez-vous et commencez dès maintenant.")
             ->action('Voir les vidéos', route('dashboard.courses.index'))

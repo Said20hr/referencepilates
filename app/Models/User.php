@@ -60,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'sharing_alerted_at' => 'datetime',
         'health'            => 'boolean',
         'role_id'           => 'integer',
     ];
@@ -191,5 +192,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function setThemePreference(string $theme): void
     {
         $this->setPreference('theme', $theme);
+    }
+
+    /**
+     * Name for "Bonjour …". The site stores the family name in firstName
+     * (labelled "Nom") and the given name in lastName (labelled "Prénom").
+     */
+    public function greetingName(): string
+    {
+        return trim((string) ($this->lastName ?: $this->firstName ?: $this->name));
     }
 }
