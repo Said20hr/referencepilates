@@ -11,7 +11,6 @@ class BladeServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerStripeDirectives();
-        $this->registerBraintreeDirectives();
         $this->registerCombinedDirectives();
     }
 
@@ -246,188 +245,23 @@ class BladeServiceProvider extends ServiceProvider
     }
 
     // ═══════════════════════════════════════════════════════════
-    //  BRAINTREE
-    // ═══════════════════════════════════════════════════════════
-
-    private function registerBraintreeDirectives(): void
-    {
-        /**
-         * @braintreeSubscribedToProduct($plan)
-         */
-        Blade::if('braintreeSubscribedToProduct', function (mixed $plan): bool {
-            $user = $this->user();
-            if (! $user || ! $plan) return false;
-
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->braintreeSubscribed($stripeName) &&
-                $user->braintreeSubscription($stripeName)?->active()
-            );
-        });
-
-        /**
-         * @braintreeTrial($plan)
-         */
-        Blade::if('braintreeTrial', function (mixed $plan): bool {
-            $user = $this->user();
-            if (! $user || ! $plan) return false;
-
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->braintreeSubscribed($stripeName) &&
-                $user->braintreeSubscription($stripeName)?->onTrial()
-            );
-        });
-
-        /**
-         * @braintreeEnded($plan)
-         */
-        Blade::if('braintreeEnded', function (mixed $plan): bool {
-            $user = $this->user();
-            if (! $user || ! $plan) return false;
-
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->braintreeSubscribed($stripeName) &&
-                $user->braintreeSubscription($stripeName)?->ended()
-            );
-        });
-
-        /**
-         * @braintreeOnGracePeriod($plan)
-         */
-        Blade::if('braintreeOnGracePeriod', function (mixed $plan): bool {
-            $user = $this->user();
-            if (! $user || ! $plan) return false;
-
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () =>
-                $user->braintreeSubscribed($stripeName) &&
-                $user->braintreeSubscription($stripeName)?->onGracePeriod()
-            );
-        });
-
-        /**
-         * @braintreeSubscribe($plan)
-         */
-        Blade::if('braintreeSubscribe', function (mixed $plan): bool {
-            $user = $this->user();
-            if (! $user || ! $plan) return false;
-
-            $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-
-            return $this->safe(fn () => $user->braintreeSubscribed($stripeName));
-        });
-
-        /**
-         * @braintreeSubscribed($plans)
-         */
-        Blade::if('braintreeSubscribed', function (mixed $plans): bool {
-            $user = $this->user();
-            if (! $user || empty($plans)) return false;
-
-            return $this->safe(function () use ($user, $plans) {
-                foreach ($plans as $plan) {
-                    $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-                    if ($user->braintreeSubscribed($stripeName)) return true;
-                }
-                return false;
-            });
-        });
-
-        /**
-         * @braintreeNotSubscribed($plans)
-         */
-        Blade::if('braintreeNotSubscribed', function (mixed $plans): bool {
-            $user = $this->user();
-            if (! $user || empty($plans)) return true;
-
-            return $this->safe(function () use ($user, $plans) {
-                foreach ($plans as $plan) {
-                    $stripeName = $plan->stripe_name ?? $plan->name ?? $plan;
-                    if (
-                        $user->braintreeSubscribed($stripeName) &&
-                        ! $user->braintreeSubscription($stripeName)?->ended()
-                    ) {
-                        return false;
-                    }
-                }
-                return true;
-            });
-        });
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  COMBINED (Stripe + Braintree)
+    //  SHORT NAMES (payments run on Stripe only)
     // ═══════════════════════════════════════════════════════════
 
     private function registerCombinedDirectives(): void
     {
-        /**
-         * @SubscribedToProduct($plan)
-         * Active on either gateway.
-         */
-        Blade::if('SubscribedToProduct', function (mixed $plan): bool {
-            return Blade::check('StripeSubscribedToProduct', $plan)
-                || Blade::check('braintreeSubscribedToProduct', $plan);
-        });
+        $aliases = [
+            'SubscribedToProduct' => 'StripeSubscribedToProduct',
+            'Trial'               => 'StripeTrial',
+            'Ended'               => 'StripeEnded',
+            'onGracePeriod'       => 'StripeOnGracePeriod',
+            'Subscribe'           => 'StripeSubscribe',
+            'Subscribed'          => 'StripeSubscribed',
+            'notSubscribed'       => 'StripeNotSubscribed',
+        ];
 
-        /**
-         * @Trial($plan)
-         * On trial on either gateway.
-         */
-        Blade::if('Trial', function (mixed $plan): bool {
-            return Blade::check('StripeTrial', $plan)
-                || Blade::check('braintreeTrial', $plan);
-        });
-
-        /**
-         * @Ended($plan)
-         * Ended on either gateway.
-         */
-        Blade::if('Ended', function (mixed $plan): bool {
-            return Blade::check('StripeEnded', $plan)
-                || Blade::check('braintreeEnded', $plan);
-        });
-
-        /**
-         * @onGracePeriod($plan)
-         * On grace period on either gateway.
-         */
-        Blade::if('onGracePeriod', function (mixed $plan): bool {
-            return Blade::check('StripeOnGracePeriod', $plan)
-                || Blade::check('braintreeOnGracePeriod', $plan);
-        });
-
-        /**
-         * @Subscribe($plan)
-         * Has any subscription (active, trial, grace) on either gateway.
-         */
-        Blade::if('Subscribe', function (mixed $plan): bool {
-            return Blade::check('StripeSubscribe', $plan)
-                || Blade::check('braintreeSubscribe', $plan);
-        });
-
-        /**
-         * @Subscribed($plans)
-         * Subscribed to at least one plan on either gateway.
-         */
-        Blade::if('Subscribed', function (mixed $plans): bool {
-            return Blade::check('StripeSubscribed', $plans)
-                || Blade::check('braintreeSubscribed', $plans);
-        });
-
-        /**
-         * @notSubscribed($plans)
-         * Has NO valid subscription on EITHER gateway.
-         */
-        Blade::if('notSubscribed', function (mixed $plans): bool {
-            return Blade::check('StripeNotSubscribed', $plans)
-                && Blade::check('braintreeNotSubscribed', $plans);
-        });
+        foreach ($aliases as $name => $stripeName) {
+            Blade::if($name, fn (mixed $plan): bool => Blade::check($stripeName, $plan));
+        }
     }
 }

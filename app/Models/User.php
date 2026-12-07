@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Traits\ManagesBraintreeSubscriptions;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -24,7 +23,6 @@ class User extends Authenticatable implements MustVerifyEmail
     use TwoFactorAuthenticatable;
     use SnoozeNotifiable;
     use Billable;
-    use ManagesBraintreeSubscriptions;
 
     /**
      * Mass assignable
@@ -142,11 +140,6 @@ class User extends Authenticatable implements MustVerifyEmail
     | Subscriptions helpers
     |--------------------------------------------------------------------------
     */
-
-    public function is_BrainTree_subscribed($product): bool
-    {
-        return $this->braintreeSubscribed($product);
-    }
 
     public function is_Stripe_subscribed($product): bool
     {
