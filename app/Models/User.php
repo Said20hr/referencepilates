@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -14,7 +16,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 use Thomasjohnkane\Snooze\Traits\SnoozeNotifiable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 {
     use HasApiTokens;
     use HasFactory;
@@ -201,5 +203,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function greetingName(): string
     {
         return trim((string) ($this->lastName ?: $this->firstName ?: $this->name));
+    }
+
+    /** Only admins (role 1) may open the /admin panel, whatever APP_ENV is. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return (int) $this->role_id === 1;
     }
 }
