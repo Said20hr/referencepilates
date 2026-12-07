@@ -95,6 +95,14 @@ Route::middleware([
         Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
         Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
 
+        // ── Light / dark theme, remembered per member ─────────────────────
+        Route::post('/theme', function (Request $request) {
+            $data = $request->validate(['theme' => ['required', 'in:light,dark']]);
+            $request->user()->setThemePreference($data['theme']);
+
+            return response()->json(['theme' => $data['theme']]);
+        })->middleware('throttle:30,1')->name('theme');
+
         // ── Billing (card update, invoice history) ────────────────────────
         Route::resource('billing', BillingController::class)->only(['index', 'update']);
 

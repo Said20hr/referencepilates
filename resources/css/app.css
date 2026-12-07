@@ -2607,3 +2607,143 @@ button[disabled], button.loading {
     padding: 5px;
     flex-shrink: 0;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   MEMBER AREA: DARK MODE  (html.rp-dark, toggled in the top bar)
+   Warm espresso surfaces so the brand still feels like the light theme.
+══════════════════════════════════════════════════════════════ */
+:root {
+    --rp-dk-page: #17110d;
+    --rp-dk-surface: #211914;
+    --rp-dk-raised: #2b211b;
+    --rp-dk-border: #3b2f27;
+    --rp-dk-text: #f3ece5;
+    --rp-dk-muted: #b8a798;
+    --rp-dk-accent: #7fc0b7;
+}
+
+.rp-theme-sun { display: none; }
+html.rp-dark .rp-theme-sun { display: block; }
+html.rp-dark .rp-theme-moon { display: none; }
+
+html.rp-dark { color-scheme: dark; }
+html.rp-dark body,
+html.rp-dark #wrapper,
+html.rp-dark .main_content,
+html.rp-dark .main_content.bg-white { background: var(--rp-dk-page) !important; color: var(--rp-dk-text); }
+
+/* Top bar and sidebar */
+html.rp-dark header.sticky { background: rgba(23, 17, 13, .94) !important; border-bottom-color: var(--rp-dk-border) !important; }
+html.rp-dark header.sticky img[src*="logo/black"] { filter: invert(1) brightness(1.6); }
+html.rp-dark .sidebar { background: var(--rp-dk-surface) !important; border-right-color: var(--rp-dk-border) !important; }
+html.rp-dark .sidebar .side_links li a,
+html.rp-dark .sidebar .side_links li a span { color: var(--rp-dk-muted) !important; }
+html.rp-dark .sidebar .side_links li.active a,
+html.rp-dark .sidebar .side_links li a:hover { background: var(--rp-dk-raised) !important; }
+html.rp-dark .sidebar .side_links li.active a span,
+html.rp-dark .sidebar .side_links li a:hover span { color: var(--rp-dk-text) !important; }
+html.rp-dark .sidebar .side_links::before { color: var(--rp-dk-text) !important; }
+
+/* Surfaces */
+html.rp-dark .main_content .bg-white,
+html.rp-dark header .bg-white,
+html.rp-dark .main_content [style*="background:#fff;"],
+html.rp-dark .main_content [style*="background: #fff;"],
+html.rp-dark .main_content [style*="background:#fff\""],
+html.rp-dark .main_content [style*="background:#fbf9f6"],
+html.rp-dark .main_content [style*="background:#faf8f5"],
+html.rp-dark .main_content [style*="background:#f8fafc"],
+html.rp-dark .main_content [style*="background:#f5f0eb"],
+html.rp-dark .main_content [style*="background: #f5f0eb"],
+html.rp-dark .main_content [style*="background:#faf6f1"] { background: var(--rp-dk-surface) !important; }
+
+html.rp-dark .main_content .bg-gray-50,
+html.rp-dark .main_content .bg-gray-100,
+html.rp-dark .main_content .bg-warm-50,
+html.rp-dark .main_content .bg-warm-100,
+html.rp-dark .main_content [style*="background:#f1f7f6"],
+html.rp-dark .main_content [style*="background:#dcecea"] { background: var(--rp-dk-raised) !important; }
+
+html.rp-dark .main_content .bg-teal-50,
+html.rp-dark .main_content .bg-teal-50\/60,
+html.rp-dark header .bg-teal-50 { background: rgba(90, 158, 150, .16) !important; }
+
+/* Text */
+html.rp-dark .main_content :is(h1, h2, h3, h4, h5, strong, .rp-heading),
+html.rp-dark .main_content :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-black),
+html.rp-dark header :is(.text-gray-900, .text-gray-800, .text-gray-700),
+html.rp-dark .main_content [style*="color:#322218"],
+html.rp-dark .main_content [style*="color: #322218"],
+html.rp-dark .main_content [style*="color:#1a4640"] { color: var(--rp-dk-text) !important; }
+
+html.rp-dark .main_content :is(p, .rp-body-text, .rp-label),
+html.rp-dark .main_content :is(.text-gray-600, .text-gray-500, .text-gray-400),
+html.rp-dark header :is(.text-gray-600, .text-gray-500, .text-gray-400),
+html.rp-dark .main_content [style*="color:#7a6558"],
+html.rp-dark .main_content [style*="color:#6b5a4d"],
+html.rp-dark .main_content [style*="color:#b3a394"],
+html.rp-dark .main_content [style*="color:#94a3b8"] { color: var(--rp-dk-muted) !important; }
+
+html.rp-dark .main_content :is(.text-teal-700, .text-teal-600, .text-teal-500),
+html.rp-dark .main_content [style*="color:#3d7b74"],
+html.rp-dark .main_content [style*="color:#336660"] { color: var(--rp-dk-accent) !important; }
+
+/* Keep white text on coloured buttons, badges and images */
+html.rp-dark .main_content :is(.text-white, [style*="color:#fff"]) { color: #fff !important; }
+html.rp-dark .main_content :is(.bg-white, [class*="bg-white"]) .text-gray-900.font-bold:only-child { color: var(--rp-dk-text) !important; }
+
+/* Borders and dividers */
+html.rp-dark .main_content :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-warm-200),
+html.rp-dark header :is(.border-gray-100, .border-gray-200),
+html.rp-dark .main_content [style*="border-color:#ece4da"],
+html.rp-dark .main_content [style*="border-color:#f5f0eb"] { border-color: var(--rp-dk-border) !important; }
+html.rp-dark .main_content :is(.bg-gray-100.h-px, .h-px.bg-gray-100, .divide-gray-100 > * + *) { background: var(--rp-dk-border) !important; border-color: var(--rp-dk-border) !important; }
+
+/* Dark chips that would vanish on a dark page */
+html.rp-dark .main_content .bg-\[\#322218\] { background: #3d7b74 !important; border-color: #3d7b74 !important; }
+
+/* Forms */
+html.rp-dark .main_content :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]),
+html.rp-dark header :is(input, select) {
+    background: var(--rp-dk-raised) !important; color: var(--rp-dk-text) !important; border-color: var(--rp-dk-border) !important;
+}
+html.rp-dark :is(input, textarea)::placeholder { color: #8c7b6e !important; }
+
+/* Shadows read as smudges on dark backgrounds */
+html.rp-dark .main_content :is(.shadow-sm, .shadow, .shadow-md) { box-shadow: 0 1px 0 rgba(255, 255, 255, .03) !important; }
+
+/* Outline buttons */
+html.rp-dark .main_content .rp-btn--outline { color: var(--rp-dk-text) !important; border-color: #6b5a4d !important; }
+html.rp-dark .main_content .rp-btn--outline:hover { background: var(--rp-dk-raised) !important; }
+
+/* Footer */
+html.rp-dark footer { background: #100b08 !important; border-color: var(--rp-dk-border) !important; }
+
+/* Light tints (info boxes, badges, empty states) become soft overlays */
+html.rp-dark .main_content :is(
+    [class*="bg-teal-50"], [class*="bg-teal-100"], .bg-emerald-50, .bg-green-50, .bg-blue-50, .bg-blue-100,
+    .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-red-50, .bg-red-100, [class*="from-violet-50"],
+    .bg-\[\#f5f0eb\]
+) { background: rgba(255, 255, 255, .05) !important; }
+html.rp-dark .main_content :is([class*="bg-teal-50"], [class*="bg-teal-100"]) { background: rgba(90, 158, 150, .14) !important; }
+html.rp-dark .main_content :is(.bg-red-50, .bg-red-100) { background: rgba(220, 38, 38, .14) !important; }
+html.rp-dark .main_content :is(.bg-amber-50, .bg-amber-100) { background: rgba(200, 169, 106, .14) !important; }
+
+html.rp-dark .main_content :is(
+    [style*="background: #fff;"], [style*="background: #fff\""], [style*="background:#ffffff"], [style*="background: #ffffff"],
+    [style*="background: #fbf9f6"], [style*="background: #f8fafc"], [style*="background: #faf8f5"],
+    [style*="background-color:#fff"], [style*="background-color: #fff"]
+) { background: var(--rp-dk-surface) !important; }
+html.rp-dark .main_content :is([style*="background: #f1f7f6"], [style*="background: #dcecea"]) { background: rgba(90, 158, 150, .14) !important; }
+
+html.rp-dark .main_content :is([class*="border-teal-1"], [class*="border-teal-2"], .border-red-100, .border-red-200, .border-amber-100, .border-amber-200) {
+    border-color: var(--rp-dk-border) !important;
+}
+html.rp-dark .main_content :is(.text-teal-800, .text-teal-900, .text-emerald-800, .text-green-800) { color: var(--rp-dk-accent) !important; }
+html.rp-dark .main_content :is(.text-red-700, .text-red-800) { color: #fca5a5 !important; }
+html.rp-dark .main_content :is(.text-amber-700, .text-amber-800) { color: #e5c98f !important; }
+
+/* Other colour families used for info boxes */
+html.rp-dark .main_content :is(.bg-purple-50, .bg-purple-100, .bg-indigo-50, .bg-indigo-100, .bg-violet-50, .bg-violet-100, .bg-pink-50, .bg-pink-100, .bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100, .bg-lime-50, .bg-lime-100, .bg-yellow-50, .bg-yellow-100, .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100, .bg-rose-50, .bg-rose-100, .bg-fuchsia-50, .bg-fuchsia-100, .bg-gold-50, .bg-gold-100, .bg-sage-50, .bg-sage-100) { background: rgba(90, 158, 150, .12) !important; }
+html.rp-dark .main_content :is(.border-purple-100, .border-purple-200, .border-indigo-100, .border-indigo-200, .border-violet-100, .border-violet-200, .border-pink-100, .border-pink-200, .border-sky-100, .border-sky-200, .border-cyan-100, .border-cyan-200, .border-lime-100, .border-lime-200, .border-yellow-100, .border-yellow-200, .border-slate-100, .border-slate-200, .border-stone-100, .border-stone-200, .border-rose-100, .border-rose-200, .border-fuchsia-100, .border-fuchsia-200, .border-gold-100, .border-gold-200, .border-sage-100, .border-sage-200) { border-color: var(--rp-dk-border) !important; }
+html.rp-dark .main_content :is(.text-purple-800, .text-purple-900, .text-indigo-800, .text-indigo-900, .text-violet-800, .text-violet-900, .text-pink-800, .text-pink-900, .text-sky-800, .text-sky-900, .text-cyan-800, .text-cyan-900, .text-lime-800, .text-lime-900, .text-yellow-800, .text-yellow-900, .text-slate-800, .text-slate-900, .text-stone-800, .text-stone-900, .text-rose-800, .text-rose-900, .text-fuchsia-800, .text-fuchsia-900, .text-gold-800, .text-gold-900, .text-sage-800, .text-sage-900) { color: var(--rp-dk-text) !important; }

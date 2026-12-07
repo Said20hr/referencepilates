@@ -165,4 +165,31 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->subscribed($product->stripe_name);
     }
+
+    /** Member preferences stored as JSON in users.settings. */
+    public function preference(string $key, $default = null)
+    {
+        $settings = json_decode((string) $this->settings, true);
+
+        return is_array($settings) ? ($settings[$key] ?? $default) : $default;
+    }
+
+    public function setPreference(string $key, $value): void
+    {
+        $settings = json_decode((string) $this->settings, true);
+        $settings = is_array($settings) ? $settings : [];
+        $settings[$key] = $value;
+
+        $this->forceFill(['settings' => json_encode($settings)])->saveQuietly();
+    }
+
+    public function themePreference(): ?string
+    {
+        return $this->preference('theme');
+    }
+
+    public function setThemePreference(string $theme): void
+    {
+        $this->setPreference('theme', $theme);
+    }
 }

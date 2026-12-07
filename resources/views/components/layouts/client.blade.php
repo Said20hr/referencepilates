@@ -1,6 +1,25 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php($rpTheme = auth()->user()?->themePreference())
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ $rpTheme === 'dark' ? 'rp-dark' : '' }}">
 <head>
+    {{-- Apply the saved theme before the page paints, so it never flashes. --}}
+    <script>
+        (function () {
+            var saved = @json($rpTheme) || localStorage.getItem('rp-theme');
+            document.documentElement.classList.toggle('rp-dark', saved === 'dark');
+            window.rpToggleTheme = function () {
+                var dark = document.documentElement.classList.toggle('rp-dark');
+                var theme = dark ? 'dark' : 'light';
+                localStorage.setItem('rp-theme', theme);
+                var token = document.querySelector('meta[name="csrf-token"]');
+                fetch(@json(route('dashboard.theme')), {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token ? token.content : '' },
+                    body: JSON.stringify({ theme: theme })
+                }).catch(function () {});
+            };
+        })();
+    </script>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
