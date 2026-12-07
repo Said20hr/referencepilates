@@ -1,21 +1,47 @@
 const defaultTheme = require('tailwindcss/defaultTheme');
-const colors = require('tailwindcss/colors')
+const colors = require('tailwindcss/colors');
+
+// Tailwind 3 renamed a few palettes; reading the old names through `colors`
+// prints a deprecation warning on every build. Copy the current palettes and
+// keep the old names as plain aliases so existing class names still work.
+const deprecatedColors = ['lightBlue', 'warmGray', 'trueGray', 'coolGray', 'blueGray'];
+const palette = Object.fromEntries(
+    Object.entries(Object.getOwnPropertyDescriptors(colors))
+        .filter(([name]) => !deprecatedColors.includes(name))
+        .map(([name, descriptor]) => [name, descriptor.value])
+);
+Object.assign(palette, {
+    lightBlue: colors.sky,
+    warmGray: colors.stone,
+    trueGray: colors.neutral,
+    coolGray: colors.gray,
+    blueGray: colors.slate,
+});
 const plugin = require("tailwindcss/plugin");
 module.exports = {
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
-        './storage/framework/views/*.php',
-        './resources/views/**/*.blade.php',
         "./resources/**/*.blade.php",
         "./resources/**/*.js",
         "./resources/**/*.vue",
         "./node_modules/flowbite/**/*.js"
     ],
 
+    // Classes that were only referenced by removed legacy admin files. Kept so
+    // the compiled stylesheet stays identical to the current design.
+    safelist: [
+        'bg-blueGray-300', 'bg-slate-100', 'bg-slate-200', 'bg-slate-300', 'bg-slate-400',
+        'bg-slate-800', 'bg-slate-900', 'bg-yellow-400', 'border-gray-400', 'border-secondary',
+        'contents', 'shrink', 'float-right', 'hover:bg-purple-700', 'hover:opacity-100', 'invert',
+        'isolate', 'justify-evenly', 'lg:px-4', 'list-item', 'lowercase', 'mb-0', 'me-1', 'me-4',
+        'mx-3', 'opacity-10', 'opacity-5', 'ordinal', 'overline', 'pe-2', 'px-0', 'shadow-none',
+        'shadow-primary', 'text-secondary', 'text-slate-200', 'xl:mx-2', 'xl:p-3', 'xl:px-4', 'xl:w-1/4',
+    ],
+
     theme: {
         colors: {
-            ...colors,
+            ...palette,
             'primary' : '#692BD8',
             'secondary' : '#BC2E94'
         },

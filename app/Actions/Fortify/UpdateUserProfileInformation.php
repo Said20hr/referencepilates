@@ -30,19 +30,22 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->updateProfilePhoto($input['photo']);
         }
 
+        $profile = [
+            'firstName'  => $input['firstName'],
+            'lastName'   => $input['lastName'],
+            'name'       => trim($input['firstName'].' '.$input['lastName']),
+            'email'      => $input['email'],
+            'phone'      => $input['phone'] ?? null,
+            'birth_date' => $input['birth_date'] ?? null,
+        ];
+
         if (
             $input['email'] !== $user->email &&
             $user instanceof MustVerifyEmail
         ) {
-            $this->updateVerifiedUser($user, $input);
+            $this->updateVerifiedUser($user, $profile);
         } else {
-            $user->forceFill([
-                'firstName' => $input['firstName'],
-                'lastName' => $input['lastName'],
-                'email' => $input['email'],
-                'phone' => $input['phone'],
-                'birth_date' => $input['birth_date'],
-            ])->save();
+            $user->forceFill($profile)->save();
         }
     }
 
@@ -55,11 +58,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser($user, array $input)
     {
-        $user->forceFill([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'email_verified_at' => null,
-        ])->save();
+        $user->forceFill($input + ['email_verified_at' => null])->save();
 
         $user->sendEmailVerificationNotification();
     }
