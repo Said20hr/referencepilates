@@ -90,6 +90,13 @@ module.exports = {
             },
         },
         extend: {
+            // Repeated here because the Flowbite plugin extends gray/blue/purple…
+            // with its own colours, which would otherwise win.
+            colors: {
+                gray: warm, slate: warm, teal: sage, cyan: sage, sky: sage, blue: sage, indigo: sage,
+                violet: sage, purple: sage, fuchsia: sage, pink: sage, rose: sage, yellow: gold,
+                primary: sage[600], secondary: gold[500],
+            },
             minHeight: {
                 "screen-75": "75vh",
             },
