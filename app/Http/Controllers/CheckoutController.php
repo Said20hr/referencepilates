@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\AdminStartTrail;
 use App\Mail\startFreeTrial;
 use App\Models\Plan;
+use App\Models\PromoCode;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -237,17 +238,24 @@ class CheckoutController extends Controller
         }
 
         $coupon = $promotionCode->coupon;
+        $local  = PromoCode::where('code', $code)->first();
 
         return response()->json([
             'valid'          => true,
             'code'           => $code,
-            'name'           => $coupon->name ?: 'Code promo appliqué !',
-            'discount_label' => $this->discountLabel($coupon),
+            'name'           => $local?->name ?: ($coupon->name ?: 'Code promo appliqué !'),
+            'discount_label' => $local ? $local->summary() : $this->discountLabel($coupon),
         ]);
     }
 
     private function findPromotionCode(string $code): ?\Stripe\PromotionCode
     {
+        $local = PromoCode::where('code', strtoupper(trim($code)))->first();
+
+        if ($local && ! $local->isUsable()) {
+            return null;
+        }
+
         try {
             $codes = Cashier::stripe()->promotionCodes->all([
                 'code'   => strtoupper(trim($code)),
