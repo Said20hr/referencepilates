@@ -31,11 +31,11 @@ class SupportChatTest extends TestCase
         $this->actingAs($user)->postJson(route('dashboard.assistant'), ['question' => 'Comment résilier mon abonnement ?'])
             ->assertOk()->assertJson(['confident' => true, 'escalate' => false])
             ->assertJsonFragment(['label' => 'Mon abonnement'])
-            ->assertSee('silier à tout moment', false);
+            ->assertJsonPath('answer', fn ($a) => str_contains($a, 'silier à tout moment'));
 
         $this->actingAs($user)->postJson(route('dashboard.assistant'), ['question' => 'Quel est le prix ?'])
             ->assertJsonPath('confident', true)
-            ->assertSee('14,90');
+            ->assertJsonPath('answer', fn ($a) => str_contains($a, '14,90'));
     }
 
     public function test_health_and_unknown_questions_go_to_the_coaches(): void
