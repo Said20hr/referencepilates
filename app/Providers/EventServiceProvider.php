@@ -19,6 +19,7 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         Registered::class => [
             SendEmailVerificationNotification::class,
+            \App\Listeners\WelcomeNewMember::class,
         ],
         Login::class => [
             StartMemberDeviceSession::class,

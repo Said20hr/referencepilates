@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Mail\AdminResumeSubscription;
 use App\Mail\AdminSubsCanceled;
-use App\Mail\ResumeSubscription;
 use App\Mail\SubsCanceled;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +43,7 @@ class Subscription extends Controller
 
             return redirect()->back()->with('success', 'Votre abonnement a été résilié. Vous conservez l\'accès jusqu\'à la fin de la période payée.');
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('[Subscription] Cancel failed', [
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),
@@ -80,7 +79,7 @@ class Subscription extends Controller
 
             return redirect()->back()->with('success', 'Votre abonnement a été repris avec succès. 🎉');
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('[Subscription] Resume failed', [
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),
@@ -99,7 +98,7 @@ class Subscription extends Controller
             $mailInfo = $this->buildMailInfo($user);
             Mail::to($user->email)->send(new SubsCanceled($mailInfo));
             Mail::send(new AdminSubsCanceled($mailInfo));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::warning('[Subscription] Cancellation mail failed', [
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),
@@ -111,9 +110,9 @@ class Subscription extends Controller
     {
         try {
             $mailInfo = $this->buildMailInfo($user);
-            Mail::to($user->email)->send(new ResumeSubscription($mailInfo));
+            $user->notify(new \App\Notifications\MemberEmail(\App\Notifications\MemberEmail::SUBSCRIPTION_RESUMED));
             Mail::send(new AdminResumeSubscription($mailInfo));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::warning('[Subscription] Resume mail failed', [
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),

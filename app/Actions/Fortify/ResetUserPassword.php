@@ -26,5 +26,10 @@ class ResetUserPassword implements ResetsUserPasswords
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+
+        rescue(fn () => $user->notify(new \App\Notifications\MemberEmail(
+            \App\Notifications\MemberEmail::PASSWORD_CHANGED,
+            ['date' => now()->format('d/m/Y à H:i')]
+        )));
     }
 }

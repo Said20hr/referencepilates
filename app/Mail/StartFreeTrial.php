@@ -7,10 +7,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class AdminAnswer extends Mailable
+class StartFreeTrial extends Mailable
 {
     use Queueable, SerializesModels;
     public $mailInfo;
+
     /**
      * Create a new message instance.
      *
@@ -29,8 +30,8 @@ class AdminAnswer extends Mailable
     public function build()
     {
         return $this->from(env('MAIL_FROM_ADDRESS'))
-        ->subject('Réponse de l\'administrateur')
-        ->markdown('emails.adminAnswer')
-        ->with('mailInfo', $this->mailInfo);
+            ->subject('Félicitations ! Ta période d’essai vient de commencer')
+            ->markdown('emails.start_free_trial')
+            ->with('mailInfo', $this->mailInfo);
     }
 }

@@ -50,6 +50,12 @@ class AccountSharing
             return;
         }
 
+        $knownDevice = AccountLogin::where('user_id', $user->id)
+            ->where('device', AccountLogin::deviceLabel($request->userAgent()))
+            ->where('created_at', '>=', now()->subDays(90))
+            ->exists();
+        $hasHistory = AccountLogin::where('user_id', $user->id)->exists();
+
         AccountLogin::create([
             'user_id'               => $user->id,
             'ip'                    => $request->ip(),
@@ -57,6 +63,13 @@ class AccountSharing
             'user_agent'            => Str::limit((string) $request->userAgent(), 490, ''),
             'replaced_other_device' => (bool) $previousToken,
         ]);
+
+        if ($hasHistory && ! $knownDevice) {
+            rescue(fn () => $user->notify(new \App\Notifications\MemberEmail(\App\Notifications\MemberEmail::NEW_DEVICE, [
+                'device' => AccountLogin::deviceLabel($request->userAgent()),
+                'date'   => now()->format('d/m/Y à H:i'),
+            ])));
+        }
 
         $this->alertIfShared($user);
     }

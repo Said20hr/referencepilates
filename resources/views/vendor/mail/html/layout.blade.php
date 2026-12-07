@@ -31,7 +31,7 @@
 
                         {{-- Logo block --}}
                         <div style="padding:32px 48px 24px;">
-                            <img src="https://referencepilates.com/clients/assets/images/logo/Logo-blanc.svg"
+                            <img src="https://referencepilates.com/clients/assets/images/logo/Blanc.png"
                                  alt="Référence Pilates"
                                  width="180"
                                  style="display:block; margin:0 auto 16px auto; width:180px; max-width:180px; height:auto;"/>

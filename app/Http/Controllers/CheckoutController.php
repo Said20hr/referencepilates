@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\AdminStartTrail;
-use App\Mail\startFreeTrial;
+use App\Mail\StartFreeTrial;
 use App\Models\Plan;
 use App\Models\PromoCode;
 use App\Models\User;
@@ -200,7 +200,7 @@ class CheckoutController extends Controller
         ];
 
         try {
-            Mail::to($user->email)->queue(new startFreeTrial($mailInfo));
+            Mail::to($user->email)->queue(new StartFreeTrial($mailInfo));
 
             if ($admin) {
                 Mail::to($admin->email)->queue(new AdminStartTrail($mailInfo));
