@@ -5,6 +5,7 @@
 >
     @php
         $isHome = request()->is('/')
+            || request()->is('videos')
             || request()->is('login')
             || request()->is('checkout')
             || request()->is('register')

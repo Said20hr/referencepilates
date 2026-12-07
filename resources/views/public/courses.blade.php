@@ -1,570 +1,451 @@
 <x-layouts.guest
-    title_page="{!! $seo ? $seo->title  : '' !!}"
-    title="{!! $seo ?  $seo->seo_title : '' !!}"
+    title_page="{!! $seo ? $seo->title  : 'Nos vidéos' !!}"
+    title="{!! $seo ?  $seo->seo_title : 'Nos vidéos de Pilates' !!}"
     description="{!! $seo ? $seo->meta_description : '' !!}"
     keywords="{!! $seo ? $seo->meta_keywords : '' !!}"
 >
+    @php
+        $firstClip = $categories->flatMap(fn ($c) => $c->extracts->map(fn ($x) => [$c, $x]))->first();
+        $joinUrl   = $isMember ? route('dashboard.courses.index') : route('register');
+        $clipData  = [];
+        foreach ($categories as $c) {
+            $clipData[$c->id] = ['name' => $c->name, 'clips' => $c->extracts->map(fn ($x) => ['title' => $x->title, 'coach' => $x->coach, 'src' => $x->src, 'poster' => $x->poster, 'sound' => $x->sound])->values()];
+        }
+        $joinLabel = $isMember ? 'Accéder à mes vidéos' : (auth()->check() ? "S'abonner maintenant" : 'Commencer mes 14 jours offerts');
+    @endphp
 
     <style>
-        .rp-lazy {
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-        .rp-lazy.rp-lazy--loaded { opacity: 1; }
+        .rpv, .rpv-lb { --teal:#3f7d74; --teal-l:#90cdc5; --gold:#c8a96a; --ink:#2a2420; --muted:#7a6e66; --sand:#f5f0eb; --card:#fffdfa; }
+        .rpv { background:var(--sand); }
+        .rpv * { box-sizing:border-box; }
 
-        .rp-vpage-section {
-            content-visibility: auto;
-            contain-intrinsic-size: 0 600px;
-        }
+        /* Hero */
+        .rpv-hero { position:relative; overflow:hidden; color:#fff; padding:8.5rem 0 4.5rem; }
+        .rpv-hero__bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; transform:scale(1.04); }
+        .rpv-hero__shade { position:absolute; inset:0; background:linear-gradient(100deg, rgba(28,22,18,.92) 0%, rgba(28,22,18,.78) 45%, rgba(28,22,18,.45) 100%); }
+        .rpv-hero__grid { position:relative; display:grid; gap:3rem; align-items:center; }
+        @media (min-width:1024px){ .rpv-hero__grid { grid-template-columns: 1.05fr .95fr; } }
+        .rpv-kicker { display:inline-flex; align-items:center; gap:.6rem; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+        .rpv-kicker::before { content:""; width:28px; height:1px; background:currentColor; }
+        .rpv-hero h1 { font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:clamp(2.3rem, 5vw, 3.8rem); line-height:1.05; margin:1rem 0 1.1rem; letter-spacing:-.01em; }
+        .rpv-hero h1 em { color:var(--teal-l); font-style:italic; }
+        .rpv-hero p.lead { color:rgba(255,255,255,.82); font-size:1.05rem; line-height:1.7; max-width:34rem; }
+        .rpv-stats { display:flex; flex-wrap:wrap; gap:1.75rem; margin-top:2rem; }
+        .rpv-stat b { display:block; font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:2rem; line-height:1; }
+        .rpv-stat span { font-size:12px; color:rgba(255,255,255,.65); letter-spacing:.04em; }
+        .rpv-cta { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-top:2.2rem; }
+        .rpv-btn { display:inline-flex; align-items:center; gap:.6rem; border-radius:999px; padding:.95rem 1.6rem; font-weight:600; font-size:.92rem; transition:transform .25s ease, background .25s ease, box-shadow .25s ease; }
+        .rpv-btn--gold { background:var(--gold); color:#1f1a16; box-shadow:0 10px 30px -10px rgba(200,169,106,.7); }
+        .rpv-btn--gold:hover { transform:translateY(-2px); background:#d4b77c; }
+        .rpv-btn--ghost { border:1px solid rgba(255,255,255,.35); color:#fff; }
+        .rpv-btn--ghost:hover { background:rgba(255,255,255,.1); }
+        .rpv-price { font-size:.9rem; color:rgba(255,255,255,.75); }
+        .rpv-price b { color:#fff; font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:1.35rem; }
 
-        .rp-player__poster,
-        .rp-reel__video,
-        .rp-player__video { display: block; width: 100%; }
+        /* Showreel card */
+        .rpv-reel { position:relative; border-radius:22px; overflow:hidden; aspect-ratio:16/10; background:#1d1814; box-shadow:0 30px 80px -25px rgba(0,0,0,.7); border:1px solid rgba(255,255,255,.12); cursor:pointer; }
+        .rpv-reel img { width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.16,1,.3,1); }
+        .rpv-reel:hover img { transform:scale(1.05); }
+        .rpv-reel__shade { position:absolute; inset:0; background:linear-gradient(180deg, transparent 45%, rgba(0,0,0,.75)); }
+        .rpv-reel__meta { position:absolute; left:1.4rem; right:1.4rem; bottom:1.2rem; display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; }
+        .rpv-reel__meta small { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+        .rpv-reel__meta p { font-family:'Fraunces', Georgia, serif; font-size:1.35rem; margin-top:.2rem; }
 
-        .rp-player      { background: #e8e0d8; }
-        .rp-catcard img { background: #e8e0d8; }
+        .rpv-play { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--ink); box-shadow:0 10px 30px rgba(0,0,0,.35); transition:transform .3s ease; flex:none; }
+        .rpv-play svg { width:24px; height:24px; margin-left:3px; }
+        .rpv-play--center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+        .rpv-play--pulse::after { content:""; position:absolute; inset:-8px; border-radius:50%; border:2px solid rgba(255,255,255,.55); animation:rpvPulse 2.2s ease-out infinite; }
+        @keyframes rpvPulse { from { transform:scale(.9); opacity:1; } to { transform:scale(1.35); opacity:0; } }
 
-        /* ══════ Category image / text alternating layout ══════ */
-        .rp-vcat-flex {
-            display: flex;
-            align-items: center;
-            gap: 3rem;
-            margin-bottom: 2.5rem;
-        }
-        .rp-vcat-flex--reverse { flex-direction: row-reverse; }
+        /* Sticky chips */
+        .rpv-chips { position:sticky; top:72px; z-index:30; background:rgba(245,240,235,.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid rgba(42,36,32,.07); }
+        .rpv-chips__track { display:flex; gap:.5rem; overflow-x:auto; padding:.85rem 0; scrollbar-width:none; }
+        .rpv-chips__track::-webkit-scrollbar { display:none; }
+        .rpv-chip { flex:none; white-space:nowrap; padding:.5rem 1rem; border-radius:999px; font-size:.82rem; font-weight:600; color:var(--muted); background:#fff; border:1px solid rgba(42,36,32,.08); transition:all .25s ease; }
+        .rpv-chip:hover { color:var(--ink); border-color:rgba(42,36,32,.2); }
+        .rpv-chip.is-active { background:var(--teal); border-color:var(--teal); color:#fff; }
+        .rpv-chip small { opacity:.7; font-weight:500; margin-left:.3rem; }
 
-        .rp-vcat-image {
-            flex: 0 0 42%;
-            max-width: 42%;
-        }
-        .rp-vcat-img {
-            width: 100%;
-            height: 320px;
-            object-fit: cover;
-            border-radius: 16px;
-            display: block;
-            background: #e8e0d8;
-        }
-        .rp-vcat-text {
-            flex: 1;
-            min-width: 0;
-        }
-        .rp-vcat-text .rp-vpage-title,
-        .rp-vcat-text .rp-vpage-subtitle,
-        .rp-vcat-text .rp-label { text-align: left; }
+        /* Category section */
+        .rpv-sec { padding:4rem 0 1rem; scroll-margin-top:130px; }
+        .rpv-sec + .rpv-sec { border-top:1px solid rgba(42,36,32,.06); }
+        .rpv-head { display:grid; gap:1.5rem; align-items:center; margin-bottom:1.75rem; }
+        @media (min-width:768px){ .rpv-head { grid-template-columns: 180px 1fr auto; gap:2rem; } }
+        .rpv-head__img { width:100%; aspect-ratio:4/3; border-radius:18px; object-fit:cover; background:#e8e0d8; box-shadow:0 14px 30px -18px rgba(42,36,32,.5); }
+        @media (max-width:767px){ .rpv-head__img { display:none; } }
+        .rpv-meta { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--teal); font-weight:700; }
+        .rpv-head h2 { font-family:'Fraunces', Georgia, serif; font-weight:400; color:var(--ink); font-size:clamp(1.6rem, 3vw, 2.2rem); line-height:1.15; margin:.4rem 0 .5rem; }
+        .rpv-desc { color:var(--muted); font-size:.95rem; line-height:1.7; max-width:46rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .rpv-desc.is-open { -webkit-line-clamp:unset; }
+        .rpv-more { font-size:.82rem; font-weight:600; color:var(--teal); margin-top:.3rem; }
+        .rpv-arrows { display:none; gap:.5rem; }
+        @media (min-width:768px){ .rpv-arrows { display:flex; } }
+        .rpv-arrow { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#fff; border:1px solid rgba(42,36,32,.1); color:var(--ink); transition:all .2s ease; }
+        .rpv-arrow:hover:not(:disabled) { background:var(--ink); color:#fff; }
+        .rpv-arrow:disabled { opacity:.35; cursor:default; }
+        .rpv-arrow svg { width:18px; height:18px; }
 
-        @media (max-width: 768px) {
-            .rp-vcat-flex,
-            .rp-vcat-flex--reverse {
-                flex-direction: column;
-                gap: 1.25rem;
-            }
-            .rp-vcat-image { max-width: 100%; flex: none; }
-            .rp-vcat-text .rp-vpage-title,
-            .rp-vcat-text .rp-vpage-subtitle,
-            .rp-vcat-text .rp-label { text-align: center; }
-        }
+        /* Row of cards */
+        .rpv-row { position:relative; }
+        .rpv-track { display:grid; grid-auto-flow:column; grid-auto-columns:78%; gap:1.1rem; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding:.5rem 0 2.5rem; scrollbar-width:none; overscroll-behavior-x:contain; }
+        .rpv-track::-webkit-scrollbar { display:none; }
+        @media (min-width:640px){ .rpv-track { grid-auto-columns:calc((100% - 1.1rem) / 2); } }
+        @media (min-width:1024px){ .rpv-track { grid-auto-columns:calc((100% - 3.3rem) / 4); } }
+        .rpv-card { scroll-snap-align:start; display:block; text-align:left; color:inherit; }
+        .rpv-thumb { position:relative; aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#e8e0d8; box-shadow:0 12px 28px -18px rgba(42,36,32,.55); transition:transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s ease; }
+        .rpv-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.16,1,.3,1), filter .4s ease; }
+        .rpv-card:hover .rpv-thumb { transform:translateY(-4px); box-shadow:0 22px 40px -20px rgba(42,36,32,.6); }
+        .rpv-card:hover .rpv-thumb img { transform:scale(1.06); }
+        .rpv-card .rpv-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9); width:54px; height:54px; opacity:.95; }
+        .rpv-card:hover .rpv-play { transform:translate(-50%,-50%) scale(1); }
+        .rpv-badge { position:absolute; left:.75rem; top:.75rem; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:.35rem .6rem; border-radius:999px; background:rgba(255,255,255,.92); color:var(--teal); }
+        .rpv-dur { position:absolute; right:.75rem; bottom:.75rem; font-size:11px; font-weight:600; padding:.25rem .5rem; border-radius:6px; background:rgba(20,16,13,.72); color:#fff; }
+        .rpv-lock { position:absolute; inset:0; background:linear-gradient(180deg, rgba(20,16,13,.05), rgba(20,16,13,.55)); display:grid; place-items:center; opacity:0; transition:opacity .35s ease; }
+        .rpv-lock span { display:inline-flex; align-items:center; gap:.4rem; font-size:.78rem; font-weight:600; color:#fff; background:rgba(20,16,13,.6); padding:.45rem .8rem; border-radius:999px; backdrop-filter:blur(6px); }
+        .rpv-card:hover .rpv-lock { opacity:1; }
+        .rpv-lockicon { position:absolute; right:.75rem; top:.75rem; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.9); color:var(--ink); }
+        .rpv-lockicon svg { width:14px; height:14px; }
+        .rpv-card h3 { margin-top:.85rem; font-weight:600; font-size:.95rem; color:var(--ink); line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .rpv-card p { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
+        .rpv-all { scroll-snap-align:start; display:flex; flex-direction:column; justify-content:center; gap:.6rem; aspect-ratio:16/10; border-radius:16px; padding:1.4rem; background:linear-gradient(135deg, var(--teal), #2f5f58); color:#fff; transition:transform .45s cubic-bezier(.16,1,.3,1); }
+        .rpv-all:hover { transform:translateY(-4px); }
+        .rpv-all b { font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:1.5rem; line-height:1.15; }
+        .rpv-all span { font-size:.85rem; opacity:.85; display:inline-flex; align-items:center; gap:.4rem; }
+        .rpv-soon { display:inline-block; margin-left:.5rem; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:.3rem .6rem; border-radius:999px; background:rgba(200,169,106,.2); color:#8a6d33; vertical-align:middle; }
 
-        /* ══════ Empty state (no videos) ══════ */
-        .rp-vempty {
-            padding: 3.5rem 1rem;
-            text-align: center;
-        }
-        .rp-vempty__text {
-            font-size: 1.6rem;
-            line-height: 1.3;
-            font-weight: 700;
-            color: #2b2b2b;
-            max-width: 640px;
-            margin: 0 auto 1.5rem;
-        }
-        @media (max-width: 640px) {
-            .rp-vempty__text { font-size: 1.25rem; }
+        /* Final band */
+        .rpv-band { margin:3rem 0 0; padding:4.5rem 0; background:linear-gradient(120deg, #2a2420, #3a2f28); color:#fff; text-align:center; }
+        .rpv-band h2 { font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:clamp(1.8rem, 4vw, 2.8rem); line-height:1.15; }
+        .rpv-band h2 em { color:var(--teal-l); }
+        .rpv-band p { color:rgba(255,255,255,.75); margin:1rem auto 2rem; max-width:34rem; line-height:1.7; }
+
+        /* Lightbox */
+        .rpv-lb { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(14,11,9,.9); backdrop-filter:blur(8px); opacity:0; transition:opacity .3s ease; }
+        .rpv-lb.is-open { display:flex; }
+        .rpv-lb.is-visible { opacity:1; }
+        .rpv-lb__box { width:min(1100px, 100%); transform:translateY(14px) scale(.98); transition:transform .4s cubic-bezier(.16,1,.3,1); }
+        .rpv-lb.is-visible .rpv-lb__box { transform:none; }
+        .rpv-lb video { width:100%; max-height:78vh; border-radius:16px; background:#000; display:block; }
+        .rpv-lb__bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; color:#fff; margin-top:1rem; }
+        .rpv-lb__bar small { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+        .rpv-lb__bar h4 { font-family:'Fraunces', Georgia, serif; font-size:1.3rem; font-weight:400; margin-top:.15rem; }
+        .rpv-lb__nav { display:flex; gap:.5rem; align-items:center; }
+        .rpv-lb__btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#fff; border:1px solid rgba(255,255,255,.25); transition:background .2s ease; }
+        .rpv-lb__btn:hover:not(:disabled) { background:rgba(255,255,255,.12); }
+        .rpv-lb__btn:disabled { opacity:.3; }
+        .rpv-lb__btn svg { width:18px; height:18px; }
+        .rpv-lb__close { position:absolute; top:1rem; right:1rem; }
+        .rpv-lb__join { display:none; }
+        @media (min-width:640px){ .rpv-lb__join { display:inline-flex; } }
+
+        /* Reveal */
+        .rpv-reveal { opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+        .rpv-reveal.is-in { opacity:1; transform:none; }
+        @media (prefers-reduced-motion: reduce){
+            .rpv-reveal { opacity:1; transform:none; transition:none; }
+            .rpv-track { scroll-behavior:auto; }
+            .rpv-play--pulse::after { animation:none; }
         }
     </style>
 
-    {{-- ══════ HERO ══════ --}}
-    <div class="rp-videos-hero rp-about-hero">
-        <img src="{{ asset('guest/img/66d7e4284e1d90fb758.jpg') }}"
-             alt="Nos vidéos" class="rp-videos-hero__bg">
-        <div class="absolute inset-0 bg-black/55"></div>
-        <div class="rp-grain"></div>
+    <div class="rpv">
 
-        <div class="container relative z-10 mx-auto px-6 xl:px-0 text-center xl:py-16">
-            <p class="rp-label rp-label--center mb-4" style="color:#e8dfd5;">Nos cours</p>
+        {{-- ══════ HERO ══════ --}}
+        <section class="rpv-hero">
+            <img src="{{ asset('guest/img/66d7e4284e1d90fb758.jpg') }}" alt="" class="rpv-hero__bg" fetchpriority="high">
+            <div class="rpv-hero__shade"></div>
 
-            <h1 class="rp-videos-hero__title" style="color:#fff;">
-                Découvrez nos<br><em class="rp-em" style="color:#90cdc5;">vidéos de Pilates</em>
-            </h1>
+            <div class="container mx-auto px-6 xl:px-0">
+                <div class="rpv-hero__grid">
+                    <div>
+                        <span class="rpv-kicker">Nos vidéos</span>
+                        <h1>Le Pilates chez vous,<br><em>à votre rythme.</em></h1>
+                        <p class="lead">
+                            Des séances guidées par Saïda et Cyrille, du premier enroulé aux
+                            circuits les plus toniques. Regardez quelques extraits offerts ci-dessous.
+                        </p>
 
-            <p class="rp-videos-hero__desc" style="color:rgba(255,255,255,0.85);">
-                Débutant ou confirmé, chaque séance est pensée pour vous accompagner<br>
-                à votre rythme et soutenir votre progression.
-            </p>
+                        <div class="rpv-stats">
+                            <div class="rpv-stat"><b>{{ $totals['videos'] }}</b><span>séances complètes</span></div>
+                            <div class="rpv-stat"><b>{{ $totals['categories'] }}</b><span>univers de pratique</span></div>
+                            @if($totals['hours'] > 0)
+                                <div class="rpv-stat"><b>{{ $totals['hours'] }} h</b><span>de cours à suivre</span></div>
+                            @endif
+                        </div>
 
-            {{-- ══════ Conditional pricing + CTA ══════ --}}
-            @guest
-                <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
-                        backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
-                    <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
-                    <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
-                    <span class="w-px h-6 bg-white/25"></span>
-                    <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">14 jours offerts</span>
-                </div>
-
-                <div class="flex justify-center mt-6">
-                    <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall">
-                        <span class="rp-btn__main">Commencer dès maintenant</span>
-                    </a>
-                </div>
-
-            @else
-                @php
-                    $user         = auth()->user();
-                    $hasActiveSub = $user->subscribed($plan->stripe_name ?? '') ?? false;
-                @endphp
-
-                @unless($hasActiveSub)
-                    <div class="inline-flex items-center gap-4 bg-white/10 border-2 border-[#c8a96a]/70
-                            backdrop-blur-sm rounded-full px-8 py-4 mt-7 mx-auto shadow-lg shadow-black/30">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#c8a96a] shrink-0"></span>
-                        <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">14,90&nbsp;€</span>
-                        <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
-                        <span class="w-px h-6 bg-white/25"></span>
-                        <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">Accès illimité</span>
+                        <div class="rpv-cta">
+                            <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold">
+                                {{ $joinLabel }}
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
+                            @unless($isMember)
+                                <span class="rpv-price"><b>14,90 €</b> / mois · sans engagement</span>
+                            @endunless
+                        </div>
                     </div>
 
-                    <div class="flex justify-center mt-6">
-                        <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--light rp-btn--tall">
-                            <span class="rp-btn__main">S'abonner maintenant</span>
+                    @if($firstClip)
+                        @php [$fc, $fx] = $firstClip; @endphp
+                        <div class="rpv-reel" role="button" tabindex="0" aria-label="Lire l'extrait {{ $fx->title }}"
+                             data-open-clip="{{ $fc->id }}" data-index="0">
+                            <img src="{{ $fx->poster }}" alt="{{ $fx->title }}">
+                            <div class="rpv-reel__shade"></div>
+                            <span class="rpv-play rpv-play--center rpv-play--pulse">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            </span>
+                            <div class="rpv-reel__meta">
+                                <div>
+                                    <small>Extrait offert</small>
+                                    <p>{{ $fx->title }}</p>
+                                </div>
+                                @if($fx->coach)
+                                    <span style="font-size:.85rem;color:rgba(255,255,255,.8);">avec {{ $fx->coach }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        {{-- ══════ CATEGORY CHIPS ══════ --}}
+        <nav class="rpv-chips" aria-label="Catégories">
+            <div class="container mx-auto px-6 xl:px-0">
+                <div class="rpv-chips__track">
+                    @foreach($categories as $category)
+                        <a href="#cat-{{ $category->id }}" class="rpv-chip" data-chip="{{ $category->id }}">
+                            {{ \Illuminate\Support\Str::limit($category->name, 34) }}<small>{{ $category->count }}</small>
                         </a>
-                    </div>
-                @endunless
-            @endguest
+                    @endforeach
+                </div>
+            </div>
+        </nav>
 
+        {{-- ══════ CATEGORIES ══════ --}}
+        @foreach($categories as $category)
+            <section id="cat-{{ $category->id }}" class="rpv-sec" data-section="{{ $category->id }}">
+                <div class="container mx-auto px-6 xl:px-0">
+                    <header class="rpv-head rpv-reveal">
+                        @if($category->picture)
+                            <img src="{{ $category->picture }}" alt="{{ $category->name }}" class="rpv-head__img" loading="lazy" decoding="async">
+                        @else
+                            <div class="rpv-head__img"></div>
+                        @endif
+
+                        <div>
+                            <span class="rpv-meta">
+                                {{ $category->count }} {{ $category->count > 1 ? 'séances' : 'séance' }}
+                                @if($category->minutes >= 60) · {{ round($category->minutes / 60) }} h de cours @elseif($category->minutes > 0) · {{ $category->minutes }} min @endif
+                                @if($category->extracts->isNotEmpty()) · {{ $category->extracts->count() }} {{ $category->extracts->count() > 1 ? 'extraits offerts' : 'extrait offert' }} @endif
+                            </span>
+                            <h2>{{ $category->name }} @if($category->closed)<span class="rpv-soon">Bientôt</span>@endif</h2>
+                            @if($category->description)
+                                <p class="rpv-desc" data-desc>{{ $category->description }}</p>
+                                <button type="button" class="rpv-more" data-more hidden>Lire la suite</button>
+                            @endif
+                        </div>
+
+                        <div class="rpv-arrows">
+                            <button type="button" class="rpv-arrow" data-prev aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+                            <button type="button" class="rpv-arrow" data-next aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+                        </div>
+                    </header>
+
+                    <div class="rpv-row rpv-reveal">
+                        <div class="rpv-track" data-track>
+                            @foreach($category->extracts as $clip)
+                                <button type="button" class="rpv-card" data-open-clip="{{ $category->id }}" data-index="{{ $loop->index }}">
+                                    <div class="rpv-thumb">
+                                        <img src="{{ $clip->poster }}" alt="{{ $clip->title }}" loading="lazy" decoding="async">
+                                        <span class="rpv-badge">Extrait offert</span>
+                                        <span class="rpv-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                                    </div>
+                                    <h3>{{ $clip->title }}</h3>
+                                    <p>{{ $clip->coach ? 'Avec '.$clip->coach : 'Extrait de cours' }}</p>
+                                </button>
+                            @endforeach
+
+                            @unless($isMember)
+                                @foreach($category->teasers as $video)
+                                    <a href="{{ $joinUrl }}" class="rpv-card" aria-label="{{ $video->title }}, réservé aux membres">
+                                        <div class="rpv-thumb">
+                                            <img src="{{ asset('storage/'.$video->image) }}" alt="" loading="lazy" decoding="async">
+                                            <span class="rpv-lockicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
+                                            @if($video->length)<span class="rpv-dur">{{ $video->length }}</span>@endif
+                                            <div class="rpv-lock"><span>Réservé aux membres</span></div>
+                                        </div>
+                                        <h3>{{ $video->title }}</h3>
+                                        <p>Séance complète</p>
+                                    </a>
+                                @endforeach
+                            @else
+                                @foreach($category->teasers as $video)
+                                    <a href="{{ route('dashboard.courses.show', $video->vimeo_link) }}" class="rpv-card">
+                                        <div class="rpv-thumb">
+                                            <img src="{{ asset('storage/'.$video->image) }}" alt="" loading="lazy" decoding="async">
+                                            @if($video->length)<span class="rpv-dur">{{ $video->length }}</span>@endif
+                                            <span class="rpv-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                                        </div>
+                                        <h3>{{ $video->title }}</h3>
+                                        <p>Séance complète</p>
+                                    </a>
+                                @endforeach
+                            @endunless
+
+                            @if($category->count > 0)
+                                <a href="{{ $joinUrl }}" class="rpv-all">
+                                    <b>Les {{ $category->count }} séances<br>{{ $category->count > 1 ? 'vous attendent' : 'vous attend' }}</b>
+                                    <span>{{ $isMember ? 'Voir dans mon espace' : 'Débloquer avec 14 jours offerts' }}
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endforeach
+
+        {{-- ══════ FINAL CTA ══════ --}}
+        @unless($isMember)
+            <section class="rpv-band">
+                <div class="container mx-auto px-6 xl:px-0 rpv-reveal">
+                    <span class="rpv-kicker" style="justify-content:center;">Rejoignez-nous</span>
+                    <h2 style="margin-top:1rem;">Prêt·e à dérouler <em>votre tapis&nbsp;?</em></h2>
+                    <p>Toutes les séances, de nouvelles vidéos chaque mois, un programme à planifier et l'aide de Saïda et Cyrille. 14 jours offerts, puis 14,90 € par mois, sans engagement.</p>
+                    <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold">{{ $joinLabel }}</a>
+                </div>
+            </section>
+        @endunless
+    </div>
+
+    {{-- ══════ LIGHTBOX ══════ --}}
+    <div class="rpv-lb" id="rpv-lb" role="dialog" aria-modal="true" aria-label="Lecteur vidéo" hidden>
+        <button type="button" class="rpv-lb__btn rpv-lb__close" data-lb-close aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="rpv-lb__box">
+            <video id="rpv-lb-video" controls playsinline preload="none" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+            <div class="rpv-lb__bar">
+                <div>
+                    <small id="rpv-lb-kicker"></small>
+                    <h4 id="rpv-lb-title"></h4>
+                </div>
+                <div class="rpv-lb__nav">
+                    @unless($isMember)
+                        <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold rpv-lb__join" style="padding:.7rem 1.2rem;">Voir la séance complète</a>
+                    @endunless
+                    <button type="button" class="rpv-lb__btn" data-lb-prev aria-label="Extrait précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+                    <button type="button" class="rpv-lb__btn" data-lb-next aria-label="Extrait suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div style="background:#f5f0eb;">
-
-
-        {{-- ══════ CATEGORY LOOPS ══════ --}}
-        @foreach($categories as $category)
-
-            <section id="category-{{ $category->id }}" class="rp-vpage-section {{ $loop->odd ? '' : 'rp-vpage-section--alt' }}">
-                <div class="container mx-auto px-6 xl:px-0">
-
-                    {{-- ══════ Image / Text alternating header ══════ --}}
-                    <div class="rp-vcat-flex {{ $loop->odd ? '' : 'rp-vcat-flex--reverse' }}">
-                        <div class="rp-vcat-image">
-                            <img
-                                src="{{ asset('storage/' . $category->image) }}"
-                                alt="{{ $category->name }}"
-                                class="rp-vcat-img rp-lazy"
-                                loading="lazy"
-                                decoding="async"
-                            >
-                        </div>
-
-                        <div class="rp-vcat-text">
-                            <p class="rp-label mb-3">
-                                {{ $category->shortVideos->count() }}
-                                {{ $category->shortVideos->count() > 1 ? 'séances' : 'séance' }}
-                            </p>
-                            <h2 class="rp-vpage-title">{{ $category->name }}</h2>
-                            @if($category->description)
-                                <p class="rp-vpage-subtitle">{{ $category->description }}</p>
-                            @endif
-                            @if($category->closed)
-                                <span class="rp-vclosed-badge">Disponible bientôt</span>
-                            @endif
-                        </div>
-                    </div>
-
-                    @if($category->shortVideos->isNotEmpty())
-
-                        {{-- Desktop --}}
-                        <div class="rp-vcards rp-vcards--4 hidden md:grid gap-6">
-                            @foreach($category->shortVideos as $video)
-                                <div class="rp-vcard">
-                                    <div class="rp-player" data-player>
-                                        <img
-                                            src="{{ asset('storage/' . $video->thumbnail) }}"
-                                            alt="{{ $video->title ?? $category->name }}"
-                                            class="rp-player__poster rp-lazy"
-                                            data-poster
-                                            loading="lazy"
-                                            decoding="async"
-                                        >
-                                        <div class="rp-player__idle" data-idle-play>
-                                            <div class="rp-player__idle-ring"></div>
-                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                        </div>
-                                        <video {{ $video->son ? '' : 'muted' }} poster="{{ asset('storage/' . $video->thumbnail) }}" class="rp-player__video" data-video preload="none" playsinline style="opacity:0">
-                                            <source data-src="{{ asset('storage/' . $video->video) }}" type="video/mp4">
-                                        </video>
-                                        <div class="rp-player__controls" data-controls>
-                                            <div class="rp-player__progress-wrap" data-progress-wrap>
-                                                <div class="rp-player__progress-track">
-                                                    <div class="rp-player__progress-buffer" data-buffer></div>
-                                                    <div class="rp-player__progress-fill" data-progress-fill></div>
-                                                    <div class="rp-player__progress-thumb" data-progress-thumb></div>
-                                                </div>
-                                            </div>
-                                            <div class="rp-player__bar">
-                                                <button class="rp-player__btn rp-player__btn--play" data-play-btn aria-label="Play">
-                                                    <svg class="rp-player__icon rp-player__icon--play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                                    <svg class="rp-player__icon rp-player__icon--pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                                                </button>
-                                                <span class="rp-player__time" data-time>0:00 / 0:00</span>
-                                                <div class="rp-player__spacer"></div>
-                                                <button class="rp-player__btn" data-mute-btn aria-label="Mute">
-                                                    <svg class="rp-player__icon rp-player__icon--vol" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-                                                    <svg class="rp-player__icon rp-player__icon--mute" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-                                                </button>
-                                                <button class="rp-player__btn" data-fs-btn aria-label="Fullscreen">
-                                                    <svg class="rp-player__icon rp-player__icon--expand" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-                                                    <svg class="rp-player__icon rp-player__icon--shrink" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        {{-- Mobile reels --}}
-                        <div class="rp-reels md:hidden">
-                            @foreach($category->shortVideos as $video)
-                                <div class="rp-reel" data-reel style="transform: translateY({{ $loop->index * 100 }}%)">
-                                    <video loop {{ $video->son ? '' : 'muted' }} poster="{{ asset('storage/' . $video->thumbnail) }}" class="rp-reel__video" preload="none" playsinline>
-                                        <source data-src="{{ asset('storage/' . $video->video) }}" type="video/mp4">
-                                    </video>
-                                    <div class="rp-reel__overlay">
-                                        <div class="rp-reel__info">
-                                            <p class="rp-reel__category">{{ $category->name }}</p>
-                                            <p class="rp-reel__title">{{ $video->title ?? $category->name }}</p>
-                                            <p class="rp-reel__author">{{ $video->instructor ?? '' }}</p>
-                                        </div>
-                                        <button class="rp-reel__play-btn" data-play>
-                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                        </button>
-                                    </div>
-                                    <div class="rp-reel__progress"><div class="rp-reel__progress-bar" data-progress></div></div>
-                                </div>
-                            @endforeach
-                            <div class="rp-reels__dots">
-                                @foreach($category->shortVideos as $video)
-                                    <span class="rp-reels__dot {{ $loop->first ? 'rp-reels__dot--active' : '' }}"></span>
-                                @endforeach
-                            </div>
-                        </div>
-
-                    @else
-
-                        <div class="rp-vempty">
-                            <p class="rp-vempty__text">
-                                Bientôt disponible — abonnez-vous pour tout débloquer.
-                            </p>
-                            <a href="{{ route('register') }}" class="inline-block px-6 py-2.5 bg-gray-800 text-white text-sm font-semibold rounded-full hover:bg-gray-900 transition-colors">
-                                Rejoindre la communauté
-                            </a>
-                        </div>
-
-                    @endif
-                </div>
-            </section>
-
-
-
-        @endforeach
-
-    </div>
-
-    {{-- ══════ PLAYER + REEL JS ══════ --}}
     <script>
         (function () {
             'use strict';
 
-            /* ── REVEAL ───────────────────────────────────────────────── */
-            const revealIO = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    const el = entry.target;
-                    obs.unobserve(el);
-                    if (el.tagName === 'IMG' && !el.complete) {
-                        el.addEventListener('load',  () => el.classList.add('rp-lazy--loaded'), { once: true });
-                        el.addEventListener('error', () => el.classList.add('rp-lazy--loaded'), { once: true });
-                    } else {
-                        el.classList.add('rp-lazy--loaded');
-                    }
-                });
-            }, { rootMargin: '0px 0px -30px 0px', threshold: 0.04 });
+            const CLIPS = {!! json_encode($clipData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!};
 
-            document.querySelectorAll('.rp-lazy').forEach(el => revealIO.observe(el));
+            /* Reveal on scroll */
+            const io = new IntersectionObserver((entries) => entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+            }), { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
+            document.querySelectorAll('.rpv-reveal').forEach(el => io.observe(el));
 
-            /* ── HELPERS ──────────────────────────────────────────────── */
-            function fmt(s) {
-                if (!s || isNaN(s)) return '0:00';
-                return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-            }
+            /* Rows: arrows + state */
+            document.querySelectorAll('.rpv-sec').forEach(sec => {
+                const track = sec.querySelector('[data-track]');
+                const prev = sec.querySelector('[data-prev]'), next = sec.querySelector('[data-next]');
+                if (!track) return;
+                const step = () => track.clientWidth * 0.9;
+                const update = () => {
+                    const max = track.scrollWidth - track.clientWidth - 4;
+                    if (prev) prev.disabled = track.scrollLeft <= 4;
+                    if (next) next.disabled = track.scrollLeft >= max;
+                };
+                prev?.addEventListener('click', () => track.scrollBy({ left: -step() }));
+                next?.addEventListener('click', () => track.scrollBy({ left: step() }));
+                track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+                window.addEventListener('resize', update);
+                update();
 
-            /* Inject src only on first play — zero bytes fetched until click */
-            function activateSources(video) {
-                let needsLoad = false;
-                video.querySelectorAll('source[data-src]').forEach(s => {
-                    if (!s.src) { s.src = s.dataset.src; needsLoad = true; }
-                });
-                if (needsLoad) video.load();
-            }
-
-            /* Cache NodeLists once */
-            const allPlayers = document.querySelectorAll('[data-player]');
-            const allReels   = document.querySelectorAll('[data-reel]');
-
-            function pauseAll(except) {
-                allPlayers.forEach(wrap => {
-                    const v = wrap.querySelector('[data-video]');
-                    if (v && v !== except && !v.paused) {
-                        v.pause();
-                        wrap.classList.remove('rp-player--playing');
-                    }
-                });
-                allReels.forEach(reel => {
-                    const v = reel.querySelector('video');
-                    if (v && v !== except && !v.paused) v.pause();
-                });
-            }
-
-            /* ── CUSTOM PLAYER ────────────────────────────────────────── */
-            function initPlayer(wrap) {
-                const poster       = wrap.querySelector('[data-poster]');
-                const idle         = wrap.querySelector('[data-idle-play]');
-                const video        = wrap.querySelector('[data-video]');
-                const controls     = wrap.querySelector('[data-controls]');
-                const playBtn      = wrap.querySelector('[data-play-btn]');
-                const muteBtn      = wrap.querySelector('[data-mute-btn]');
-                const fsBtn        = wrap.querySelector('[data-fs-btn]');
-                const timeEl       = wrap.querySelector('[data-time]');
-                const progressWrap = wrap.querySelector('[data-progress-wrap]');
-                const fill         = wrap.querySelector('[data-progress-fill]');
-                const thumb        = wrap.querySelector('[data-progress-thumb]');
-                const buffer       = wrap.querySelector('[data-buffer]');
-                if (!video) return;
-
-                let started = false, scrubbing = false, hideTimer = null, rafId = null;
-
-                /* rAF loop replaces timeupdate — smooth bar, zero jank */
-                function rafLoop() {
-                    if (video.paused) { rafId = null; return; }
-                    if (video.duration) {
-                        const p = video.currentTime / video.duration;
-                        fill.style.width   = (p * 100) + '%';
-                        thumb.style.left   = (p * 100) + '%';
-                        timeEl.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
-                    }
-                    rafId = requestAnimationFrame(rafLoop);
-                }
-                function startRaf() { if (!rafId) rafId = requestAnimationFrame(rafLoop); }
-                function stopRaf()  { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
-
-                function start() {
-                    if (started) return;
-                    started = true;
-                    activateSources(video);
-                    poster.style.opacity     = '0';
-                    idle.style.opacity       = '0';
-                    idle.style.pointerEvents = 'none';
-                    video.style.opacity      = '1';
-                    pauseAll(video);
-                    video.play().then(startRaf).catch(() => {});
-                    setPlaying(true);
-                    scheduleHide();
-                }
-                function toggle() {
-                    if (video.paused) { pauseAll(video); video.play().then(startRaf).catch(() => {}); setPlaying(true); }
-                    else              { video.pause(); stopRaf(); setPlaying(false); }
-                }
-                function setPlaying(p) { wrap.classList.toggle('rp-player--playing', p); }
-
-                poster.addEventListener('click', start);
-                idle.addEventListener('click', start);
-                video.addEventListener('click', () => started ? toggle() : start());
-                playBtn.addEventListener('click', e => { e.stopPropagation(); started ? toggle() : start(); resetHide(); });
-
-                video.addEventListener('ended', () => { stopRaf(); setPlaying(false); fill.style.width = '100%'; });
-                video.addEventListener('loadedmetadata', () => { timeEl.textContent = '0:00 / ' + fmt(video.duration); });
-                video.addEventListener('progress', () => {
-                    if (!video.duration || !buffer) return;
-                    const b = video.buffered;
-                    if (b.length) buffer.style.width = (b.end(b.length - 1) / video.duration * 100) + '%';
-                });
-
-                muteBtn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    video.muted = !video.muted;
-                    wrap.classList.toggle('rp-player--muted', video.muted);
-                    resetHide();
-                });
-                if (video.muted) wrap.classList.add('rp-player--muted');
-
-                fsBtn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    if (!document.fullscreenElement) {
-                        (wrap.requestFullscreen || wrap.webkitRequestFullscreen)?.call(wrap);
-                        wrap.classList.add('rp-player--fs');
-                    } else {
-                        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
-                        wrap.classList.remove('rp-player--fs');
-                    }
-                    resetHide();
-                });
-                document.addEventListener('fullscreenchange', () => {
-                    if (!document.fullscreenElement) wrap.classList.remove('rp-player--fs');
-                });
-
-                function seekAt(x) {
-                    const r = progressWrap.getBoundingClientRect();
-                    const p = Math.max(0, Math.min(1, (x - r.left) / r.width));
-                    if (video.duration) video.currentTime = p * video.duration;
-                    fill.style.width = (p * 100) + '%';
-                    thumb.style.left = (p * 100) + '%';
-                }
-                progressWrap.addEventListener('mousedown',  e => { scrubbing = true; seekAt(e.clientX); resetHide(); });
-                document.addEventListener('mousemove',      e => { if (scrubbing) seekAt(e.clientX); });
-                document.addEventListener('mouseup',        ()=> { scrubbing = false; });
-                progressWrap.addEventListener('touchstart', e => { scrubbing = true; seekAt(e.touches[0].clientX); }, { passive: true });
-                document.addEventListener('touchmove',      e => { if (scrubbing) seekAt(e.touches[0].clientX); }, { passive: true });
-                document.addEventListener('touchend',       ()=> { scrubbing = false; });
-
-                function scheduleHide() {
-                    clearTimeout(hideTimer);
-                    hideTimer = setTimeout(() => {
-                        if (!video.paused) controls.classList.add('rp-player__controls--hidden');
-                    }, 3000);
-                }
-                function resetHide() {
-                    controls.classList.remove('rp-player__controls--hidden');
-                    scheduleHide();
-                }
-                wrap.addEventListener('mousemove',  resetHide);
-                wrap.addEventListener('touchstart', resetHide, { passive: true });
-            }
-
-            allPlayers.forEach(initPlayer);
-
-            /* ── REELS ────────────────────────────────────────────────── */
-            function initReels(container) {
-                const reels = Array.from(container.querySelectorAll('[data-reel]'));
-                const dots  = Array.from(container.querySelectorAll('.rp-reels__dot'));
-                if (!reels.length) return;
-
-                let current = 0, startY = 0, rafId = null;
-
-                /* Set initial positions without transition — no flash on load */
-                reels.forEach((r, i) => {
-                    r.style.transition = 'none';
-                    r.style.transform  = `translateY(${i * 100}%)`;
-                });
-
-                function layout() {
-                    reels.forEach((r, i) => {
-                        r.style.transition = 'transform 0.38s cubic-bezier(0.16,1,0.3,1)';
-                        r.style.transform  = `translateY(${(i - current) * 100}%)`;
+                const desc = sec.querySelector('[data-desc]'), more = sec.querySelector('[data-more]');
+                if (desc && more && desc.scrollHeight > desc.clientHeight + 4) {
+                    more.hidden = false;
+                    more.addEventListener('click', () => {
+                        const open = desc.classList.toggle('is-open');
+                        more.textContent = open ? 'Réduire' : 'Lire la suite';
                     });
                 }
+            });
 
-                function trackProg(video, bar) {
-                    if (!bar) return;
-                    cancelAnimationFrame(rafId);
-                    (function step() {
-                        if (video.duration) bar.style.width = (video.currentTime / video.duration * 100) + '%';
-                        rafId = requestAnimationFrame(step);
-                    })();
+            /* Active chip follows the scroll */
+            const chips = new Map([...document.querySelectorAll('[data-chip]')].map(c => [c.dataset.chip, c]));
+            const secIO = new IntersectionObserver((entries) => entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                chips.forEach(c => c.classList.remove('is-active'));
+                const chip = chips.get(e.target.dataset.section);
+                if (chip) {
+                    chip.classList.add('is-active');
+                    const track = chip.parentElement, cr = chip.getBoundingClientRect(), tr = track.getBoundingClientRect();
+                    if (cr.left < tr.left || cr.right > tr.right) track.scrollBy({ left: cr.left - tr.left - 16, behavior: 'smooth' });
                 }
+            }), { rootMargin: '-40% 0px -55% 0px' });
+            document.querySelectorAll('[data-section]').forEach(s => secIO.observe(s));
 
-                function setReelBtn(reel, playing) {
-                    const btn = reel.querySelector('[data-play]');
-                    if (btn) btn.style.opacity = playing ? '0' : '1';
-                }
+            /* Lightbox: the video file only loads when a visitor presses play */
+            const lb = document.getElementById('rpv-lb');
+            const video = document.getElementById('rpv-lb-video');
+            const kicker = document.getElementById('rpv-lb-kicker');
+            const title = document.getElementById('rpv-lb-title');
+            const btnPrev = lb.querySelector('[data-lb-prev]'), btnNext = lb.querySelector('[data-lb-next]');
+            let cat = null, idx = 0, lastFocus = null;
 
-                function activate(index) {
-                    if (index < 0 || index >= reels.length) return;
-                    reels[current].querySelector('video')?.pause();
-                    current = index;
-                    layout();
-                    dots.forEach((d, i) => d.classList.toggle('rp-reels__dot--active', i === current));
-                    const vid = reels[current].querySelector('video');
-                    if (vid) {
-                        activateSources(vid);
-                        pauseAll(vid);
-                        vid.currentTime = 0;
-                        vid.play().catch(() => {});
-                        setReelBtn(reels[current], true);
-                        trackProg(vid, reels[current].querySelector('[data-progress]'));
-                    }
-                }
-
-                reels.forEach(reel => {
-                    const video = reel.querySelector('video');
-                    const btn   = reel.querySelector('[data-play]');
-                    [video, btn].forEach(el => {
-                        if (!el) return;
-                        el.addEventListener('click', () => {
-                            if (video.paused) {
-                                activateSources(video);
-                                pauseAll(video);
-                                video.play().catch(() => {});
-                                setReelBtn(reel, true);
-                            } else {
-                                video.pause();
-                                setReelBtn(reel, false);
-                            }
-                        });
-                    });
-                });
-
-                container.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
-                container.addEventListener('touchend',   e => {
-                    const diff = startY - e.changedTouches[0].clientY;
-                    if (Math.abs(diff) > 45) diff > 0 ? activate(current + 1) : activate(current - 1);
-                }, { passive: true });
-
-                const io = new IntersectionObserver(entries => {
-                    entries.forEach(entry => {
-                        const idx = reels.indexOf(entry.target);
-                        const vid = entry.target.querySelector('video');
-                        if (entry.isIntersecting && idx === current) {
-                            activateSources(vid);
-                            pauseAll(vid);
-                            vid?.play().catch(() => {});
-                            setReelBtn(entry.target, true);
-                            if (vid) trackProg(vid, entry.target.querySelector('[data-progress]'));
-                        } else {
-                            vid?.pause();
-                        }
-                    });
-                }, { threshold: 0.75 });
-
-                reels.forEach(r => io.observe(r));
+            function load() {
+                const group = CLIPS[cat]; const clip = group?.clips[idx];
+                if (!clip) return;
+                video.pause();
+                video.poster = clip.poster || '';
+                video.src = clip.src;
+                video.muted = !clip.sound;
+                kicker.textContent = group.name + ' · extrait ' + (idx + 1) + '/' + group.clips.length;
+                title.textContent = clip.title + (clip.coach ? ' avec ' + clip.coach : '');
+                btnPrev.disabled = idx === 0;
+                btnNext.disabled = idx >= group.clips.length - 1;
+                video.play().catch(() => {});
             }
-
-            document.querySelectorAll('.rp-reels').forEach(initReels);
-
+            function open(c, i) {
+                cat = c; idx = i; lastFocus = document.activeElement;
+                lb.hidden = false; lb.classList.add('is-open');
+                document.documentElement.style.overflow = 'hidden';
+                requestAnimationFrame(() => lb.classList.add('is-visible'));
+                load();
+                lb.querySelector('[data-lb-close]').focus();
+            }
+            function close() {
+                video.pause(); video.removeAttribute('src'); video.load();
+                lb.classList.remove('is-visible');
+                document.documentElement.style.overflow = '';
+                setTimeout(() => { lb.classList.remove('is-open'); lb.hidden = true; }, 250);
+                lastFocus?.focus();
+            }
+            document.querySelectorAll('[data-open-clip]').forEach(el => {
+                const go = () => open(el.dataset.openClip, parseInt(el.dataset.index, 10) || 0);
+                el.addEventListener('click', go);
+                el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+            });
+            lb.querySelector('[data-lb-close]').addEventListener('click', close);
+            lb.addEventListener('click', e => { if (e.target === lb) close(); });
+            btnPrev.addEventListener('click', () => { if (idx > 0) { idx--; load(); } });
+            btnNext.addEventListener('click', () => { if (idx < CLIPS[cat].clips.length - 1) { idx++; load(); } });
+            video.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', e => {
+                if (lb.hidden) return;
+                if (e.key === 'Escape') close();
+                if (e.key === 'ArrowRight' && !btnNext.disabled) btnNext.click();
+                if (e.key === 'ArrowLeft' && !btnPrev.disabled) btnPrev.click();
+            });
         })();
     </script>
-
-    @push('modals')
-        <script>
-            function videoselector(videoLink, Parmuted) {
-                const Slider = document.getElementById('slider');
-                if (!Slider) return;
-                Slider.src   = videoLink;
-                Slider.muted = Parmuted != 1;
-            }
-        </script>
-        <script src="https://vjs.zencdn.net/7.19.2/video.min.js"></script>
-    @endpush
-
 </x-layouts.guest>
