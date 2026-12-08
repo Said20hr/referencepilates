@@ -21,7 +21,16 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // A new account goes straight to the payment page, even before the email is verified
+        // (the verification email is still sent and can be confirmed later).
+        $this->app->instance(\Laravel\Fortify\Contracts\RegisterResponse::class, new class implements \Laravel\Fortify\Contracts\RegisterResponse {
+            public function toResponse($request)
+            {
+                return $request->wantsJson()
+                    ? new \Illuminate\Http\JsonResponse('', 201)
+                    : redirect()->route('checkout.index');
+            }
+        });
     }
 
     /**

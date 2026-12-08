@@ -549,9 +549,19 @@
                                    class="block w-full py-3 px-4 border border-gray-200 rounded-xl text-gray-800 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors"
                                    style="font-family:var(--rp-body);"/>
                         </div>
-                        <div class="mb-7">
+                        <div class="mb-4">
                             <label class="block mb-2" style="font-family:var(--rp-display);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Numéro de carte</label>
                             <div id="update-card-element" class="w-full py-3.5 px-4 border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-teal-400 transition-all"></div>
+                        </div>
+                        <div class="mb-7" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div>
+                                <label class="block mb-2" style="font-family:var(--rp-display);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Date d'expiration</label>
+                                <div id="update-card-expiry" class="w-full py-3.5 px-4 border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-teal-400 transition-all"></div>
+                            </div>
+                            <div>
+                                <label class="block mb-2" style="font-family:var(--rp-display);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7a6558;">Cryptogramme (CVC)</label>
+                                <div id="update-card-cvc" class="w-full py-3.5 px-4 border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-teal-400 transition-all"></div>
+                            </div>
                         </div>
                         <div class="space-y-3">
                             <button type="submit" id="update-card-btn" class="rp-btn rp-btn--teal rp-btn--full">
@@ -725,24 +735,33 @@
 
                 function mountCard() {
                     if (cardMounted) return;
-                    cardEl = elements.create('card', {
-                        hidePostalCode: true,
-                        disableLink: true,
-                        style: {
-                            base: {
-                                iconColor: '#3d7b74',
-                                color: '#322218',
-                                fontFamily: 'Manrope, system-ui, sans-serif',
-                                fontWeight: '400',
-                                fontSize: '15px',
-                                '::placeholder': { color: '#b5a597' },
-                            },
-                            invalid: { iconColor: '#dc2626', color: '#dc2626' },
+                    const cardStyle = {
+                        base: {
+                            iconColor: '#3d7b74',
+                            color: '#322218',
+                            fontFamily: 'Manrope, system-ui, sans-serif',
+                            fontWeight: '400',
+                            fontSize: '15px',
+                            '::placeholder': { color: '#b5a597' },
                         },
-                    });
+                        invalid: { iconColor: '#dc2626', color: '#dc2626' },
+                    };
+                    // Three separate fields: card number, expiry (MM / AA) and CVC.
+                    cardEl = elements.create('cardNumber', { style: cardStyle, showIcon: true, disableLink: true, placeholder: '1234 1234 1234 1234' });
+                    const expiryEl = elements.create('cardExpiry', { style: cardStyle, placeholder: 'MM / AA' });
+                    const cvcEl    = elements.create('cardCvc',    { style: cardStyle, placeholder: 'CVC' });
                     cardEl.mount('#update-card-element');
+                    expiryEl.mount('#update-card-expiry');
+                    cvcEl.mount('#update-card-cvc');
                     cardMounted = true;
-                    cardEl.addEventListener('change', e => e.error ? showErr(e.error.message) : hideErr());
+                    const fieldErrors = {};
+                    [['number', cardEl], ['expiry', expiryEl], ['cvc', cvcEl]].forEach(([name, field]) => {
+                        field.addEventListener('change', e => {
+                            fieldErrors[name] = e.error ? e.error.message : null;
+                            const first = Object.values(fieldErrors).find(Boolean);
+                            first ? showErr(first) : hideErr();
+                        });
+                    });
                 }
 
                 function openCardModal() { openModal('card-modal'); setTimeout(mountCard, 60); }

@@ -56,6 +56,11 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.category-tree-styles'),
                 scopes: \App\Filament\Resources\Categories\Pages\CategoryTree::class,
             )
+            // Shortcut back to the member area, next to the user menu.
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::USER_MENU_BEFORE,
+                fn () => view('filament.member-area-link'),
+            )
 
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

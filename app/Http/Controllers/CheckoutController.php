@@ -20,7 +20,8 @@ class CheckoutController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'verified']);
+        // No 'verified' here: a new member can pay right after signing up.
+        $this->middleware(['auth']);
     }
 
     public function index(): View|RedirectResponse
