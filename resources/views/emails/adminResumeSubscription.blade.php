@@ -1,11 +1,16 @@
 @component('mail::message')
-    # Bonjour {{ $mailInfo['adminFirstName'] }},
+# Bonjour {{ $mailInfo['adminFirstName'] }},
 
-    {{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) a réintégré notre plateforme Référence Pilates.
+{{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) a réintégré notre plateforme Référence Pilates.
 
-    Merci de bien vouloir procéder à la prolongation de son abonnement.
+Merci de bien vouloir procéder à la prolongation de son abonnement.
 
-    Nous restons à votre disposition pour tout renseignement complémentaire.
+Nous restons à votre disposition pour tout renseignement complémentaire.
 
-    L’équipe {{ config('app.name') }}
+@component('mail::button', ['url' => url('/admin')])
+Ouvrir l’administration
+@endcomponent
+
+À très vite sur le tapis,  
+Saïda, Cyrille et l’équipe Référence Pilates
 @endcomponent

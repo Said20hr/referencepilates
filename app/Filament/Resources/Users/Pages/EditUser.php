@@ -10,6 +10,13 @@ class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $data['name'] = trim(($data['firstName'] ?? '').' '.($data['lastName'] ?? ''));
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

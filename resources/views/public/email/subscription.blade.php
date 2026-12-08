@@ -80,7 +80,7 @@ body {
 }
 
 .box p {
-	color: #312940;
+	color: #322218;
 	margin: 10px;
     font-size: 16px;
 }
@@ -95,7 +95,7 @@ body {
     color:#fff;
     text-decoration: none;
     border-radius: 6px;
-	background-color: #b316b9;
+	background-color: #3d7b74;
 	border: 0;
 	border-radius: 50px;
 	font-size: 14px;
@@ -108,11 +108,11 @@ body {
 }
 
 .input {
-	border: 1px solid #b316b9;
+	border: 1px solid #3d7b74;
 	border-radius: 50px;
 	box-shadow: 0 12px 10px rgb(0 0 0 / 20%);
 	display: block;
-	font-family: 'Muli', sans-serif;
+	font-family: Helvetica, Arial, sans-serif;
 	font-size: 14px;
 
 	padding: 12px 17px ;
@@ -120,7 +120,7 @@ body {
 }
 
 .btn {
-	background-color: #b316b9;
+	background-color: #3d7b74;
 	border: 0;
 	border-radius: 50px;
 	color: #fff;

@@ -25,7 +25,7 @@
 
             {{-- "..." separator --}}
             @if (is_string($element))
-                <li class="w-10 h-10 flex items-center justify-center" style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:600;color:#9c8a7a;">
+                <li class="w-10 h-10 flex items-center justify-center" style="font-family:var(--rp-body);font-size:14px;font-weight:600;color:#9c8a7a;">
                     {{ $element }}
                 </li>
             @endif
@@ -36,7 +36,7 @@
                         <li wire:click="gotoPage({{ $page }})"
                             class="w-10 h-10 rounded-full bg-teal-700 border-2 border-teal-700 text-white
                                flex items-center justify-center cursor-pointer shadow-md"
-                            style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:700;">
+                            style="font-family:var(--rp-body);font-size:14px;font-weight:700;">
                             {{ $page }}
                         </li>
                     @else
@@ -44,7 +44,7 @@
                             class="w-10 h-10 rounded-full border-2 border-gray-300 bg-white text-gray-700
                                flex items-center justify-center cursor-pointer transition-all duration-150
                                hover:border-teal-500 hover:text-teal-700"
-                            style="font-family:'Raleway',sans-serif;font-size:14px;font-weight:600;">
+                            style="font-family:var(--rp-body);font-size:14px;font-weight:600;">
                             {{ $page }}
                         </li>
                     @endif

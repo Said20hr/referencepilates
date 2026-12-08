@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
@@ -38,7 +39,17 @@ class CreateNewUser implements CreatesNewUsers
             'health' => true,
             'password' => Hash::make($input['password']),
         ]);
-        $user->createAsStripeCustomer();
+        // The Stripe customer is also created at checkout if this fails, so a
+        // Stripe outage must not block registration.
+        try {
+            $user->createAsStripeCustomer();
+        } catch (\Throwable $e) {
+            Log::warning('[Register] Could not create Stripe customer', [
+                'user_id' => $user->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
+
         return $user;
     }
 }

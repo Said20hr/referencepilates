@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Mail\UserMessage;
 use Illuminate\Support\Facades\Mail;
+use App\Services\SupportAssistant;
+use Illuminate\Http\JsonResponse;
 
 class ContactController extends Controller
 {
@@ -20,6 +22,11 @@ class ContactController extends Controller
         // Count pending (unanswered) messages
         $pendingCount = $messages->whereNull('answer')->count();
 
+        // Opening the page marks answer notifications as read.
+        auth()->user()->unreadNotifications()
+            ->where('type', \App\Notifications\MessageAnswered::class)
+            ->update(['read_at' => now()]);
+
         return view('client.contacts', compact('messages', 'pendingCount'));
     }
 
@@ -31,7 +38,7 @@ class ContactController extends Controller
             ->count();
 
         if ($pendingCount >= 2) {
-            return redirect()->route('dashboard.contacts.index')
+            return redirect()->route('dashboard.contacts.index', $request->boolean('embed') ? ['embed' => 1] : [])
                 ->with('error_message', 'Vous avez déjà 2 messages en attente de réponse. Merci de patienter que nos coachs vous répondent avant d\'envoyer un nouveau message.');
         }
 
@@ -41,21 +48,35 @@ class ContactController extends Controller
         ]);
 
         Appointment::create([
-            'subject'  => $request->subject,
+            'subject'  => \Illuminate\Support\Str::limit($request->subject, 120, '…'),
             'question' => $request->question,
             'user_id'  => auth()->user()->id,
+            'email'    => auth()->user()->email,
+            'source'   => 'chat',
         ]);
 
-        // Notify all admins
-        $admins = User::where('role_id', 1)->pluck('email');
-        Mail::to($admins)->send(new UserMessage([
-            'name'     => auth()->user()->name,
-            'email'    => auth()->user()->email,
-            'subject'  => $request->subject,
-            'question' => $request->question,
-        ]));
+        // Notify all admins (a mail failure must not lose the member's message)
+        try {
+            $admins = User::where('role_id', 1)->pluck('email');
+            Mail::to($admins)->send(new UserMessage([
+                'name'     => auth()->user()->name,
+                'email'    => auth()->user()->email,
+                'subject'  => $request->subject,
+                'question' => $request->question,
+            ]));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
-        return redirect()->route('dashboard.contacts.index')
+        return redirect()->route('dashboard.contacts.index', $request->boolean('embed') ? ['embed' => 1] : [])
             ->with('success_message', 'Votre message a bien été envoyé. Saïda ou Cyrille vous répondra sous 24 à 48h.');
+    }
+
+    /** Instant answer from the assistant for a typed question. */
+    public function ask(Request $request, SupportAssistant $assistant): JsonResponse
+    {
+        $data = $request->validate(['question' => ['required', 'string', 'max:2000']]);
+
+        return response()->json($assistant->answer($data['question'], $request->user()));
     }
 }

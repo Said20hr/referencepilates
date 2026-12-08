@@ -3,11 +3,7 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
-use App\Models\Post;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,8 +25,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Carbon::setLocale(config('app.locale','fr'));
-      //  Model::preventLazyLoading(!app()->environment('production'));
-        $this->app->bind('TCG\Voyager\Models\Post', Post::class);
+
+        // Stripe keys saved by an admin in "Paramètres Stripe" replace the .env keys.
+        \App\Settings\StripeSettings::apply();
 
     }
 }

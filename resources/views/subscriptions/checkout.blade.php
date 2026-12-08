@@ -175,14 +175,37 @@
                                                   transition-colors duration-150"/>
                                 </div>
 
-                                <div class="mb-6">
-                                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                                <div class="mb-4">
+                                    <label for="card-element" class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
                                         Numéro de carte
                                     </label>
                                     <div id="card-element"
                                          class="w-full py-3.5 px-4 border border-gray-200 rounded-xl
                                                 focus-within:ring-2 focus-within:ring-teal-400
                                                 focus-within:border-transparent transition-all duration-150 bg-white">
+                                    </div>
+                                </div>
+
+                                <div class="mb-6" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                    <div>
+                                        <label for="card-expiry" class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                                            Date d'expiration
+                                        </label>
+                                        <div id="card-expiry"
+                                             class="w-full py-3.5 px-4 border border-gray-200 rounded-xl
+                                                focus-within:ring-2 focus-within:ring-teal-400
+                                                focus-within:border-transparent transition-all duration-150 bg-white">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="card-cvc" class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                                            Cryptogramme (CVC)
+                                        </label>
+                                        <div id="card-cvc"
+                                             class="w-full py-3.5 px-4 border border-gray-200 rounded-xl
+                                                focus-within:ring-2 focus-within:ring-teal-400
+                                                focus-within:border-transparent transition-all duration-150 bg-white">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -288,7 +311,7 @@
                                 En continuant, vous acceptez nos
                                 <a href="{{ route('terms.show') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">conditions d'utilisation</a>
                                 et notre
-                                <a href="{{ route('policy.show') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">politique de confidentialité</a>.
+                                <a href="{{ route('privacy') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">politique de confidentialité</a>.
                                 Votre abonnement se renouvelle automatiquement. Résiliable à tout moment.
                             </p>
 
@@ -584,31 +607,42 @@
                 const btnDefault    = document.getElementById('btn-default');
                 const btnLoading    = document.getElementById('btn-loading');
 
-                const stripe   = Stripe('{{ env("STRIPE_KEY") }}');
-                const elements = stripe.elements();
+                const stripe   = Stripe('{{ config("cashier.key") }}');
+                const elements = stripe.elements({
+                    fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap' }],
+                });
                 elements.update({ locale: 'fr' });
 
-                const cardElement = elements.create('card', {
-                    hidePostalCode: true,
-                    style: {
-                        base: {
-                            iconColor: '#0d9488', color: '#1f2937',
-                            fontFamily: 'Nunito, sans-serif', fontWeight: '600', fontSize: '15px',
-                            '::placeholder': { color: '#9ca3af' },
-                        },
-                        invalid: { iconColor: '#ef4444', color: '#ef4444' },
+                const cardStyle = {
+                    base: {
+                        iconColor: '#3d7b74', color: '#322218',
+                        fontFamily: 'Manrope, system-ui, sans-serif', fontWeight: '600', fontSize: '15px',
+                        '::placeholder': { color: '#b5a597' },
                     },
-                });
+                    invalid: { iconColor: '#ef4444', color: '#ef4444' },
+                };
+
+                // Three separate fields: card number, expiry (MM / AA) and CVC.
+                const cardElement = elements.create('cardNumber', { style: cardStyle, showIcon: true, disableLink: true, placeholder: '1234 1234 1234 1234' });
+                const cardExpiry  = elements.create('cardExpiry', { style: cardStyle, placeholder: 'MM / AA' });
+                const cardCvc     = elements.create('cardCvc',    { style: cardStyle, placeholder: 'CVC' });
 
                 cardElement.mount('#card-element');
+                cardExpiry.mount('#card-expiry');
+                cardCvc.mount('#card-cvc');
 
-                cardElement.addEventListener('change', (e) => {
-                    if (e.error) {
-                        cardErrorsTxt.textContent = e.error.message;
-                        cardErrors.classList.remove('hidden');
-                    } else {
-                        cardErrors.classList.add('hidden');
-                    }
+                const cardFieldErrors = {};
+                [['number', cardElement], ['expiry', cardExpiry], ['cvc', cardCvc]].forEach(([name, field]) => {
+                    field.addEventListener('change', (e) => {
+                        cardFieldErrors[name] = e.error ? e.error.message : null;
+                        const first = Object.values(cardFieldErrors).find(Boolean);
+                        if (first) {
+                            cardErrorsTxt.textContent = first;
+                            cardErrors.classList.remove('hidden');
+                        } else {
+                            cardErrors.classList.add('hidden');
+                        }
+                    });
                 });
 
                 const cardHolderName = document.getElementById('card-holder-name');

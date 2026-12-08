@@ -36,7 +36,7 @@
 
         .glitch-overlay {
             position: absolute; inset: 0;
-            color: #2dd4bf;
+            color: #90cdc5;
             animation: glitch 3.5s infinite;
             pointer-events: none;
             user-select: none;

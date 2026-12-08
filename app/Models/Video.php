@@ -9,7 +9,7 @@ class Video extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords',];
+    protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords', 'order',];
 
     public function category()
     {
@@ -27,6 +27,13 @@ class Video extends Model
     public function users()
     {
         return $this->belongsToMany(User::class);
+    }
+
+    /** Number of different members who opened this video. */
+    public function viewersCount(): int
+    {
+        return (int) \Illuminate\Support\Facades\DB::table('user_video')
+            ->where('video_id', $this->id)->distinct()->count('user_id');
     }
 
     public function seen()

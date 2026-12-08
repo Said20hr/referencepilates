@@ -33,13 +33,15 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // « Mon compte » : name, email, photo and password of the admin.
+            ->profile(isSimple: false)
 
             // ── Branding ──────────────────────────────────────────
             ->brandName('Référence Pilates')
             ->brandLogo(asset('guest/img/logo/black.png'))
             ->brandLogoHeight('2rem')
-            ->darkModeBrandLogo(asset('guest/img/logo/Logo.svg'))
-            ->favicon(asset('guest/img/logo/favicon.png'))
+            ->darkModeBrandLogo(asset('guest/img/logo/Logo-blanc.svg'))
+            ->favicon(asset('guest/img/favicon.png'))
             ->maxContentWidth('full')   // <-- add this
 
             // ── Colors ────────────────────────────────────────────
@@ -51,6 +53,20 @@ class AdminPanelProvider extends PanelProvider
                 'danger'  => Color::hex('#991a15'),   // --rp-brown-l
             ])
             ->font('Raleway', provider: GoogleFontProvider::class)
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::STYLES_AFTER,
+                fn () => view('filament.category-tree-styles'),
+                scopes: \App\Filament\Resources\Categories\Pages\CategoryTree::class,
+            )
+            // Admin login page in the site's style.
+            ->renderHook(\Filament\View\PanelsRenderHook::STYLES_AFTER, fn () => view('filament.auth.login-styles'), scopes: \Filament\Auth\Pages\Login::class)
+            ->renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.auth.login-before'))
+            ->renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.auth.login-after'))
+            // Shortcut back to the member area, next to the user menu.
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::USER_MENU_BEFORE,
+                fn () => view('filament.member-area-link'),
+            )
 
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

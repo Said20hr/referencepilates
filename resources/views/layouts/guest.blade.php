@@ -14,7 +14,6 @@
     <link rel="icon" type="image/png" href="{{asset('guest/img/favicon.png')}}">
     <link rel="stylesheet" href="{{asset('guest/vendor/@fortawesome/fontawesome-free/css/all.min.css')}}"/>
     <link href="https://vjs.zencdn.net/7.19.2/video-js.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="{{asset('clients/')}}/assets/css/uikit.css">
     <script type="module" src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.js"></script>

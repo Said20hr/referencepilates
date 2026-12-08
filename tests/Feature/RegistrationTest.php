@@ -41,14 +41,26 @@ class RegistrationTest extends TestCase
         }
 
         $response = $this->post('/register', [
-            'name' => 'Test User',
+            'firstName' => 'Test',
+            'lastName' => 'User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
+            'health' => true,
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(RouteServiceProvider::HOME);
+        // New accounts go straight to the payment page, before email verification.
+        $response->assertRedirect(route('checkout.index'));
+    }
+
+    public function test_unverified_users_can_open_checkout()
+    {
+        // A VIP user is sent on to the videos by the checkout page itself, which lets this test
+        // check the email-verification gate without calling Stripe.
+        $user = \App\Models\User::factory()->unverified()->create(['vip' => 30, 'health' => true]);
+
+        $this->actingAs($user)->get('/checkout')->assertRedirect(route('dashboard.courses.index'));
     }
 }

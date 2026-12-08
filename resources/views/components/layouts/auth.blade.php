@@ -11,7 +11,6 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap">
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -70,7 +69,7 @@
                        class="text-xs text-gray-400 hover:text-teal-600 transition-colors duration-150 uppercase tracking-wider font-medium">
                         CGU
                     </a>
-                    <a href="{{ route('policy.show') }}"
+                    <a href="{{ route('privacy') }}"
                        class="text-xs text-gray-400 hover:text-teal-600 transition-colors duration-150 uppercase tracking-wider font-medium">
                         Confidentialité
                     </a>

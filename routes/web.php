@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::post(
     'stripe/webhook',
-    [StripeWebhookController::class, 'handle']
+    [StripeWebhookController::class, 'handleWebhook']
 )->name('cashier.webhook');
 
 /*
@@ -42,12 +42,18 @@ Route::post(
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomePageController::class, 'index'])->name('home');
+Route::middleware(['auth'])->prefix('site-content')->name('site-content.')->group(function () {
+    Route::post('/', [\App\Http\Controllers\SiteContentController::class, 'save'])->middleware('throttle:60,1')->name('save');
+    Route::post('/image', [\App\Http\Controllers\SiteContentController::class, 'upload'])->middleware('throttle:30,1')->name('upload');
+});
 Route::get('/contactez-nous', [HomePageController::class, 'contact'])->name('contact');
 Route::get('/qui-sommes-nous', [HomePageController::class, 'AboutUs'])->name('who-we-are');
 Route::get('videos', [CoursesController::class, 'index'])->name('videos');
 Route::view('/terms',   'client/terms')->name('terms');
 Route::view('/privacy', 'client/privacy')->name('privacy');
-Route::view('/policy', 'client/policy')->name('policy');
+Route::view('/policy', 'client/legal')->name('policy');
+Route::redirect('/cgv', '/terms')->name('terms.show');
+Route::redirect('/mentions-legales', '/policy')->name('policy.show');
 Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
 
 /*
@@ -60,7 +66,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
 
     Route::get('/remerciement', [CheckoutController::class, 'thankYou'])->name('thank.you');
 
-    Route::resource('checkout', CheckoutController::class);
+    Route::resource('checkout', CheckoutController::class)->only(['index', 'store']);
     Route::post('coupon', [CheckoutController::class, 'validateCoupon'])->name('coupon.validate');
 
     Route::resource('complete', completeProfileController::class);
@@ -92,9 +98,28 @@ Route::middleware([
             ->name('dashboard');
 
         // ── Subscription management ───────────────────────────────────────
-        Route::resource('subscription', Subscription::class);
         Route::delete('/cancel/{plan}',        [Subscription::class, 'cancel'])->name('cancel');
         Route::put('/resume/{plan}',           [Subscription::class, 'resume'])->name('resume');
+
+        // ── Support assistant: instant answers before reaching the coaches ──
+        Route::post('/assistant', [ContactController::class, 'ask'])
+            ->middleware('throttle:30,1')
+            ->name('assistant');
+
+        // ── Light / dark theme, remembered per member ─────────────────────
+        Route::post('/theme', function (Request $request) {
+            $data = $request->validate(['theme' => ['required', 'in:light,dark']]);
+            $request->user()->setThemePreference($data['theme']);
+
+            return response()->json(['theme' => $data['theme']]);
+        })->middleware('throttle:30,1')->name('theme');
+
+        // ── Welcome pop-up: remember that the member has seen it ──────────
+        Route::post('/bienvenue/vu', function (Request $request) {
+            $request->user()->forceFill(['welcome_seen_at' => now()])->save();
+
+            return response()->json(['ok' => true]);
+        })->middleware('throttle:30,1')->name('welcome.seen');
 
         // ── Billing (card update, invoice history) ────────────────────────
         Route::resource('billing', BillingController::class)->only(['index', 'update']);
@@ -105,7 +130,12 @@ Route::middleware([
 
         // ── Courses ───────────────────────────────────────────────────────
         Route::resource('courses', CourseController::class)
+            ->only(['index', 'show'])
             ->middleware('paused');
+
+        Route::post('/courses/{video}/progress', [CourseController::class, 'progress'])
+            ->middleware(['paused', 'throttle:60,1'])
+            ->name('courses.progress');
 
         Route::get('/courses#{category?}', [CourseController::class, 'categoryVideo'])
             ->middleware('paused')
@@ -139,8 +169,8 @@ Route::middleware([
         Route::delete('/calendar/{calendar}', [Calendar::class, 'destroy'])->name('calendar.destroy');
 
         // ── Static pages ──────────────────────────────────────────────────
-        Route::view('/help',    'client/help')->name('help');
-        Route::view('/faq',     'client/faq')->name('faq');
+        Route::redirect('/help', '/mon-espace/faq')->name('help');
+        Route::get('/faq', fn () => view('client.faq', ['groups' => app(\App\Services\SupportAssistant::class)->faq(auth()->user())]))->name('faq');
     });
 
 require_once __DIR__ . '/jetstream.php';

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\User;
+use App\Notifications\AdminAlert;
+use App\Notifications\MemberEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Http\Controllers\WebhookController as CashierWebhookController;
@@ -15,16 +17,16 @@ class StripeWebhookController extends CashierWebhookController
     // ══════════════════════════════════════════════════════════════
     //  ENTRY POINT — override to add diagnostics
     //
-    //  The parent handle() method:
+    //  The parent handleWebhook() method:
     //    1. Verifies the Stripe-Signature header against STRIPE_WEBHOOK_SECRET
     //    2. Decodes the payload
     //    3. Calls handleEventType() which dispatches to your handleXxx() methods
     //
-    //  If handle() returns 400 on every request, your STRIPE_WEBHOOK_SECRET
+    //  If handleWebhook() returns 400 on every request, your STRIPE_WEBHOOK_SECRET
     //  is wrong. Run: stripe listen --print-secret and paste that value.
     // ══════════════════════════════════════════════════════════════
 
-    public function handle(Request $request): Response
+    public function handleWebhook(Request $request): Response
     {
         $eventType = $request->json('type', 'unknown');
 
@@ -34,7 +36,7 @@ class StripeWebhookController extends CashierWebhookController
             'secret_set' => ! empty(config('cashier.webhook.secret')),
         ]);
 
-        $response = parent::handle($request);
+        $response = parent::handleWebhook($request);
 
         Log::info('[Webhook] ◀ Response sent', [
             'type'   => $eventType,
@@ -111,14 +113,14 @@ class StripeWebhookController extends CashierWebhookController
         try {
             Payment::create([
                 'user_id'        => $user->id,
-                'plan_id'        => Plan::first()?->id,
+                'plan_id'        => $this->planIdForInvoice($invoice),
                 'transaction_id' => $invoice['id'],
                 'url_stripe'     => $receiptUrl,
                 'brand'          => $brand,
                 'last4'          => $last4,
                 'exp_month'      => $expMonth,
                 'exp_year'       => $expYear,
-                'amount'         => number_format($invoice['amount_paid'] / 100, 2),
+                'amount'         => round($invoice['amount_paid'] / 100, 2),
                 'status'         => true,
                 'payment_method' => $paymentMethod,
             ]);
@@ -128,6 +130,8 @@ class StripeWebhookController extends CashierWebhookController
                 'transaction_id' => $invoice['id'],
                 'amount'         => $invoice['amount_paid'] / 100,
             ]);
+
+            $this->sendReceipt($user, $invoice, $brand, $last4, $receiptUrl);
         } catch (\Exception $e) {
             Log::error('[Webhook] ❌ Failed to save payment: ' . $e->getMessage());
         }
@@ -162,7 +166,7 @@ class StripeWebhookController extends CashierWebhookController
         try {
             Payment::create([
                 'user_id'        => $user->id,
-                'plan_id'        => Plan::first()?->id,
+                'plan_id'        => $this->planIdForInvoice($invoice),
                 // Fixed key — no time() suffix so the idempotency check above
                 // reliably prevents duplicates even under concurrent retries.
                 'transaction_id' => $invoice['id'] . '_failed',
@@ -171,7 +175,7 @@ class StripeWebhookController extends CashierWebhookController
                 'last4'          => 0,
                 'exp_month'      => 0,
                 'exp_year'       => 0,
-                'amount'         => number_format(($invoice['amount_due'] ?? 0) / 100, 2),
+                'amount'         => round(($invoice['amount_due'] ?? 0) / 100, 2),
                 'status'         => false,
                 'payment_method' => '—',
             ]);
@@ -184,7 +188,12 @@ class StripeWebhookController extends CashierWebhookController
             Log::error('[Webhook] ❌ Failed to save failed payment: ' . $e->getMessage());
         }
 
-        // TODO: Mail::to($user)->send(new PaymentFailedMail($user));
+        $amount = $this->money(($invoice['amount_due'] ?? 0) / 100);
+        $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::PAYMENT_FAILED, ['amount' => $amount])));
+        $this->notifySafely(fn () => AdminAlert::sendToAdmins(AdminAlert::PAYMENT_FAILED, $user, [
+            'amount' => $amount,
+            'lines'  => ['Stripe retentera le prélèvement automatiquement. Le membre a reçu un email pour mettre à jour sa carte.'],
+        ]));
 
         return $this->successMethod();
     }
@@ -223,7 +232,12 @@ class StripeWebhookController extends CashierWebhookController
             'trial'   => ($data['status'] ?? '') === 'trialing',
         ]);
 
-        // TODO: Mail::to($user)->send(new WelcomeSubscriptionMail($user));
+        // Trials already send their own "trial started" emails at checkout.
+        if (($data['status'] ?? '') === 'active') {
+            $this->notifySafely(fn () => AdminAlert::sendToAdmins(AdminAlert::NEW_PAID, $user, [
+                'lines' => ['Abonnement payant démarré directement, sans période d\'essai.'],
+            ]));
+        }
 
         return $response;
     }
@@ -281,33 +295,36 @@ class StripeWebhookController extends CashierWebhookController
 
         if ($previousStatus === 'trialing' && $newStatus === 'active') {
             Log::info('[Webhook] 🎉 Trial converted to active', ['user_id' => $user->id]);
-            // TODO: Mail::to($user)->send(new TrialConvertedMail($user));
+            $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::TRIAL_CONVERTED)));
+            $this->notifySafely(fn () => AdminAlert::sendToAdmins(AdminAlert::NEW_PAID, $user, [
+                'lines' => ['Fin de la période d\'essai : le membre est passé à l\'abonnement payant.'],
+            ]));
         }
 
         if ($previousStatus === 'past_due' && $newStatus === 'active') {
             Log::info('[Webhook] 💚 Payment recovered — subscription back to active', [
                 'user_id' => $user->id,
             ]);
-            // TODO: Mail::to($user)->send(new PaymentRecoveredMail($user));
+            $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::PAYMENT_RECOVERED)));
         }
 
         if ($newStatus === 'past_due') {
             Log::warning('[Webhook] 🚨 Subscription past_due', ['user_id' => $user->id]);
-            // TODO: Mail::to($user)->send(new PaymentPastDueMail($user));
+            // The member already got the "payment failed" email from invoice.payment_failed.
         }
 
         if ($newStatus === 'unpaid') {
             Log::warning('[Webhook] 🔴 Subscription unpaid — all retries exhausted', [
                 'user_id' => $user->id,
             ]);
-            // TODO: Mail::to($user)->send(new SubscriptionUnpaidMail($user));
+            // Stripe gave up retrying; customer.subscription.deleted sends the "ended" email.
         }
 
         if ($cancelAtEnd && ! ($previousAttrs['cancel_at_period_end'] ?? false)) {
             Log::info('[Webhook] 📅 Scheduled to cancel at period end', [
                 'user_id' => $user->id,
             ]);
-            // TODO: Mail::to($user)->send(new SubscriptionEndingSoonMail($user));
+            // Cancelling from the member area already sends the cancellation email.
         }
 
         if ($newStatus === 'paused') {
@@ -351,7 +368,8 @@ class StripeWebhookController extends CashierWebhookController
             'local_ends_at'=> $localSub?->ends_at,
         ]);
 
-        // TODO: Mail::to($user)->send(new SubscriptionCancelledMail($user));
+        $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::SUBSCRIPTION_ENDED)));
+        $this->notifySafely(fn () => AdminAlert::sendToAdmins(AdminAlert::SUBSCRIPTION_ENDED, $user));
 
         return $response;
     }
@@ -381,7 +399,11 @@ class StripeWebhookController extends CashierWebhookController
             return $this->successMethod();
         }
 
-        // TODO: Mail::to($user)->send(new TrialEndingMail($user, $trialEnd));
+        $plan = Plan::first();
+        $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::TRIAL_ENDING, [
+            'date'   => $trialEnd,
+            'amount' => $plan ? $this->money((float) $plan->price) : null,
+        ])));
 
         return $this->successMethod();
     }
@@ -427,6 +449,61 @@ class StripeWebhookController extends CashierWebhookController
     // ══════════════════════════════════════════════════════════════
     //  PRIVATE HELPERS
     // ══════════════════════════════════════════════════════════════
+
+    /**
+     * The plan whose Stripe price appears on the invoice (falls back to the first plan).
+     */
+    // ══════════════════════════════════════════════════════════════
+    //  EMAILS
+    // ══════════════════════════════════════════════════════════════
+
+    /** An email that fails must never make Stripe retry the webhook. */
+    private function notifySafely(callable $send): void
+    {
+        try {
+            $send();
+        } catch (\Throwable $e) {
+            Log::error('[Webhook] Email not sent: '.$e->getMessage());
+        }
+    }
+
+    private function money(float $amount): string
+    {
+        return number_format($amount, 2, ',', ' ').' €';
+    }
+
+    private function sendReceipt(User $user, array $invoice, string $brand, int $last4, ?string $receiptUrl): void
+    {
+        $line   = $invoice['lines']['data'][0] ?? [];
+        $nextAt = $line['period']['end'] ?? null;
+
+        $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::RECEIPT, [
+            'amount'      => $this->money($invoice['amount_paid'] / 100),
+            'date'        => now()->format('d/m/Y'),
+            'card'        => $last4 ? trim($brand.' •••• '.str_pad((string) $last4, 4, '0', STR_PAD_LEFT)) : null,
+            'next'        => $nextAt ? \Carbon\Carbon::createFromTimestamp($nextAt)->format('d/m/Y') : null,
+            'receipt_url' => $receiptUrl,
+        ])));
+
+        // Last discounted invoice of a promo code: warn that the normal price comes back.
+        $discountEnd = $invoice['discount']['end'] ?? ($invoice['discounts'][0]['end'] ?? null);
+        if ($discountEnd && $nextAt && $discountEnd <= $nextAt) {
+            $plan = Plan::first();
+            $this->notifySafely(fn () => $user->notify(new MemberEmail(MemberEmail::PROMO_ENDING, [
+                'date'   => \Carbon\Carbon::createFromTimestamp($nextAt)->format('d/m/Y'),
+                'amount' => $plan ? $this->money((float) $plan->price) : null,
+            ])));
+        }
+    }
+
+    private function planIdForInvoice(array $invoice): ?int
+    {
+        $priceIds = collect($invoice['lines']['data'] ?? [])
+            ->map(fn ($line) => $line['price']['id'] ?? $line['pricing']['price_details']['price'] ?? null)
+            ->filter();
+
+        return Plan::whereIn('stripe_id', $priceIds)->value('id') ?? Plan::first()?->id;
+    }
 
     private function getUserByCustomerId(?string $customerId): ?User
     {

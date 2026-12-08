@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories;
 
+use App\Filament\Resources\Categories\Pages\CategoryTree;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
@@ -183,13 +184,12 @@ class CategoryResource extends Resource
                     ->modalDescription('Êtes-vous sûr de vouloir mettre à jour cette catégorie ?')
                     ->modalSubmitActionLabel('Oui, confirmer la mise à jour'),
                 DeleteAction::make()
+                    ->hidden(fn (Category $record) => $record->videos()->exists() || $record->children()->exists())
                     ->modalHeading('Supprimer la catégorie')
                     ->modalDescription('Êtes-vous sûr de vouloir supprimer cette catégorie ? Le contenu lié devra être réaffecté.')
                     ->modalSubmitActionLabel('Oui, supprimer'),
             ])
-            ->toolbarActions([
-                DeleteBulkAction::make(),
-            ]);
+            ->toolbarActions([]);
     }
 
     public static function getRelations(): array
@@ -202,7 +202,8 @@ class CategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListCategories::route('/'),
+            'index'  => CategoryTree::route('/'),
+            'list'   => ListCategories::route('/list'),
             'create' => CreateCategory::route('/create'),
             'edit'   => EditCategory::route('/{record}/edit'),
         ];

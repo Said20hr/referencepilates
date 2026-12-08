@@ -60,7 +60,7 @@
                     </a>
                 </div>
 
-            @elseif(!empty($videos))
+            @elseif($videos && count($videos))
 
                 {{-- Header --}}
                 <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50 rounded-t-2xl">

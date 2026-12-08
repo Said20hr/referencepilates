@@ -5,6 +5,12 @@
 >
     @php
         $isHome = request()->is('/')
+            || request()->is('videos')
+            || request()->is('qui-sommes-nous')
+            || request()->is('contactez-nous')
+            || request()->is('terms')
+            || request()->is('policy')
+            || request()->is('privacy')
             || request()->is('login')
             || request()->is('checkout')
             || request()->is('register')
@@ -26,7 +32,7 @@
                     <img
                         :src="scrolled
                             ? '{{ asset('guest/img/logo/black.png') }}'
-                            : '{{ asset('guest/img/logo/Logo.svg') }}'"
+                            : '{{ asset('guest/img/logo/logo.svg') }}'"
                         alt="Référence Pilates"
                         class="rp-nav__logo"
                     >

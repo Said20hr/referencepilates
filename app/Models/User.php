@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use App\Traits\ManagesBraintreeSubscriptions;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -15,7 +16,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 use Thomasjohnkane\Snooze\Traits\SnoozeNotifiable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 {
     use HasApiTokens;
     use HasFactory;
@@ -24,7 +25,6 @@ class User extends Authenticatable implements MustVerifyEmail
     use TwoFactorAuthenticatable;
     use SnoozeNotifiable;
     use Billable;
-    use ManagesBraintreeSubscriptions;
 
     /**
      * Mass assignable
@@ -62,6 +62,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'welcome_seen_at'   => 'datetime',
+        'sharing_alerted_at' => 'datetime',
         'health'            => 'boolean',
         'role_id'           => 'integer',
     ];
@@ -121,6 +123,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Contact::class);
     }
 
+    public function accessGrants()
+    {
+        return $this->hasMany(AccessGrant::class)->latest('starts_at');
+    }
+
+    /** Free access given by an admin, still running. */
+    public function activeAccessGrant(): ?AccessGrant
+    {
+        return $this->accessGrants()->active()->orderByRaw('ends_at is null desc')->orderByDesc('ends_at')->first();
+    }
+
+    /** A real Stripe subscription that is active, trialing or in its paid grace period. */
+    public function hasPaidSubscription(): bool
+    {
+        return $this->subscriptions()
+            ->where('stripe_status', '!=', 'manual')
+            ->get()
+            ->contains(fn ($sub) => $sub->valid());
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Role helpers
@@ -143,13 +165,50 @@ class User extends Authenticatable implements MustVerifyEmail
     |--------------------------------------------------------------------------
     */
 
-    public function is_BrainTree_subscribed($product): bool
-    {
-        return $this->braintreeSubscribed($product);
-    }
-
     public function is_Stripe_subscribed($product): bool
     {
         return $this->subscribed($product->stripe_name);
+    }
+
+    /** Member preferences stored as JSON in users.settings. */
+    public function preference(string $key, $default = null)
+    {
+        $settings = json_decode((string) $this->settings, true);
+
+        return is_array($settings) ? ($settings[$key] ?? $default) : $default;
+    }
+
+    public function setPreference(string $key, $value): void
+    {
+        $settings = json_decode((string) $this->settings, true);
+        $settings = is_array($settings) ? $settings : [];
+        $settings[$key] = $value;
+
+        $this->forceFill(['settings' => json_encode($settings)])->saveQuietly();
+    }
+
+    public function themePreference(): ?string
+    {
+        return $this->preference('theme');
+    }
+
+    public function setThemePreference(string $theme): void
+    {
+        $this->setPreference('theme', $theme);
+    }
+
+    /**
+     * Name for "Bonjour …". The site stores the family name in firstName
+     * (labelled "Nom") and the given name in lastName (labelled "Prénom").
+     */
+    public function greetingName(): string
+    {
+        return trim((string) ($this->lastName ?: $this->firstName ?: $this->name));
+    }
+
+    /** Only admins (role 1) may open the /admin panel, whatever APP_ENV is. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return (int) $this->role_id === 1;
     }
 }

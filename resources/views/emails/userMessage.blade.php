@@ -1,26 +1,17 @@
 @component('mail::message')
-    # Nouveau message client
+# Nouvelle question d'un membre
 
-    Vous avez reçu un nouveau message depuis **BioCollabHub**.
+**{{ $mailInfo['name'] }}** ({{ $mailInfo['email'] }}) a posé une question que l'assistant n'a pas pu résoudre.
 
-    ---
+**Sujet :** {{ $mailInfo['subject'] }}
 
-    **Nom :** {{ $mailInfo['name'] }}
+@component('mail::panel')
+{{ $mailInfo['question'] }}
+@endcomponent
 
-    **Email :** {{ $mailInfo['email'] }}
+@component('mail::button', ['url' => url('/admin/member-messages')])
+Répondre dans l'administration
+@endcomponent
 
-    **Sujet :** {{ $mailInfo['subject'] }}
-
-    ---
-
-    **Message :**
-
-    {{ $mailInfo['question'] }}
-
-    @component('mail::button', ['url' => config('app.url') . '/admin/appointments'])
-        Voir les messages
-    @endcomponent
-
-    Merci,
-    {{ config('app.name') }}
+Votre réponse sera envoyée au membre par email et visible dans son espace.
 @endcomponent

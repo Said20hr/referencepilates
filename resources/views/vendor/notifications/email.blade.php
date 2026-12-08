@@ -39,8 +39,8 @@
 @if (! empty($salutation))
 {{ $salutation }}
 @else
-@lang('Regards'),<br>
-{{ config('app.name') }}
+À très vite sur le tapis,<br>
+Saïda, Cyrille et l'équipe Référence Pilates
 @endif
 
 {{-- Subcopy --}}
@@ -52,7 +52,7 @@
     [
         'actionText' => $actionText,
     ]
-) <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
+) <span class="break-all">{{ $displayableActionUrl }}</span>
 @endslot
 @endisset
 @endcomponent

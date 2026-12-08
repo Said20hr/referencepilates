@@ -41,6 +41,11 @@ class Checkout
             return $next($request);
         }
 
+        // ── Free access given by an admin ─────────────────────────────────
+        if ($user->accessGrants()->active()->exists()) {
+            return $next($request);
+        }
+
         // ── Resolve the plan ──────────────────────────────────────
         $plan = Plan::first();
 

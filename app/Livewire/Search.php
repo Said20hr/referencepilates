@@ -53,14 +53,26 @@ class Search extends Component
             return;
         }
 
+        $term = trim((string) $this->query);
+        if (mb_strlen($term) < 2) {
+            $this->videos = collect();
+
+            return;
+        }
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        // Title matches first, then category, then the text of the video; newest order kept inside each group.
         $this->videos = Video::where('available', 1)
-            ->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->query . '%')
-                    ->orWhere('slug', 'like', '%' . $this->query . '%')
-                    ->orWhereHas('category', function ($cat) {
-                        $cat->where('name', 'like', '%' . $this->query . '%');
-                    });
+            ->where(function ($q) use ($like) {
+                $q->where('title', 'like', $like)
+                    ->orWhere('slug', 'like', '%'.\Illuminate\Support\Str::slug($this->query).'%')
+                    ->orWhere('excerpt', 'like', $like)
+                    ->orWhereHas('category', fn ($cat) => $cat->where('name', 'like', $like));
             })
+            ->orderByRaw('CASE WHEN title LIKE ? THEN 0 WHEN title LIKE ? THEN 1 ELSE 2 END', [addcslashes($term, '%_\\').'%', $like])
+            ->orderBy('order')
+            ->orderBy('title')
+            ->limit(30)
             ->get();
     }
 
