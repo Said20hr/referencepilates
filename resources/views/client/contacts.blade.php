@@ -1,4 +1,19 @@
 <x-layouts.client title_page="Espace client | Contactez-nous">
+    @if(request()->boolean('embed'))
+        @push('head')
+            <style>
+                /* Shown inside the floating "Parler à un coach" panel: only the chat. */
+                html, body { overflow: hidden !important; background: #fff !important; }
+                body * { visibility: hidden; }
+                .rp-chat-wrap, .rp-chat-wrap * { visibility: visible; }
+                .rp-chat-wrap { position: fixed !important; inset: 0 !important; z-index: 99999; border-radius: 0 !important; border: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+                .rp-chat-wrap .rp-chat-msgs { flex: 1 1 auto; overflow-y: auto; min-height: 0 !important; }
+                .rp-chat-wrap > * { flex-shrink: 0; }
+                .rp-chat-wrap > .rp-chat-msgs { flex-shrink: 1; }
+                .rp-chat-wrap .rp-chat-inp-area { min-width: 0; width: 0; }
+            </style>
+        @endpush
+    @endif
     <div class="min-h-screen pb-40" style="background:#f5f0eb;">
         <div class="container px-6 py-16">
 
@@ -79,6 +94,11 @@
                             </div>
                         </div>
 
+                        @if(request()->boolean('embed') && (session()->has('success_message') || session()->has('error_message')))
+                            <div style="margin:12px 14px 0;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;{{ session()->has('success_message') ? 'background:#ecf6f4;color:#2f5f58;border:1px solid #bcdcd8;' : 'background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;' }}">
+                                {{ session()->get('success_message') ?? session()->get('error_message') }}
+                            </div>
+                        @endif
                         <div class="rp-chat-msgs" id="chat-msgs"></div>
                         <div class="rp-chat-chips" id="chat-chips"></div>
 
@@ -89,6 +109,7 @@
                                 <input type="hidden" name="name"    value="{{ auth()->user()->name }}">
                                 <input type="hidden" name="email"   value="{{ auth()->user()->email }}">
                                 <input type="hidden" name="subject" id="esc-subject" value="Message via chatbot">
+                                @if(request()->boolean('embed'))<input type="hidden" name="embed" value="1">@endif
                                 <div class="rp-esc-form-body">
                                 <textarea name="question" id="esc-msg" rows="3"
                                           class="rp-esc-textarea"

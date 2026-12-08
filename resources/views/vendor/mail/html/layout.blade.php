@@ -13,6 +13,13 @@
         }
     </style>
 </head>
+@php
+    try {
+        $rpVideoCount = cache()->remember('mail.video_count', 3600, fn () => \App\Models\Video::where('available', 1)->count());
+    } catch (\Throwable $e) {
+        $rpVideoCount = null;
+    }
+@endphp
 <body style="margin:0; padding:0; background-color:#f0ebe4; -webkit-text-size-adjust:100%;">
 
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation"
@@ -83,8 +90,8 @@
                         <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                             <tr>
                                 <td align="center" style="padding:0 8px; border-right:1px solid rgba(255,255,255,0.1);">
-                                    <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">67+</div>
-                                    <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Cours</div>
+                                    <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">{{ $rpVideoCount ? $rpVideoCount.'+' : '150+' }}</div>
+                                    <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:300; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.5);">Vidéos</div>
                                 </td>
                                 <td align="center" style="padding:0 8px; border-right:1px solid rgba(255,255,255,0.1);">
                                     <div style="font-family:Georgia, 'Times New Roman', serif; font-size:18px; font-weight:400; color:#c8a96a; margin:0 0 3px 0;">2</div>
@@ -105,37 +112,11 @@
                         <div style="font-family:Helvetica, Arial, sans-serif; font-size:9px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:#a8998f; margin:0 0 14px 0;">
                             Suivez-nous
                         </div>
-                        <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">
-                            <tr>
-                                {{-- Facebook --}}
-                                <td style="padding:0 6px;">
-                                    <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
-                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
-                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:16px; font-weight:bold; color:#ffffff; line-height:36px;">f</td></tr>
-                                        </table>
-                                    </a>
-                                </td>
-                                {{-- Instagram --}}
-                                <td style="padding:0 6px;">
-                                    <a href="https://www.instagram.com/reference_pilates/" target="_blank"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
-                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
-                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:15px; font-weight:bold; color:#ffffff; line-height:36px;">IG</td></tr>
-                                        </table>
-                                    </a>
-                                </td>
-                                {{-- YouTube --}}
-                                <td style="padding:0 6px;">
-                                    <a href="https://www.youtube.com/channel/UCl--KCCs02eYZ2iS0bSKLDA" target="_blank"
-                                       style="display:inline-block; width:36px; height:36px; background-color:#3d2b1f; border-radius:50%; text-align:center; text-decoration:none;">
-                                        <table width="36" height="36" cellpadding="0" cellspacing="0" role="presentation">
-                                            <tr><td align="center" valign="middle" style="font-family:Georgia,serif; font-size:14px; font-weight:bold; color:#ffffff; line-height:36px;">▶</td></tr>
-                                        </table>
-                                    </a>
-                                </td>
-                            </tr>
-                        </table>
+                        <div>
+                            <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank" style="display:inline-block; padding:8px 14px; margin:0 3px; border-radius:999px; background-color:#3d2b1f; color:#ffffff; font-family:Helvetica, Arial, sans-serif; font-size:11px; font-weight:600; letter-spacing:1px; text-decoration:none;">Facebook</a>
+                            <a href="https://www.instagram.com/reference_pilates/" target="_blank" style="display:inline-block; padding:8px 14px; margin:0 3px; border-radius:999px; background-color:#3d2b1f; color:#ffffff; font-family:Helvetica, Arial, sans-serif; font-size:11px; font-weight:600; letter-spacing:1px; text-decoration:none;">Instagram</a>
+                            <a href="https://www.youtube.com/channel/UCl--KCCs02eYZ2iS0bSKLDA" target="_blank" style="display:inline-block; padding:8px 14px; margin:0 3px; border-radius:999px; background-color:#3d2b1f; color:#ffffff; font-family:Helvetica, Arial, sans-serif; font-size:11px; font-weight:600; letter-spacing:1px; text-decoration:none;">YouTube</a>
+                        </div>
                     </td>
                 </tr>
 

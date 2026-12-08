@@ -38,7 +38,7 @@ class ContactController extends Controller
             ->count();
 
         if ($pendingCount >= 2) {
-            return redirect()->route('dashboard.contacts.index')
+            return redirect()->route('dashboard.contacts.index', $request->boolean('embed') ? ['embed' => 1] : [])
                 ->with('error_message', 'Vous avez déjà 2 messages en attente de réponse. Merci de patienter que nos coachs vous répondent avant d\'envoyer un nouveau message.');
         }
 
@@ -68,7 +68,7 @@ class ContactController extends Controller
             report($e);
         }
 
-        return redirect()->route('dashboard.contacts.index')
+        return redirect()->route('dashboard.contacts.index', $request->boolean('embed') ? ['embed' => 1] : [])
             ->with('success_message', 'Votre message a bien été envoyé. Saïda ou Cyrille vous répondra sous 24 à 48h.');
     }
 

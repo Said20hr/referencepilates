@@ -28,6 +28,11 @@ class SubscriptionsTable
     // Central status resolver — ONE place, used by badge + date columns + filters
     // Returns one of: 'trial' | 'grace' | 'active' | 'expired' | 'canceled' | 'manual'
     // ─────────────────────────────────────────────────────────────────────────
+    private static function isStripe($record): bool
+    {
+        return filled($record->stripe_id) && ! str_starts_with($record->stripe_id, 'manual') && $record->stripe_status !== 'manual';
+    }
+
     private static function resolveStatus($record): string
     {
         $now = Carbon::now();
@@ -432,6 +437,48 @@ class SubscriptionsTable
                                 ->body("Impossible d'envoyer l'e-mail : " . $e->getMessage())
                                 ->danger()
                                 ->send();
+                        }
+                    }),
+
+                // Suspend at the end of the paid period (the member keeps access until then).
+                Action::make('suspend_subscription')
+                    ->label('Suspendre')
+                    ->icon('heroicon-o-pause-circle')
+                    ->color('warning')
+                    ->tooltip('Arrêter le renouvellement : accès gardé jusqu’à la fin de la période payée')
+                    ->visible(fn ($record): bool => self::isStripe($record) && blank($record->ends_at)
+                        && in_array(self::resolveStatus($record), ['active', 'trial']))
+                    ->requiresConfirmation()
+                    ->modalHeading('Suspendre le renouvellement ?')
+                    ->modalDescription('Le client ne sera plus prélevé. Il garde l’accès jusqu’à la fin de la période déjà payée, et vous pourrez le réactiver avant cette date.')
+                    ->modalSubmitActionLabel('Oui, suspendre')
+                    ->action(function ($record): void {
+                        try {
+                            $record->cancel();
+                            Notification::make()->success()->title('Renouvellement suspendu')
+                                ->body('Accès jusqu’au '.optional($record->fresh()->ends_at)->format('d/m/Y').'.')->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->danger()->title('Stripe a refusé la suspension')->body($e->getMessage())->send();
+                        }
+                    }),
+
+                // Reactivate a suspended subscription that is still in its paid period.
+                Action::make('resume_subscription')
+                    ->label('Réactiver')
+                    ->icon('heroicon-o-play-circle')
+                    ->color('success')
+                    ->tooltip('Reprendre les prélèvements mensuels')
+                    ->visible(fn ($record): bool => self::isStripe($record) && method_exists($record, 'onGracePeriod') && $record->onGracePeriod())
+                    ->requiresConfirmation()
+                    ->modalHeading('Réactiver l’abonnement ?')
+                    ->modalDescription('Les prélèvements mensuels reprendront à la date prévue, sans frais supplémentaires aujourd’hui.')
+                    ->modalSubmitActionLabel('Oui, réactiver')
+                    ->action(function ($record): void {
+                        try {
+                            $record->resume();
+                            Notification::make()->success()->title('Abonnement réactivé')->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->danger()->title('Stripe a refusé la réactivation')->body($e->getMessage())->send();
                         }
                     }),
 

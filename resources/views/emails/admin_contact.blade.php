@@ -1,22 +1,27 @@
 @component('mail::message')
-    # Bonjour Admin,
+# Bonjour Admin,
 
-    ## Informations de l'utilisateur
+## Informations de l'utilisateur
 
-    - **Prénom :** {{ $mailInfo['firstName'] }}
-    - **Nom :** {{ $mailInfo['lastName'] }}
-    - **Email :** {{ $mailInfo['email'] }}
-    - **Téléphone :** {{ $mailInfo['phone'] }}
+- **Prénom :** {{ $mailInfo['firstName'] }}
+- **Nom :** {{ $mailInfo['lastName'] }}
+- **Email :** {{ $mailInfo['email'] }}
+- **Téléphone :** {{ $mailInfo['phone'] }}
 
-    ---
+---
 
-    - **Sujet :** {{ $mailInfo['subject'] }}
+- **Sujet :** {{ $mailInfo['subject'] }}
 
-    ## Question
+## Question
 
-    {{ $mailInfo['question'] }}
+{{ $mailInfo['question'] }}
 
-    ---
+---
 
-    L’équipe {{ config('app.name') }}
+@component('mail::button', ['url' => url('/admin')])
+Ouvrir l’administration
+@endcomponent
+
+À très vite sur le tapis,  
+Saïda, Cyrille et l’équipe Référence Pilates
 @endcomponent

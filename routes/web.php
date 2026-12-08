@@ -114,6 +114,13 @@ Route::middleware([
             return response()->json(['theme' => $data['theme']]);
         })->middleware('throttle:30,1')->name('theme');
 
+        // ── Welcome pop-up: remember that the member has seen it ──────────
+        Route::post('/bienvenue/vu', function (Request $request) {
+            $request->user()->forceFill(['welcome_seen_at' => now()])->save();
+
+            return response()->json(['ok' => true]);
+        })->middleware('throttle:30,1')->name('welcome.seen');
+
         // ── Billing (card update, invoice history) ────────────────────────
         Route::resource('billing', BillingController::class)->only(['index', 'update']);
 

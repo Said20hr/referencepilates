@@ -10,6 +10,17 @@
     <meta name="description" content="{{ $description }}">
     <meta name="keywords" content="{{ $keywords }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Site name for Google and social networks (Google reads the WebSite name below). --}}
+    <meta name="application-name" content="Référence Pilates">
+    <meta property="og:site_name" content="Référence Pilates">
+    <meta property="og:title" content="Référence Pilates | {{ $titlePage }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:locale" content="fr_FR">
+    @if(request()->is('/'))
+        <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Référence Pilates', 'alternateName' => 'Reference Pilates', 'url' => url('/')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    @endif
 
     <meta name="theme-color" content="#000000"/>
     <link rel="apple-touch-icon" sizes="76x76" href="{{asset('guest/img/favicon.png')}}">

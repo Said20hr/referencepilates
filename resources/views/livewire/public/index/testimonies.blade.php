@@ -6,15 +6,15 @@
 
                     {{-- Left: Title --}}
                     <div class="xl:w-5/12 w-full flex flex-col justify-center rp-testimonies__left sr-left sr-d1">
-                        <p class="rp-label rp-label--brown mb-5">Témoignages</p>
+                        <p class="rp-label rp-label--brown mb-5"><x-edit key="home.testi.label">Témoignages</x-edit></p>
                         <h2 class="rp-heading rp-heading--md mb-6">
-                            Des expériences qui<br>
-                            <em class="rp-em rp-em--teal">parlent d'elles-mêmes</em>
+                            <x-edit key="home.testi.title">Des expériences qui<br>
+                            <em class="rp-em rp-em--teal">parlent d'elles-mêmes</em></x-edit>
                         </h2>
                         <div class="rp-rule mb-6"></div>
                         <p class="rp-body-text">
-                            Découvrez les témoignages de celles et ceux qui ont choisi de nous faire confiance
-                            et qui ont transformé leur pratique.
+                            <x-edit key="home.testi.text">Découvrez les témoignages de celles et ceux qui ont choisi de nous faire confiance
+                            et qui ont transformé leur pratique.</x-edit>
                         </p>
                     </div>
 

@@ -9,7 +9,7 @@ class Video extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords',];
+    protected $fillable = ['category_id', 'title', 'slug', 'vimeo_link', 'excerpt', 'body', 'available', 'new', 'duration', 'image', 'seo_title', 'meta_description', 'meta_keywords', 'order',];
 
     public function category()
     {

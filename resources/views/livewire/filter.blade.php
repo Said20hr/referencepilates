@@ -337,6 +337,22 @@
         </div>
     @endif
 
+    {{-- ── Reminder of the chosen category's description (most precise level first) ── --}}
+    @php
+        $rpDescCat = collect([$subSubCategory, $subCategory, $category])->first(fn ($c) => $c && filled(trim(strip_tags((string) $c->description))));
+    @endphp
+    @if($rpDescCat)
+        <div class="mb-8" style="display:flex;gap:16px;align-items:flex-start;padding:18px 22px;border-radius:18px;background:#fff;border:1px solid #ece4da;box-shadow:0 10px 30px -24px rgba(50,34,24,.5);">
+            <span style="flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(63,125,116,.12);color:#3f7d74;">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+            <div style="min-width:0;">
+                <p style="font-family:var(--rp-body);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#3f7d74;margin-bottom:4px;">{{ $rpDescCat->name }}</p>
+                <p style="font-family:var(--rp-body);font-size:14px;line-height:1.7;color:#5d534c;">{{ \Illuminate\Support\Str::limit(trim(strip_tags((string) $rpDescCat->description)), 420) }}</p>
+            </div>
+        </div>
+    @endif
+
     {{-- ══════════════════════════════════════════════
          VIDEO GRID
     ══════════════════════════════════════════════ --}}

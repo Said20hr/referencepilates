@@ -32,9 +32,9 @@ class ManageStripe extends SettingsPage
 
     protected static ?string $slug = 'parametres-stripe';
 
-    protected static string|null|\UnitEnum $navigationGroup = 'Abonnements';
+    protected static string|null|\UnitEnum $navigationGroup = 'Paramètres';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
     public static function canAccess(): bool
     {

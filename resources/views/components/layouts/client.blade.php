@@ -57,6 +57,14 @@
     </div>
 </div>
 
+@if(auth()->check() && ! request()->routeIs('dashboard.contacts.*') && ! request()->boolean('embed'))
+    <x-includes.clients.coach-chat/>
+@endif
+
+@if(auth()->check() && ! request()->boolean('embed'))
+    <x-includes.clients.welcome-popup/>
+@endif
+
 @livewireScripts
 
 {{-- Core JS --}}

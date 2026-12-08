@@ -62,6 +62,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'welcome_seen_at'   => 'datetime',
         'sharing_alerted_at' => 'datetime',
         'health'            => 'boolean',
         'role_id'           => 'integer',

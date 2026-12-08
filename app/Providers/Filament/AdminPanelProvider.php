@@ -33,6 +33,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // « Mon compte » : name, email, photo and password of the admin.
+            ->profile(isSimple: false)
 
             // ── Branding ──────────────────────────────────────────
             ->brandName('Référence Pilates')
@@ -56,6 +58,10 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.category-tree-styles'),
                 scopes: \App\Filament\Resources\Categories\Pages\CategoryTree::class,
             )
+            // Admin login page in the site's style.
+            ->renderHook(\Filament\View\PanelsRenderHook::STYLES_AFTER, fn () => view('filament.auth.login-styles'), scopes: \Filament\Auth\Pages\Login::class)
+            ->renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.auth.login-before'))
+            ->renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.auth.login-after'))
             // Shortcut back to the member area, next to the user menu.
             ->renderHook(
                 \Filament\View\PanelsRenderHook::USER_MENU_BEFORE,

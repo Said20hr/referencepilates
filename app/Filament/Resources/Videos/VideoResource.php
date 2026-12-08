@@ -162,6 +162,12 @@ class VideoResource extends Resource
                                             ->native(false)
                                             ->helperText('Choisissez le niveau exact auquel appartient la vidéo : catégorie principale, sous-catégorie, ou sous-sous-catégorie.'),
 
+                                        TextInput::make('order')
+                                            ->label('Position dans la catégorie')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->helperText('Les vidéos s’affichent aux membres de la plus petite à la plus grande position. Vous pouvez aussi les glisser depuis la liste avec « Réordonner ».'),
+
                                         Select::make('tags')
                                             ->label('Tags')
                                             ->relationship('tags', 'name')
@@ -319,6 +325,12 @@ class VideoResource extends Resource
                     ->description(fn (Video $record) => $record->completed_count ? $record->completed_count.' membres' : null)
                     ->color('gray'),
 
+                TextColumn::make('order')
+                    ->label('Ordre')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->color('gray'),
+
                 TextColumn::make('id')
                     ->label('ID')
                     ->sortable()
@@ -332,6 +344,13 @@ class VideoResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
+            // Order of the videos inside a category, as members see it: filter by category,
+            // click « Réordonner », then drag the videos.
+            ->reorderable('order')
+            ->reorderRecordsTriggerAction(fn ($action, bool $isReordering) => $action
+                ->button()
+                ->label($isReordering ? 'Terminer' : 'Réordonner')
+                ->tooltip('Filtrez d’abord par catégorie, puis glissez les vidéos dans l’ordre voulu.'))
             ->filters([
                 SelectFilter::make('category_id')
                     ->label('Catégorie')
