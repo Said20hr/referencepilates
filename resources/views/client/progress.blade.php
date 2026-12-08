@@ -170,7 +170,7 @@
                 <div class="flex items-end gap-1.5 h-24">
                     @foreach($weeklyActivity as $week)
                         @php $height = max(4, ($week['count'] / $chartMax) * 100); @endphp
-                        <div class="flex-1 flex flex-col items-center gap-1 group relative">
+                        <div class="flex-1 flex flex-col items-center justify-end gap-1 group relative" style="height:100%;">
                             {{-- Tooltip --}}
                             <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:flex
                                         items-center justify-center bg-gray-900 text-white text-xs font-bold
@@ -179,7 +179,7 @@
                             </div>
                             <div class="w-full rounded-t-md transition-all
                                 {{ $week['count'] > 0 ? 'bg-teal-500 hover:bg-teal-600' : 'bg-gray-100' }}"
-                                 style="height: {{ $height }}%"></div>
+                                 style="height: {{ $height }}%; background: {{ $week['count'] > 0 ? '#3f7d74' : '#efe9e3' }};"></div>
                         </div>
                     @endforeach
                 </div>

@@ -227,7 +227,7 @@
 
                             {{-- Cyrille --}}
                             <div class="flex items-start gap-4">
-                                <img src="{{ asset('guest/img/coaches/cyrille.webp') }}"
+                                <img src="{{ asset('guest/img/coaches/Cyrille.webp') }}"
                                      alt="Cyrille PESCHER"
                                      class="w-16 h-16 rounded-2xl object-cover object-top border border-gray-100 shadow-sm shrink-0">
                                 <div>
@@ -243,7 +243,7 @@
 
                             {{-- Saïda --}}
                             <div class="flex items-start gap-4">
-                                <img src="{{ asset('guest/img/coaches/saida.webp') }}"
+                                <img src="{{ asset('guest/img/coaches/Saida.webp') }}"
                                      alt="Saïda SOLA"
                                      class="w-16 h-16 rounded-2xl object-cover object-top border border-gray-100 shadow-sm shrink-0">
                                 <div>

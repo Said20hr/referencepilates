@@ -38,8 +38,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Référence Pilates')
             ->brandLogo(asset('guest/img/logo/black.png'))
             ->brandLogoHeight('2rem')
-            ->darkModeBrandLogo(asset('guest/img/logo/Logo.svg'))
-            ->favicon(asset('guest/img/logo/favicon.png'))
+            ->darkModeBrandLogo(asset('guest/img/logo/Logo-blanc.svg'))
+            ->favicon(asset('guest/img/favicon.png'))
             ->maxContentWidth('full')   // <-- add this
 
             // ── Colors ────────────────────────────────────────────

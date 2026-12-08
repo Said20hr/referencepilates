@@ -2771,3 +2771,14 @@ html.rp-dark .main_content :is(.text-purple-800, .text-purple-900, .text-indigo-
 .rp-player .rp-fs-exit, .rp-player.is-fullscreen .rp-fs-enter { display: none; }
 .rp-player.is-fullscreen .rp-fs-exit { display: block; }
 @media (max-width: 640px) { .rp-player__mark { font-size: 10px; } }
+
+/* ── Home hero on phones: keep the price pill inside the screen, clear the menu ── */
+@media (max-width: 640px) {
+    .rp-hero { padding-top: 104px; padding-bottom: 64px; }
+    .rp-hero__scroll { display: none; }
+    .rp-hero__price-badge { gap: 12px; padding: 14px 22px; max-width: 100%; flex-wrap: wrap; }
+    .rp-hero__price-badge-amount { font-size: 2.1rem; }
+    .rp-hero__price-badge-period { font-size: 15px; }
+    .rp-hero__price-badge-sep { display: none; }
+    .rp-hero__price-badge-trial { font-size: 12px; }
+}

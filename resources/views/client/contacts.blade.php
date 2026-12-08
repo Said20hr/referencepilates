@@ -72,8 +72,8 @@
                                     </p>
                                 </div>
                                 <div class="rp-chat-coaches-av">
-                                    <img src="{{ asset('guest/img/coaches/cyrille.webp') }}" alt="Cyrille" class="rp-coach-chip">
-                                    <img src="{{ asset('guest/img/coaches/saida.webp') }}"   alt="Saïda"   class="rp-coach-chip rp-coach-chip--shift">
+                                    <img src="{{ asset('guest/img/coaches/Cyrille.webp') }}" alt="Cyrille" class="rp-coach-chip">
+                                    <img src="{{ asset('guest/img/coaches/Saida.webp') }}"   alt="Saïda"   class="rp-coach-chip rp-coach-chip--shift">
                                     <span class="rp-chat-relay-label">Coachs disponibles</span>
                                 </div>
                             </div>
@@ -201,7 +201,7 @@
                         <p class="rp-label mb-5">Vos instructeurs</p>
                         <div class="flex flex-col gap-5">
                             <div class="flex items-start gap-4">
-                                <img src="{{ asset('guest/img/coaches/cyrille.webp') }}" alt="Cyrille"
+                                <img src="{{ asset('guest/img/coaches/Cyrille.webp') }}" alt="Cyrille"
                                      class="w-16 h-16 rounded-2xl object-cover object-top border border-gray-100 shadow-sm shrink-0">
                                 <div>
                                     <p class="text-sm font-bold text-gray-900">Cyrille PESCHER</p>
@@ -211,7 +211,7 @@
                             </div>
                             <div class="h-px bg-gray-100"></div>
                             <div class="flex items-start gap-4">
-                                <img src="{{ asset('guest/img/coaches/saida.webp') }}" alt="Saïda"
+                                <img src="{{ asset('guest/img/coaches/Saida.webp') }}" alt="Saïda"
                                      class="w-16 h-16 rounded-2xl object-cover object-top border border-gray-100 shadow-sm shrink-0">
                                 <div>
                                     <p class="text-sm font-bold text-gray-900">Saïda SOLA</p>

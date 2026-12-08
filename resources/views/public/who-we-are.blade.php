@@ -137,7 +137,7 @@
                     </div>
                     <div class="rp-about-coach__visual">
                         <div class="rp-about-coach__photo-wrap">
-                            <x-edit-img key="about.img4" src="{{ asset('/guest/img/coaches/cyrille.webp') }}" 
+                            <x-edit-img key="about.img4" src="{{ asset('/guest/img/coaches/Cyrille.webp') }}" 
                                  alt="Cyrille" class="rp-about-coach__photo" />
                         </div>
                         <div class="rp-about-badge rp-about-badge--tl rp-about-badge--float-1">

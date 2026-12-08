@@ -77,10 +77,10 @@
 
                             {{-- Image hero OR coloured header --}}
                             @if($root->picture)
-                                <div class="h-40 overflow-hidden relative shrink-0">
+                                <div class="h-40 overflow-hidden relative shrink-0" style="background:linear-gradient(135deg,#3f7d74,#2f5f58);">
                                     <img src="{{ asset('storage/' . $root->picture) }}"
                                          class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                                         alt="{{ $root->name }}">
+                                         alt="" onerror="this.style.display='none'">
                                     <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60"></div>
                                     <div class="absolute bottom-0 left-0 right-0 px-5 pb-4">
                                         <h2 class="text-lg font-black text-white leading-tight">{{ $root->name }}</h2>

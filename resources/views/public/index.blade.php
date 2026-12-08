@@ -62,7 +62,7 @@
                         <a href="{{ route('register') }}" class="rp-btn rp-btn--light rp-btn--tall rp-hero__cta-main">
                             <span class="rp-btn__main">Commencez dès à présent</span>
                         </a>
-                        <a href="#" class="rp-hero__link">En savoir plus</a>
+                        <a href="{{ route('who-we-are') }}" class="rp-hero__link">En savoir plus</a>
                     </div>
 
                 </div>
@@ -146,6 +146,7 @@
                         <div class="rp-cat-card sr sr-d{{ min($i + 2, 5) }}">
                             <img src="{{ $category->picture ? Storage::url($category->picture) : asset('guest/img/hero.png') }}"
                                  alt="{{ $category->name }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('guest/img/hero.png') }}'"
                                  class="rp-cat-card__img">
                             <div class="rp-cat-card__gradient"></div>
                             <div class="rp-cat-card__info">
@@ -252,7 +253,7 @@
                     <div class="xl:w-2/5 w-full flex gap-5">
 
                         <div class="rp-coach-card sr-left sr-d2">
-                            <x-edit-img key="home.img3" src="{{ asset('/guest/img/coaches/cyrille.webp') }}"  alt="Cyrille PESCHER"
+                            <x-edit-img key="home.img3" src="{{ asset('/guest/img/coaches/Cyrille.webp') }}"  alt="Cyrille PESCHER"
                                  class="rp-coach-card__photo" />
                             <div class="rp-coach-card__label">
                                 <p class="rp-coach-card__name"><x-edit key="home.p12">Cyrille PESCHER</x-edit></p>

@@ -20,8 +20,8 @@ class ProgressController extends Controller
 
         // ── Member since ──────────────────────────────────────────
         $memberSince = Carbon::parse($user->created_at);
-        $memberDays  = $memberSince->diffInDays(now());
-        $memberWeeks = max(1, $memberSince->diffInWeeks(now()));
+        $memberDays  = (int) $memberSince->diffInDays(now());
+        $memberWeeks = max(1, (int) $memberSince->diffInWeeks(now()));
 
         // ── Avg videos per week ───────────────────────────────────
         $avgPerWeek = round($totalSeen / $memberWeeks, 1);
@@ -39,20 +39,24 @@ class ProgressController extends Controller
             ->map(fn($d) => Carbon::parse($d)->toDateString())
             ->toArray();
 
+        // A streak is still alive if the member practised yesterday but not yet today.
+        if (! in_array($check->toDateString(), $activityDates)) {
+            $check->subDay();
+        }
         while (in_array($check->toDateString(), $activityDates)) {
             $streak++;
             $check->subDay();
         }
 
         // ── Longest streak ────────────────────────────────────────
-        $longestStreak = 0;
+        $longestStreak = count($activityDates) ? 1 : 0;
         $current       = 0;
         $sortedDates   = collect($activityDates)->sort()->values();
         for ($i = 0; $i < $sortedDates->count(); $i++) {
             if ($i === 0) { $current = 1; continue; }
             $prev = Carbon::parse($sortedDates[$i - 1]);
             $curr = Carbon::parse($sortedDates[$i]);
-            $current = $prev->diffInDays($curr) === 1 ? $current + 1 : 1;
+            $current = (int) round(abs($prev->diffInDays($curr))) === 1 ? $current + 1 : 1;
             $longestStreak = max($longestStreak, $current);
         }
         $longestStreak = max($longestStreak, $streak);
