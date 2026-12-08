@@ -26,5 +26,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::setLocale(config('app.locale','fr'));
 
+        // Stripe keys saved by an admin in "Paramètres Stripe" replace the .env keys.
+        \App\Settings\StripeSettings::apply();
+
     }
 }
