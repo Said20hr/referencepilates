@@ -7,6 +7,7 @@ use App\Livewire\Public\Index\ShortVideos;
 use App\Models\Category;
 use App\Models\SEO;
 use App\Models\ShortVideo;
+use App\Http\Controllers\Public\CoursesController;
 use Database\Seeders\ShortVideosSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -22,7 +23,21 @@ class HomePageController extends Controller
     {
         $seo = SEO::where('route_url','/')->first();
         $categories = Category::where('parent_id',null)->orderBy('order','ASC')->get();
-        return view('public.index',compact('seo','categories'));
+
+        // Free extracts, playable by everyone (no login), grouped by category.
+        $clipData = [];
+        $clips = collect();
+        $names = $categories->pluck('name', 'id');
+        foreach (ShortVideo::where('available', 1)->orderBy('id')->get()->groupBy('category_id') as $catId => $group) {
+            $name = $names[$catId] ?? 'Extraits';
+            $described = $group->map(fn ($c) => CoursesController::describeClip($c, $name))->values();
+            $clipData[$catId] = ['name' => $name, 'clips' => $described->map(fn ($x) => ['title' => $x->title, 'coach' => $x->coach, 'src' => $x->src, 'poster' => $x->poster, 'sound' => $x->sound])];
+            foreach ($described as $i => $x) {
+                $clips->push((object) (['group' => $catId, 'index' => $i, 'category' => $name] + (array) $x));
+            }
+        }
+
+        return view('public.index',compact('seo','categories','clipData','clips'));
     }
 
     /**

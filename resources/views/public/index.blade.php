@@ -165,6 +165,69 @@
 
 
         {{-- ══════════════════════════════════════════════
+             Free extracts: anyone can watch them, no account needed
+        ══════════════════════════════════════════════ --}}
+        @if($clips->isNotEmpty())
+            <section class="rp-section rph-clips">
+                <style>
+                    .rph-clips { background:#f5f0eb; }
+                    .rph-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1.5rem; margin-bottom:2rem; flex-wrap:wrap; }
+                    .rph-arrows { display:flex; gap:.5rem; }
+                    .rph-arrow { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; background:#fff; border:1px solid rgba(42,36,32,.1); color:#2a2420; transition:all .2s ease; }
+                    .rph-arrow:hover { background:#2a2420; color:#fff; }
+                    .rph-arrow svg { width:18px; height:18px; }
+                    .rph-track { display:grid; grid-auto-flow:column; grid-auto-columns:80%; gap:1.1rem; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding:.5rem 0 1.5rem; scrollbar-width:none; }
+                    .rph-track::-webkit-scrollbar { display:none; }
+                    @media (min-width:640px){ .rph-track { grid-auto-columns:calc((100% - 1.1rem) / 2); } }
+                    @media (min-width:1024px){ .rph-track { grid-auto-columns:calc((100% - 3.3rem) / 4); } }
+                    .rph-card { scroll-snap-align:start; text-align:left; }
+                    .rph-thumb { position:relative; aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#e8e0d8; box-shadow:0 12px 28px -18px rgba(42,36,32,.55); transition:transform .45s cubic-bezier(.16,1,.3,1); }
+                    .rph-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.16,1,.3,1); }
+                    .rph-card:hover .rph-thumb { transform:translateY(-4px); }
+                    .rph-card:hover .rph-thumb img { transform:scale(1.06); }
+                    .rph-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.92); color:#2a2420; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+                    .rph-play svg { width:22px; height:22px; margin-left:3px; }
+                    .rph-badge { position:absolute; left:.75rem; top:.75rem; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:.35rem .6rem; border-radius:999px; background:rgba(255,255,255,.92); color:#3f7d74; }
+                    .rph-card h3 { margin-top:.85rem; font-weight:600; font-size:.95rem; color:#2a2420; }
+                    .rph-card p { font-size:.8rem; color:#7a6e66; margin-top:.15rem; }
+                </style>
+                <div class="container mx-auto px-6 xl:px-0">
+                    <div class="rph-head">
+                        <div>
+                            <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.clips.label">Extraits offerts</x-edit></p>
+                            <h2 class="rp-heading rp-heading--md sr sr-d2"><x-edit key="home.clips.title">Regardez un avant-goût<br><em class="rp-em rp-em--teal">de nos séances</em></x-edit></h2>
+                        </div>
+                        <div class="rph-arrows">
+                            <button type="button" class="rph-arrow" data-rph="-1" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+                            <button type="button" class="rph-arrow" data-rph="1" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+                        </div>
+                    </div>
+                    <div class="rph-track" id="rph-track">
+                        @foreach($clips as $clip)
+                            <button type="button" class="rph-card" data-open-clip="{{ $clip->group }}" data-index="{{ $clip->index }}">
+                                <div class="rph-thumb">
+                                    <img src="{{ $clip->poster }}" alt="{{ $clip->title }}" loading="lazy" decoding="async">
+                                    <span class="rph-badge">Gratuit</span>
+                                    <span class="rph-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                                </div>
+                                <h3>{{ $clip->title }}</h3>
+                                <p>{{ $clip->coach ? 'Avec '.$clip->coach.' · ' : '' }}{{ \Illuminate\Support\Str::limit($clip->category, 32) }}</p>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+                <script>
+                    document.querySelectorAll('[data-rph]').forEach(b => b.addEventListener('click', () => {
+                        const t = document.getElementById('rph-track');
+                        t.scrollBy({ left: t.clientWidth * 0.9 * parseInt(b.dataset.rph, 10) });
+                    }));
+                </script>
+            </section>
+            @include('public.partials.clip-lightbox', ['clipData' => $clipData, 'joinUrl' => auth()->check() ? null : route('register')])
+        @endif
+
+
+        {{-- ══════════════════════════════════════════════
              SECTION 4 — Coaches
         ══════════════════════════════════════════════ --}}
         <section class="rp-section rp-section--teal">

@@ -42,15 +42,63 @@ class CategoryTree extends TreePage
         return (string) $record?->name;
     }
 
+    /** Videos per category including sub-categories, and sub-category counts, computed once per request. */
+    private ?array $stats = null;
+
+    private function stats(): array
+    {
+        if ($this->stats !== null) {
+            return $this->stats;
+        }
+        $rows = CategoryNode::query()->withCount('videos')->get(['id', 'parent_id', 'hidden', 'closed']);
+        $children = $rows->groupBy('parent_id');
+        $direct = $rows->pluck('videos_count', 'id');
+        $total = function ($id, $depth = 0) use (&$total, $children, $direct) {
+            $sum = (int) ($direct[$id] ?? 0);
+            if ($depth < 8) {
+                foreach ($children->get($id, collect()) as $child) {
+                    if ($child->id !== $id) {
+                        $sum += $total($child->id, $depth + 1);
+                    }
+                }
+            }
+
+            return $sum;
+        };
+        foreach ($rows as $row) {
+            $this->stats[$row->id] = [
+                'videos'   => $total($row->id),
+                'children' => $children->get($row->id, collect())->where('id', '!=', $row->id)->count(),
+                'hidden'   => (bool) $row->hidden,
+                'closed'   => (bool) $row->closed,
+            ];
+        }
+
+        return $this->stats ??= [];
+    }
+
     public function getTreeRecordDescription(?Model $record = null): string|HtmlString|null
     {
         if (! $record) {
             return null;
         }
+        $s = $this->stats()[$record->getKey()] ?? ['videos' => 0, 'children' => 0, 'hidden' => false, 'closed' => false];
 
-        $videos = (int) ($record->videos_count ?? $record->videos()->count());
+        $chips = [];
+        $chips[] = $s['videos']
+            ? '<span class="rp-chip rp-chip--teal">'.$s['videos'].' '.Str::plural('vidéo', $s['videos']).'</span>'
+            : '<span class="rp-chip rp-chip--muted">Aucune vidéo</span>';
+        if ($s['children']) {
+            $chips[] = '<span class="rp-chip rp-chip--gold">'.$s['children'].' '.Str::plural('sous-catégorie', $s['children']).'</span>';
+        }
+        if ($s['hidden']) {
+            $chips[] = '<span class="rp-chip rp-chip--muted">Masquée</span>';
+        }
+        if ($s['closed']) {
+            $chips[] = '<span class="rp-chip rp-chip--muted">Bientôt</span>';
+        }
 
-        return $videos ? $videos.' '.Str::plural('vidéo', $videos) : 'Aucune vidéo';
+        return new HtmlString('<span class="rp-chips">'.implode('', $chips).'</span>');
     }
 
     public function getTreeRecordIcon(?Model $record = null): ?string

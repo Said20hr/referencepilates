@@ -51,6 +51,11 @@ class AdminPanelProvider extends PanelProvider
                 'danger'  => Color::hex('#991a15'),   // --rp-brown-l
             ])
             ->font('Raleway', provider: GoogleFontProvider::class)
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::STYLES_AFTER,
+                fn () => view('filament.category-tree-styles'),
+                scopes: \App\Filament\Resources\Categories\Pages\CategoryTree::class,
+            )
 
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

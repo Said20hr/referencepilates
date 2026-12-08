@@ -11,11 +11,14 @@
         foreach ($categories as $c) {
             $clipData[$c->id] = ['name' => $c->name, 'clips' => $c->extracts->map(fn ($x) => ['title' => $x->title, 'coach' => $x->coach, 'src' => $x->src, 'poster' => $x->poster, 'sound' => $x->sound])->values()];
         }
+        // Visitors see a row per category that has free extracts; the others are listed at the end.
+        $rows      = $isMember ? $categories : $categories->filter(fn ($c) => $c->extracts->isNotEmpty())->values();
+        $others    = $isMember ? collect() : $categories->filter(fn ($c) => $c->extracts->isEmpty())->values();
         $joinLabel = $isMember ? 'Accéder à mes vidéos' : (auth()->check() ? "S'abonner maintenant" : 'Commencer mes 14 jours offerts');
     @endphp
 
     <style>
-        .rpv, .rpv-lb { --teal:#3f7d74; --teal-l:#90cdc5; --gold:#c8a96a; --ink:#2a2420; --muted:#7a6e66; --sand:#f5f0eb; --card:#fffdfa; }
+        .rpv { --teal:#3f7d74; --teal-l:#90cdc5; --gold:#c8a96a; --ink:#2a2420; --muted:#7a6e66; --sand:#f5f0eb; --card:#fffdfa; }
         .rpv { background:var(--sand); }
         .rpv * { box-sizing:border-box; }
 
@@ -113,30 +116,22 @@
         .rpv-all span { font-size:.85rem; opacity:.85; display:inline-flex; align-items:center; gap:.4rem; }
         .rpv-soon { display:inline-block; margin-left:.5rem; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:.3rem .6rem; border-radius:999px; background:rgba(200,169,106,.2); color:#8a6d33; vertical-align:middle; }
 
+        /* Other categories */
+        .rpv-others-title { font-family:'Fraunces', Georgia, serif; font-weight:400; color:var(--ink); font-size:clamp(1.6rem, 3vw, 2.2rem); margin:.4rem 0 1.5rem; }
+        .rpv-others { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); padding-bottom:2rem; }
+        .rpv-other { position:relative; display:block; aspect-ratio:4/3; border-radius:18px; overflow:hidden; background:#3a2f28; }
+        .rpv-other img { width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.16,1,.3,1); }
+        .rpv-other:hover img { transform:scale(1.05); }
+        .rpv-other__shade { position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(20,16,13,.8)); }
+        .rpv-other__text { position:absolute; left:1.1rem; right:1.1rem; bottom:1rem; color:#fff; }
+        .rpv-other__text b { display:block; font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:1.25rem; line-height:1.2; }
+        .rpv-other__text span { font-size:.8rem; opacity:.8; }
+
         /* Final band */
         .rpv-band { margin:3rem 0 0; padding:4.5rem 0; background:linear-gradient(120deg, #2a2420, #3a2f28); color:#fff; text-align:center; }
         .rpv-band h2 { font-family:'Fraunces', Georgia, serif; font-weight:400; font-size:clamp(1.8rem, 4vw, 2.8rem); line-height:1.15; }
         .rpv-band h2 em { color:var(--teal-l); }
         .rpv-band p { color:rgba(255,255,255,.75); margin:1rem auto 2rem; max-width:34rem; line-height:1.7; }
-
-        /* Lightbox */
-        .rpv-lb { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(14,11,9,.9); backdrop-filter:blur(8px); opacity:0; transition:opacity .3s ease; }
-        .rpv-lb.is-open { display:flex; }
-        .rpv-lb.is-visible { opacity:1; }
-        .rpv-lb__box { width:min(1100px, 100%); transform:translateY(14px) scale(.98); transition:transform .4s cubic-bezier(.16,1,.3,1); }
-        .rpv-lb.is-visible .rpv-lb__box { transform:none; }
-        .rpv-lb video { width:100%; max-height:78vh; border-radius:16px; background:#000; display:block; }
-        .rpv-lb__bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; color:#fff; margin-top:1rem; }
-        .rpv-lb__bar small { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
-        .rpv-lb__bar h4 { font-family:'Fraunces', Georgia, serif; font-size:1.3rem; font-weight:400; margin-top:.15rem; }
-        .rpv-lb__nav { display:flex; gap:.5rem; align-items:center; }
-        .rpv-lb__btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#fff; border:1px solid rgba(255,255,255,.25); transition:background .2s ease; }
-        .rpv-lb__btn:hover:not(:disabled) { background:rgba(255,255,255,.12); }
-        .rpv-lb__btn:disabled { opacity:.3; }
-        .rpv-lb__btn svg { width:18px; height:18px; }
-        .rpv-lb__close { position:absolute; top:1rem; right:1rem; }
-        .rpv-lb__join { display:none; }
-        @media (min-width:640px){ .rpv-lb__join { display:inline-flex; } }
 
         /* Reveal */
         .rpv-reveal { opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
@@ -212,7 +207,7 @@
         <nav class="rpv-chips" aria-label="Catégories">
             <div class="container mx-auto px-6 xl:px-0">
                 <div class="rpv-chips__track">
-                    @foreach($categories as $category)
+                    @foreach($rows as $category)
                         <a href="#cat-{{ $category->id }}" class="rpv-chip" data-chip="{{ $category->id }}">
                             {{ \Illuminate\Support\Str::limit($category->name, 34) }}<small>{{ $category->count }}</small>
                         </a>
@@ -222,7 +217,7 @@
         </nav>
 
         {{-- ══════ CATEGORIES ══════ --}}
-        @foreach($categories as $category)
+        @foreach($rows as $category)
             <section id="cat-{{ $category->id }}" class="rpv-sec" data-section="{{ $category->id }}">
                 <div class="container mx-auto px-6 xl:px-0">
                     <header class="rpv-head rpv-reveal">
@@ -265,20 +260,7 @@
                                 </button>
                             @endforeach
 
-                            @unless($isMember)
-                                @foreach($category->teasers as $video)
-                                    <a href="{{ $joinUrl }}" class="rpv-card" aria-label="{{ $video->title }}, réservé aux membres">
-                                        <div class="rpv-thumb">
-                                            <img src="{{ asset('storage/'.$video->image) }}" alt="" loading="lazy" decoding="async">
-                                            <span class="rpv-lockicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
-                                            @if($video->length)<span class="rpv-dur">{{ $video->length }}</span>@endif
-                                            <div class="rpv-lock"><span>Réservé aux membres</span></div>
-                                        </div>
-                                        <h3>{{ $video->title }}</h3>
-                                        <p><x-edit key="videos.p3">Séance complète</x-edit></p>
-                                    </a>
-                                @endforeach
-                            @else
+                            @if($isMember)
                                 @foreach($category->teasers as $video)
                                     <a href="{{ route('dashboard.courses.show', $video->vimeo_link) }}" class="rpv-card">
                                         <div class="rpv-thumb">
@@ -290,7 +272,7 @@
                                         <p><x-edit key="videos.p4">Séance complète</x-edit></p>
                                     </a>
                                 @endforeach
-                            @endunless
+                            @endif
 
                             @if($category->count > 0)
                                 <a href="{{ $joinUrl }}" class="rpv-all">
@@ -305,6 +287,28 @@
             </section>
         @endforeach
 
+        {{-- ══════ OTHER CATEGORIES (no free extract yet) ══════ --}}
+        @if($others->isNotEmpty())
+            <section class="rpv-sec">
+                <div class="container mx-auto px-6 xl:px-0 rpv-reveal">
+                    <span class="rpv-meta"><x-edit key="videos.others.label">Et aussi, pour les membres</x-edit></span>
+                    <h2 class="rpv-others-title"><x-edit key="videos.others.title">D'autres programmes complets</x-edit></h2>
+                    <div class="rpv-others">
+                        @foreach($others as $category)
+                            <a href="{{ $joinUrl }}" class="rpv-other">
+                                @if($category->picture)<img src="{{ $category->picture }}" alt="" loading="lazy" decoding="async">@endif
+                                <div class="rpv-other__shade"></div>
+                                <div class="rpv-other__text">
+                                    <b>{{ $category->name }}</b>
+                                    <span>{{ $category->count }} {{ $category->count > 1 ? 'séances' : 'séance' }}@if($category->minutes >= 60) · {{ round($category->minutes / 60) }} h de cours @endif</span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
         {{-- ══════ FINAL CTA ══════ --}}
         @unless($isMember)
             <section class="rpv-band">
@@ -318,34 +322,12 @@
         @endunless
     </div>
 
-    {{-- ══════ LIGHTBOX ══════ --}}
-    <div class="rpv-lb" id="rpv-lb" role="dialog" aria-modal="true" aria-label="Lecteur vidéo" hidden>
-        <button type="button" class="rpv-lb__btn rpv-lb__close" data-lb-close aria-label="Fermer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-        <div class="rpv-lb__box">
-            <video id="rpv-lb-video" controls playsinline preload="none" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
-            <div class="rpv-lb__bar">
-                <div>
-                    <small id="rpv-lb-kicker"></small>
-                    <h4 id="rpv-lb-title"></h4>
-                </div>
-                <div class="rpv-lb__nav">
-                    @unless($isMember)
-                        <a href="{{ $joinUrl }}" class="rpv-btn rpv-btn--gold rpv-lb__join" style="padding:.7rem 1.2rem;">Voir la séance complète</a>
-                    @endunless
-                    <button type="button" class="rpv-lb__btn" data-lb-prev aria-label="Extrait précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
-                    <button type="button" class="rpv-lb__btn" data-lb-next aria-label="Extrait suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('public.partials.clip-lightbox', ['clipData' => $clipData, 'joinUrl' => $isMember ? null : $joinUrl])
 
     <script>
         (function () {
             'use strict';
 
-            const CLIPS = {!! json_encode($clipData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!};
 
             /* Reveal on scroll */
             const io = new IntersectionObserver((entries) => entries.forEach(e => {
@@ -394,58 +376,6 @@
             }), { rootMargin: '-40% 0px -55% 0px' });
             document.querySelectorAll('[data-section]').forEach(s => secIO.observe(s));
 
-            /* Lightbox: the video file only loads when a visitor presses play */
-            const lb = document.getElementById('rpv-lb');
-            const video = document.getElementById('rpv-lb-video');
-            const kicker = document.getElementById('rpv-lb-kicker');
-            const title = document.getElementById('rpv-lb-title');
-            const btnPrev = lb.querySelector('[data-lb-prev]'), btnNext = lb.querySelector('[data-lb-next]');
-            let cat = null, idx = 0, lastFocus = null;
-
-            function load() {
-                const group = CLIPS[cat]; const clip = group?.clips[idx];
-                if (!clip) return;
-                video.pause();
-                video.poster = clip.poster || '';
-                video.src = clip.src;
-                video.muted = !clip.sound;
-                kicker.textContent = group.name + ' · extrait ' + (idx + 1) + '/' + group.clips.length;
-                title.textContent = clip.title + (clip.coach ? ' avec ' + clip.coach : '');
-                btnPrev.disabled = idx === 0;
-                btnNext.disabled = idx >= group.clips.length - 1;
-                video.play().catch(() => {});
-            }
-            function open(c, i) {
-                cat = c; idx = i; lastFocus = document.activeElement;
-                lb.hidden = false; lb.classList.add('is-open');
-                document.documentElement.style.overflow = 'hidden';
-                requestAnimationFrame(() => lb.classList.add('is-visible'));
-                load();
-                lb.querySelector('[data-lb-close]').focus();
-            }
-            function close() {
-                video.pause(); video.removeAttribute('src'); video.load();
-                lb.classList.remove('is-visible');
-                document.documentElement.style.overflow = '';
-                setTimeout(() => { lb.classList.remove('is-open'); lb.hidden = true; }, 250);
-                lastFocus?.focus();
-            }
-            document.querySelectorAll('[data-open-clip]').forEach(el => {
-                const go = () => open(el.dataset.openClip, parseInt(el.dataset.index, 10) || 0);
-                el.addEventListener('click', go);
-                el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-            });
-            lb.querySelector('[data-lb-close]').addEventListener('click', close);
-            lb.addEventListener('click', e => { if (e.target === lb) close(); });
-            btnPrev.addEventListener('click', () => { if (idx > 0) { idx--; load(); } });
-            btnNext.addEventListener('click', () => { if (idx < CLIPS[cat].clips.length - 1) { idx++; load(); } });
-            video.addEventListener('contextmenu', e => e.preventDefault());
-            document.addEventListener('keydown', e => {
-                if (lb.hidden) return;
-                if (e.key === 'Escape') close();
-                if (e.key === 'ArrowRight' && !btnNext.disabled) btnNext.click();
-                if (e.key === 'ArrowLeft' && !btnPrev.disabled) btnPrev.click();
-            });
         })();
     </script>
 </x-layouts.guest>

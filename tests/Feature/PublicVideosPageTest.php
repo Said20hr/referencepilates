@@ -24,7 +24,7 @@ class PublicVideosPageTest extends TestCase
         ShortVideo::forceCreate(['category_id' => $top->id, 'video' => 'short-videos/demi roll up Cyrille 30s_1.mp4', 'thumbnail' => 'short-videos/x.jpg', 'available' => 1, 'son' => 1]);
     }
 
-    public function test_guest_sees_extracts_and_locked_member_videos(): void
+    public function test_guest_sees_free_extracts_without_locked_cards(): void
     {
         $this->seedCatalogue();
 
@@ -33,8 +33,8 @@ class PublicVideosPageTest extends TestCase
             ->assertSee('Pilates Tapis')
             ->assertSee('Demi roll up')
             ->assertSee('Avec Cyrille')
-            ->assertSee('Séance du dos')           // video from a child category
-            ->assertSee('Réservé aux membres')
+            ->assertDontSee('Réservé aux membres')  // no locked member cards for visitors
+            ->assertSee('1 séance')                 // member videos still counted (child category included)
             ->assertSee('demi%20roll%20up', false) // file URL is encoded
             ->assertDontSee('Séance brouillon')    // unpublished video
             ->assertDontSee('Cachée');             // hidden category
@@ -56,5 +56,16 @@ class PublicVideosPageTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->get('/videos')->assertOk()->assertSee("S'abonner maintenant");
+    }
+
+    public function test_home_page_plays_extracts_without_login(): void
+    {
+        $this->seedCatalogue();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-open-clip', false)
+            ->assertSee('demi%20roll%20up', false)
+            ->assertSee('Demi roll up');
     }
 }
