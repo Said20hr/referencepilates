@@ -57,45 +57,43 @@ class SocialiteController extends Controller
    */
     public function handleCallback($provider)
     {
-
-        if (($provider == 'facebook' || $provider == 'google') && request()->has('code') && !request()->has('denied'))
-        {
-            try
-            {
-                $user = Socialite::driver($provider)->stateless()->user();
-                $this->_registerOrLoginUser($user,$provider);
-            }
-            catch (GuzzleHttp\Exception\ClientException $e) {
-            $response = $e->getResponse();
-            $result =  $response->getBody();
-                dd($e->getMessage());
-            }
-            catch (Exception $e )
-            {
-                dd($e->getMessage());
-            }
-            return redirect()->route('dashboard.index');
-        }
-        else
-        {
-            return redirect()->route('register');
+        if (! in_array($provider, ['facebook', 'google'], true) || ! request()->has('code') || request()->has('denied')) {
+            return redirect()->route('login');
         }
 
+        try {
+            $user = Socialite::driver($provider)->stateless()->user();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'La connexion avec '.ucfirst($provider).' a échoué. Réessayez ou utilisez votre email et mot de passe.']);
+        }
+
+        if (! $user->getEmail()) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Votre compte '.ucfirst($provider).' ne partage pas d\'adresse email. Utilisez votre email et mot de passe.']);
+        }
+
+        $this->_registerOrLoginUser($user, $provider);
+
+        return redirect()->intended(route('dashboard.dashboard'));
     }
+
     protected function _registerOrLoginUser($data,$provider)
     {
 
-        $user = User::where('email', '=', $data->email)->first();
+        $user = User::where('email', '=', $data->getEmail())->first();
         if (!$user) {
             $user =  User::create([
                 'firstName' => array_key_exists('given_name',$data->user) ? $data->user['given_name']: $data->user['name'],
                 'lastName' => array_key_exists('family_name',$data->user) ? $data->user['family_name'] : '',
                 'name' => array_key_exists('name',$data->user) ? $data->user['name'] : '',
                 'email_verified_at' => array_key_exists('email_verified',$data->user) ? now() : null,
-                'email' => $data->user['email'],
+                'email' => $data->getEmail(),
                 'social_id' => $data->id,
                 'social_type' => $provider,
-                'password' =>Hash::make(rand(1,10000)),
+                'password' => Hash::make(\Illuminate\Support\Str::random(40)),
             ]);
             Auth::login($user);
         }

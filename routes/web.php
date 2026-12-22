@@ -55,6 +55,8 @@ Route::view('/policy', 'client/legal')->name('policy');
 Route::redirect('/cgv', '/terms')->name('terms.show');
 Route::redirect('/mentions-legales', '/policy')->name('policy.show');
 Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
+Route::get('login/{provider}/callback', [SocialiteController::class, 'handleCallback'])
+    ->whereIn('provider', ['google', 'facebook'])->name('social.callback');
 
 /*
 |--------------------------------------------------------------------------
