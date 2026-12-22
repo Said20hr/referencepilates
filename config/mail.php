@@ -115,4 +115,11 @@ return [
         ],
     ],
 
+    /*
+    | Who runs the site: greeting used in admin emails, and where admin alerts
+    | go (falls back to the first admin account when no address is set).
+    */
+    'admin_name' => env('MAIL_ADMIN_NAME', 'Saïda'),
+    'admin_address' => env('MAIL_ADMIN_ADDRESS'),
+
 ];

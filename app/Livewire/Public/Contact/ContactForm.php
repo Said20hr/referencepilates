@@ -58,7 +58,7 @@ class ContactForm extends Component
                 'subject' => $validatedData['subject'],
                 'question' => $validatedData['question'],
             ];
-            Mail::to(config('mail.admin_address', 'contact@referencepilates.com'))
+            Mail::to(config('mail.admin_address') ?: 'contact@referencepilates.com')
                 ->send(new AdminContact($mailInfo));
         } else {
 

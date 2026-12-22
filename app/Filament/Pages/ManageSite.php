@@ -9,7 +9,10 @@ use App\Mail\VideoAdded;
 use App\Notifications\MemberEmail;
 use BackedEnum;
 use Filament\Actions\Action;
+use App\Models\SiteContent;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Text;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -72,6 +75,39 @@ class ManageSite extends Page
                 ->icon(Heroicon::OutlinedUserCircle)
                 ->color('gray')
                 ->url(fn () => filament()->getProfileUrl()),
+            Action::make('authBackground')
+                ->label('Image de la page de connexion')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('gray')
+                ->modalHeading('Image de fond : connexion et inscription')
+                ->modalDescription('Photo affichée derrière les pages de connexion, d’inscription, de mot de passe oublié et de connexion à l’administration.')
+                ->modalSubmitActionLabel('Enregistrer')
+                ->fillForm(fn () => ['image' => SiteContent::valueFor('auth.background')])
+                ->schema([
+                    Text::make('Actuellement : '.(SiteContent::valueFor('auth.background') ? 'image personnalisée' : 'image d’origine')),
+                    FileUpload::make('image')
+                        ->label('Nouvelle image')
+                        ->image()
+                        ->imageEditor()
+                        ->disk('public')
+                        ->directory('site-settings/auth')
+                        ->maxSize(5120)
+                        ->helperText('JPG, PNG ou WEBP, 5 Mo maximum. Format paysage conseillé (au moins 1920 px de large). Laissez vide pour revenir à l’image d’origine.'),
+                ])
+                ->action(function (array $data) {
+                    $path = $data['image'] ?? null;
+                    $row = SiteContent::firstOrNew(['key' => 'auth.background']);
+                    $row->fill([
+                        'type' => 'image',
+                        'previous_value' => $row->value,
+                        'value' => $path,
+                        'updated_by' => auth()->id(),
+                    ]);
+                    $path ? $row->save() : ($row->exists ? $row->delete() : null);
+
+                    Notification::make()->success()
+                        ->title($path ? 'Image de connexion mise à jour' : 'Image d’origine rétablie')->send();
+                }),
             Action::make('testEmail')
                 ->label('Envoyer un email de test')
                 ->icon(Heroicon::OutlinedEnvelope)

@@ -34,11 +34,11 @@ class ShortVideoResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Contenu';
 
-    protected static ?string $navigationLabel = 'Extraits offerts';
+    protected static ?string $navigationLabel = 'Extraits des vidéos';
 
     protected static ?string $modelLabel = 'extrait';
 
-    protected static ?string $pluralModelLabel = 'extraits offerts';
+    protected static ?string $pluralModelLabel = 'extraits des vidéos';
 
     public static function canCreate(): bool
     {

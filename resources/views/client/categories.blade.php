@@ -68,7 +68,7 @@
                 @endphp
 
                 @if($loop->first)
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                         @endif
 
                         {{-- ══ CARD ══ --}}
@@ -77,10 +77,13 @@
 
                             {{-- Image hero OR coloured header --}}
                             @if($root->picture)
-                                <div class="h-40 overflow-hidden relative shrink-0" style="background:linear-gradient(135deg,#3f7d74,#2f5f58);">
-                                    <img src="{{ asset('storage/' . $root->picture) }}"
-                                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                                <div class="aspect-square overflow-hidden relative shrink-0" style="background:linear-gradient(135deg,#3f7d74,#2f5f58);">
+                                    <img src="{{ asset('storage/' . $root->picture) }}" aria-hidden="true"
+                                         class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60"
                                          alt="" onerror="this.style.display='none'">
+                                    <img src="{{ asset('storage/' . $root->picture) }}"
+                                         class="relative w-full h-full object-contain transition-transform duration-500 hover:scale-105"
+                                         alt="{{ $root->name }}" onerror="this.style.display='none'">
                                     <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60"></div>
                                     <div class="absolute bottom-0 left-0 right-0 px-5 pb-4">
                                         <h2 class="text-lg font-black text-white leading-tight">{{ $root->name }}</h2>

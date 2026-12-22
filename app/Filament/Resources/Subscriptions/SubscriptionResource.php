@@ -20,7 +20,18 @@ class SubscriptionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'name';
+    protected static ?string $recordTitleAttribute = 'stripe_id';
+
+    /** Global search finds a subscription by its member (there is no name column). */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['stripe_id', 'user.name', 'user.email'];
+    }
+
+    public static function getGlobalSearchResultTitle(\Illuminate\Database\Eloquent\Model $record): string
+    {
+        return 'Abonnement de '.($record->user?->name ?: $record->user?->email ?: '#'.$record->id);
+    }
 
     protected static ?string $navigationLabel = 'Abonnements';
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Faq;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -58,6 +59,36 @@ class SupportAssistant
     /** Questions and answers for the member help page, grouped by theme. */
     public function faq(User $user): array
     {
+        // Admin-managed FAQ (Contenu > FAQ) when it exists.
+        if (Faq::tableReady() && Faq::query()->exists()) {
+            $status = null;
+            $price = null;
+            $fill = function (string $text) use ($user, &$status, &$price) {
+                if (str_contains($text, '{statut}')) {
+                    $status ??= $this->statusSentence($user);
+                    $text = str_replace('{statut}', $status, $text);
+                }
+                if (str_contains($text, '{prix}')) {
+                    $price ??= ($this->priceLabel() ?? '');
+                    $text = str_replace('{prix}', $price, $text);
+                }
+
+                return $text;
+            };
+
+            $groups = [];
+            foreach (Faq::forMembers()->get() as $f) {
+                $groups[$f->group][] = [
+                    'q'     => $fill($f->question),
+                    'a'     => $fill($f->answer),
+                    'links' => $f->link_url ? [[$f->link_label ?: 'En savoir plus', $f->link_url]] : [],
+                ];
+            }
+            $order = array_values(array_unique(array_merge(Faq::GROUPS, array_keys($groups))));
+
+            return collect($order)->filter(fn ($g) => isset($groups[$g]))->mapWithKeys(fn ($g) => [$g => $groups[$g]])->all();
+        }
+
         $groups = [];
         foreach ($this->topics($user) as $t) {
             if (! empty($t['q'])) {
@@ -69,21 +100,63 @@ class SupportAssistant
         return collect($order)->filter(fn ($g) => isset($groups[$g]))->mapWithKeys(fn ($g) => [$g => $groups[$g]])->all();
     }
 
-    private function topics(User $user): array
+    /**
+     * Starting content for the admin-editable FAQ (no member context): the
+     * personal parts become the {statut} and {prix} placeholders.
+     */
+    public function defaultFaq(): array
     {
-        $plan  = Plan::first();
-        $price = $plan ? number_format((float) $plan->price, 2, ',', ' ').' €' : null;
+        $out = [];
+        foreach ($this->topics(null) as $t) {
+            if (empty($t['q'])) {
+                continue;
+            }
+            [$label, $url] = $t['links'][0] ?? [null, null];
+            $out[] = [
+                'group'      => $t['group'],
+                'question'   => $t['q'],
+                'answer'     => $t['answer'],
+                'link_label' => $label,
+                'link_url'   => $url ? (parse_url($url, PHP_URL_PATH) ?: '/') : null,
+            ];
+        }
+
+        return $out;
+    }
+
+    /** The member's own subscription status, as a sentence (used for {statut}). */
+    public function statusSentence(User $user): string
+    {
         $grant = $user->activeAccessGrant();
         $sub   = $user->subscriptions()->latest()->first();
 
-        $status = match (true) {
+        return match (true) {
             (bool) $grant => 'Votre accès est <strong>offert par l\'équipe</strong>'.($grant->ends_at ? ' jusqu\'au <strong>'.$grant->ends_at->format('d/m/Y').'</strong>' : '').'.',
             $sub && $sub->onTrial() => 'Vous êtes en <strong>période d\'essai</strong> jusqu\'au <strong>'.$sub->trial_ends_at?->format('d/m/Y').'</strong>.',
             $sub && $sub->onGracePeriod() => 'Votre abonnement est résilié : vous gardez l\'accès jusqu\'au <strong>'.$sub->ends_at?->format('d/m/Y').'</strong>.',
             $sub && $sub->valid() => 'Votre abonnement est <strong>actif</strong>.',
             default => 'Vous n\'avez pas d\'abonnement actif pour le moment.',
         };
+    }
 
+    public function priceLabel(): ?string
+    {
+        $plan = Plan::first();
+
+        return $plan ? number_format((float) $plan->price, 2, ',', ' ').' €' : null;
+    }
+
+    private function topics(?User $user): array
+    {
+        if (! $user) {
+            return $this->topicsWith('{statut}', '{prix}');
+        }
+
+        return $this->topicsWith($this->statusSentence($user), $this->priceLabel());
+    }
+
+    private function topicsWith(string $status, ?string $price): array
+    {
         $categories = Category::whereNull('parent_id')->orderBy('order')->pluck('name')
             ->map(fn ($n) => '« '.e($n).' »')->implode(', ');
 

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="relative w-full min-h-screen bg-cover bg-center flex items-center justify-center py-24"
-             style="background-image: url({{asset('guest/img/auth.jpg')}});">
+             style="background-image: url({{ \App\Models\SiteContent::authBackground() }});">
 
         <div class="absolute inset-0 bg-black bg-opacity-50"></div>
 

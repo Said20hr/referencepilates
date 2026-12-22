@@ -34,4 +34,18 @@ class SiteContent extends Model
     {
         return self::map()[$key] ?? null;
     }
+
+    /** URL of an admin-replaceable image, or the default file. */
+    public static function imageUrl(string $key, string $defaultAsset): string
+    {
+        $stored = self::valueFor($key);
+
+        return $stored ? asset('storage/'.$stored) : asset($defaultAsset);
+    }
+
+    /** Background photo of the sign-in, sign-up and password pages. */
+    public static function authBackground(): string
+    {
+        return self::imageUrl('auth.background', 'guest/img/auth.jpg');
+    }
 }

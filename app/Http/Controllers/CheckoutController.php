@@ -149,6 +149,11 @@ class CheckoutController extends Controller
                 'param'    => $e->getStripeParam(),
                 'message'  => $e->getMessage(),
             ]);
+            \App\Support\SiteAlert::send('checkout-invalid:'.$e->getStripeParam(), 'Un paiement a échoué à cause des réglages Stripe', [
+                'Message Stripe : '.$e->getMessage(),
+                'Membre : '.$user->email,
+                'Vérifiez la formule (identifiant de prix Stripe) et les clés dans Paramètres Stripe.',
+            ]);
 
             return redirect()->route('checkout.index')
                 ->withErrors(['payment' => $e->getMessage()]);
@@ -156,6 +161,10 @@ class CheckoutController extends Controller
         } catch (\Stripe\Exception\AuthenticationException $e) {
             Log::critical('[Checkout] Stripe AuthenticationException — check STRIPE_SECRET in .env', [
                 'message' => $e->getMessage(),
+            ]);
+            \App\Support\SiteAlert::send('checkout-auth', 'Les clés Stripe du site sont refusées', [
+                'Aucun membre ne peut payer tant que ce n\'est pas réglé.',
+                'Vérifiez la clé secrète dans Paramètres Stripe.',
             ]);
 
             return redirect()->route('checkout.index')
@@ -194,17 +203,17 @@ class CheckoutController extends Controller
             'lastName'       => $user->lastName,
             'email'          => $user->email,
             'planName'       => $plan->name,
-            'adminName'      => $admin?->name,
-            'adminFirstName' => $admin?->firstName,
+            'adminName'      => config('mail.admin_name', 'Saïda'),
+            'adminFirstName' => config('mail.admin_name', 'Saïda'),
             'adminLastName'  => $admin?->lastName,
-            'adminEmail'     => $admin?->email,
+            'adminEmail'     => config('mail.admin_address') ?: $admin?->email,
         ];
 
         try {
             Mail::to($user->email)->queue(new StartFreeTrial($mailInfo));
 
-            if ($admin) {
-                Mail::to($admin->email)->queue(new AdminStartTrail($mailInfo));
+            if ($mailInfo['adminEmail']) {
+                Mail::to($mailInfo['adminEmail'])->queue(new AdminStartTrail($mailInfo));
             }
         } catch (\Exception $e) {
             Log::warning('[Checkout] Subscription email failed', [

@@ -13,11 +13,11 @@ class MessageAnswered extends Notification
 {
     use Queueable;
 
-    public function __construct(public Appointment $message) {}
+    public function __construct(public Appointment $message, public array $channels = ['mail', 'database']) {}
 
     public function via($notifiable): array
     {
-        return ['mail', 'database'];
+        return $this->channels;
     }
 
     public function toMail($notifiable): MailMessage

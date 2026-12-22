@@ -353,7 +353,7 @@
         slotMinTime: '06:00:00', slotMaxTime: '23:00:00', allDayText: 'Journée',
         dayMaxEvents: 3, moreLinkText: n => '+' + n,
         events: EVENTS.map(e => ({ ...e, classNames: ['rp-ev', 'rp-ev--' + e.kind], backgroundColor: COLORS[e.kind], borderColor: e.kind === 'history' ? '#c8a96a' : COLORS[e.kind], startEditable: !!e.editable })),
-        editable: true, eventDurationEditable: false,
+        eventDisplay: 'block', editable: true, eventDurationEditable: false,
         dateClick: info => { if (info.dateStr.substring(0, 10) >= today) openPlanner(info.dateStr.substring(0, 10)); },
         eventClick: info => { info.jsEvent.preventDefault(); openEvent(info.event); },
         eventContent: arg => {
@@ -411,6 +411,9 @@
     .rp-ev { border-radius: 8px !important; padding: 2px 6px !important; font-size: 12px; font-weight: 600; cursor: pointer; margin: 1px 4px !important; }
     .rp-ev .rp-ev__inner { display: flex; align-items: center; gap: 8px; overflow: hidden; color: #fff; white-space: nowrap; text-overflow: ellipsis; }
     .rp-ev .rp-ev__inner span { overflow: hidden; text-overflow: ellipsis; }
+    .rp-ev--planned:not(.fc-list-event) { background: #3d7b74 !important; border-color: #3d7b74 !important; }
+    .rp-ev--done:not(.fc-list-event) { background: #c8a96a !important; border-color: #c8a96a !important; }
+    .rp-ev--missed:not(.fc-list-event) { background: #b5a597 !important; border-color: #b5a597 !important; }
     .rp-ev--history .rp-ev__inner { color: #8a6d33; }
     .rp-ev--missed .rp-ev__inner span { text-decoration: line-through; opacity: .85; }
     .fc-list .rp-ev .rp-ev__inner { color: #322218; white-space: normal; }

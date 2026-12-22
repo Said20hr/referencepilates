@@ -2,7 +2,7 @@
 <style>
     .fi-simple-layout {
         background: linear-gradient(135deg, rgba(42,30,22,.86), rgba(47,95,88,.78)),
-                    url('{{ asset('guest/img/auth.jpg') }}') center / cover no-repeat fixed !important;
+                    url('{{ \App\Models\SiteContent::authBackground() }}') center / cover no-repeat fixed !important;
     }
     .fi-simple-main {
         border-radius: 22px !important;
