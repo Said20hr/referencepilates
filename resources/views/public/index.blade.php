@@ -195,7 +195,7 @@
                 <div class="container mx-auto px-6 xl:px-0">
                     <div class="rph-head">
                         <div>
-                            <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.clips.label">Extraits offerts</x-edit></p>
+                            <p class="rp-label sr sr-d1 mb-5"><x-edit key="home.clips.label">Extraits des vidéos</x-edit></p>
                             <h2 class="rp-heading rp-heading--md sr sr-d2"><x-edit key="home.clips.title">Regardez un avant-goût<br><em class="rp-em rp-em--teal">de nos séances</em></x-edit></h2>
                         </div>
                         <div class="rph-arrows">
@@ -428,20 +428,25 @@
 
                     <div class="xl:w-3/5 w-full" x-data="{ open: 1 }">
                         <div class="space-y-3">
-                            @foreach([
+                            @php
+                                $rpHomeFaqs = \App\Models\Faq::tableReady() && \App\Models\Faq::query()->exists()
+                                    ? \App\Models\Faq::forHome()->get()->values()->map(fn ($f, $i) => ['id' => $i + 1, 'q' => $f->question, 'a' => $f->answer, 'db' => true])->all()
+                                    : [
                                 ['id'=>1,'q'=>'Le Pilates est-il adapté aux débutants ?',               'a'=>'Absolument ! Le Pilates est accessible à tous les niveaux. Nos cours débutants sont conçus pour vous initier en douceur aux fondamentaux, avec des exercices progressifs adaptés à votre rythme.'],
                                 ['id'=>2,'q'=>'À quoi dois-je m\'attendre lors de ma première séance ?','a'=>'Vous découvrirez les principes de base : la respiration, l\'alignement et les mouvements fondamentaux. Nos instructeurs diplômés vous guideront pas à pas dès le départ.'],
                                 ['id'=>3,'q'=>'Combien de séances par semaine sont recommandées ?',     'a'=>'Pour des résultats optimaux, 2 à 3 séances par semaine. Même une séance hebdomadaire apporte des bénéfices notables sur la posture, la souplesse et le renforcement musculaire.'],
                                 ['id'=>4,'q'=>'De quel équipement ai-je besoin ?',                      'a'=>'Un simple tapis de yoga suffit pour commencer. Certaines vidéos utilisent des accessoires (ballon, theraband, petits haltères), mais nous proposons toujours des alternatives sans matériel.'],
                                 ['id'=>5,'q'=>'Puis-je annuler mon abonnement à tout moment ?',        'a'=>'Oui, annulation en un seul clic depuis votre espace membre, sans justification. Aucun engagement, aucune pénalité.'],
-                            ] as $faq)
-                                <div class="rp-faq-item sr sr-d{{ $faq['id'] }}"
+                            ];
+                            @endphp
+                            @foreach($rpHomeFaqs as $faq)
+                                <div class="rp-faq-item sr sr-d{{ min($faq['id'], 5) }}"
                                      :class="open === {{ $faq['id'] }} ? 'rp-faq-item--open' : ''">
                                     <button class="rp-faq-item__btn"
                                             @click="open = open === {{ $faq['id'] }} ? null : {{ $faq['id'] }}">
                             <span class="rp-faq-item__question"
                                   :class="open === {{ $faq['id'] }} ? 'rp-faq-item__question--open' : ''">
-                                <x-edit :key="'home.faq.q'.$faq['id']">{{ $faq['q'] }}</x-edit>
+                                @if(! empty($faq['db'])){{ $faq['q'] }}@else<x-edit :key="'home.faq.q'.$faq['id']">{{ $faq['q'] }}</x-edit>@endif
                             </span>
                                         <span class="rp-faq-item__toggle"
                                               :class="open === {{ $faq['id'] }} ? 'rp-faq-item__toggle--open' : ''">
@@ -451,7 +456,7 @@
                             </span>
                                     </button>
                                     <div x-show="open === {{ $faq['id'] }}" x-collapse>
-                                        <p class="rp-faq-item__answer"><x-edit :key="'home.faq.a'.$faq['id']">{{ $faq['a'] }}</x-edit></p>
+                                        @if(! empty($faq['db']))<div class="rp-faq-item__answer">{!! $faq['a'] !!}</div>@else<p class="rp-faq-item__answer"><x-edit :key="'home.faq.a'.$faq['id']">{{ $faq['a'] }}</x-edit></p>@endif
                                     </div>
                                 </div>
                             @endforeach

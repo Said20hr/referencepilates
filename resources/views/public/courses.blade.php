@@ -157,7 +157,7 @@
                         <h1><x-edit key="videos.h11">Le Pilates chez vous,<br><em>à votre rythme.</em></x-edit></h1>
                         <p class="lead">
                             <x-edit key="videos.p2">Des séances guidées par Saïda et Cyrille, du premier enroulé aux
-                            circuits les plus toniques. Regardez quelques extraits offerts ci-dessous.</x-edit>
+                            circuits les plus toniques. Regardez quelques extraits des vidéos ci-dessous.</x-edit>
                         </p>
 
                         <div class="rpv-stats">
@@ -190,7 +190,7 @@
                             </span>
                             <div class="rpv-reel__meta">
                                 <div>
-                                    <small>Extrait offert</small>
+                                    <small>Extrait de vidéo</small>
                                     <p>{{ $fx->title }}</p>
                                 </div>
                                 @if($fx->coach)
@@ -231,7 +231,7 @@
                             <span class="rpv-meta">
                                 {{ $category->count }} {{ $category->count > 1 ? 'séances' : 'séance' }}
                                 @if($category->minutes >= 60) · {{ round($category->minutes / 60) }} h de cours @elseif($category->minutes > 0) · {{ $category->minutes }} min @endif
-                                @if($category->extracts->isNotEmpty()) · {{ $category->extracts->count() }} {{ $category->extracts->count() > 1 ? 'extraits offerts' : 'extrait offert' }} @endif
+                                @if($category->extracts->isNotEmpty()) · {{ $category->extracts->count() }} {{ $category->extracts->count() > 1 ? 'extraits des vidéos' : 'extrait de vidéo' }} @endif
                             </span>
                             <h2>{{ $category->name }} @if($category->closed)<span class="rpv-soon">Bientôt</span>@endif</h2>
                             @if($category->description)
@@ -252,7 +252,7 @@
                                 <button type="button" class="rpv-card" data-open-clip="{{ $category->id }}" data-index="{{ $loop->index }}">
                                     <div class="rpv-thumb">
                                         <img src="{{ $clip->poster }}" alt="{{ $clip->title }}" loading="lazy" decoding="async">
-                                        <span class="rpv-badge">Extrait offert</span>
+                                        <span class="rpv-badge">Extrait de vidéo</span>
                                         <span class="rpv-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
                                     </div>
                                     <h3>{{ $clip->title }}</h3>

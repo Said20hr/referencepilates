@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /mon-espace
+Disallow: /checkout
+
+Sitemap: https://referencepilates.com/sitemap.xml

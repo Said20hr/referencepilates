@@ -16,12 +16,14 @@
                         @foreach($categories as $category)
                         <li>
                             <a href="{{route('dashboard.category.video',$category->id )}}">
-                                <div class="rounded-md overflow-hidden relative w-full h-40">
+                                <div class="rounded-md overflow-hidden relative w-full aspect-square" style="background:linear-gradient(135deg,#3f7d74,#2f5f58);">
+                                    <img src="{{asset('storage/'.$category->picture)}}" aria-hidden="true"
+                                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" alt="">
                                     <div
                                         class="absolute w-full h-2/5 -bottom-6 bg-gradient-to-b from-transparent to-purple-800 z-10">
                                     </div>
                                     <img src="{{asset('storage/'.$category->picture)}}"
-                                        class="absolute w-full h-full object-cover overly" alt="">
+                                        class="absolute w-full h-full object-contain overly" alt="">
                                     <div class="absolute bottom-0 w-full p-2 text-white z-20 font-semibold text-lg">
                                         {{$category->name}} </div>
                                 </div>

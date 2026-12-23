@@ -1,5 +1,5 @@
 @component('mail::message')
-# Bonjour {{ $mailInfo['adminFirstName'] }},
+# Bonjour {{ config('mail.admin_name', 'Saïda') }},
 
 {{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) a annulé son abonnement sur notre plateforme Référence Pilates.
 

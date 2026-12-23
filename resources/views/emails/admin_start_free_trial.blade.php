@@ -1,5 +1,5 @@
 @component('mail::message')
-# Bonjour {{ $mailInfo['adminFirstName'] }},
+# Bonjour {{ config('mail.admin_name', 'Saïda') }},
 
 Nous avons le plaisir de vous informer qu’un nouveau client {{ $mailInfo['firstName'] }} {{ $mailInfo['lastName'] }} ({{ $mailInfo['email'] }}) vient de débuter sa période d’essai gratuite.
 

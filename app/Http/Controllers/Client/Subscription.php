@@ -129,10 +129,10 @@ class Subscription extends Controller
             'firstName'      => $user->firstName,
             'lastName'       => $user->lastName,
             'email'          => $user->email,
-            'adminName'      => $admin?->name,
-            'adminFirstName' => $admin?->firstName,
+            'adminName'      => config('mail.admin_name', 'Saïda'),
+            'adminFirstName' => config('mail.admin_name', 'Saïda'),
             'adminLastName'  => $admin?->lastName,
-            'adminEmail'     => $admin?->email,
+            'adminEmail'     => config('mail.admin_address') ?: $admin?->email,
         ];
     }
 }

@@ -70,17 +70,18 @@ class MemberMessageResource extends Resource
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
-                    ->state(fn (Appointment $r) => $r->answer ? 'Répondu' : 'En attente')
-                    ->color(fn (string $state) => $state === 'Répondu' ? 'success' : 'warning')
+                    ->state(fn (Appointment $r) => $r->answer ? 'Répondu' : ($r->read_at ? 'Lu' : 'Nouveau'))
+                    ->color(fn (string $state) => match ($state) { 'Répondu' => 'success', 'Lu' => 'info', default => 'warning' })
                     ->description(fn (Appointment $r) => $r->answeredBy ? 'par '.$r->answeredBy->name : null),
             ])
             ->filters([
                 SelectFilter::make('state')
                     ->label('Statut')
                     ->default('waiting')
-                    ->options(['waiting' => 'En attente', 'answered' => 'Répondu'])
+                    ->options(['waiting' => 'En attente de réponse', 'unread' => 'Non lus', 'answered' => 'Répondu'])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         'waiting'  => $query->whereNull('answer'),
+                        'unread'   => $query->whereNull('answer')->whereNull('read_at'),
                         'answered' => $query->whereNotNull('answer'),
                         default    => $query,
                     }),
@@ -92,7 +93,14 @@ class MemberMessageResource extends Resource
                     ->color(fn (Appointment $r) => $r->answer ? 'gray' : 'primary')
                     ->slideOver()
                     ->modalHeading(fn (Appointment $r) => 'Réponse à '.($r->user?->name ?? 'ce membre'))
-                    ->fillForm(fn (Appointment $r) => ['answer' => $r->answer])
+                    ->fillForm(function (Appointment $r) {
+                        // Opening the message marks it as read.
+                        if (! $r->read_at) {
+                            $r->forceFill(['read_at' => now()])->saveQuietly();
+                        }
+
+                        return ['answer' => $r->answer];
+                    })
                     ->schema(fn (Appointment $r) => [
                         Text::make('Sujet : '.$r->subject),
                         Text::make((string) $r->question),
@@ -105,13 +113,44 @@ class MemberMessageResource extends Resource
                     ])
                     ->modalSubmitActionLabel('Envoyer la réponse')
                     ->action(function (Appointment $record, array $data) {
-                        $record->update([
+                        // Save first: the reply is kept and the message is marked
+                        // read and answered even if the email cannot be sent.
+                        $record->forceFill([
                             'answer'      => $data['answer'],
                             'answered_at' => now(),
                             'answered_by' => auth()->id(),
-                        ]);
+                            'read_at'     => $record->read_at ?? now(),
+                        ])->save();
 
-                        $record->user?->notify(new MessageAnswered($record->fresh(['answeredBy'])));
+                        $record = $record->fresh(['user', 'answeredBy']);
+                        $recipient = $record->user;
+
+                        if (! $recipient) {
+                            Notification::make()->title('Réponse enregistrée')
+                                ->body('Ce message n\'est lié à aucun compte membre : répondez-lui directement à '.($record->email ?: 'son adresse email').'.')
+                                ->warning()->send();
+
+                            return;
+                        }
+
+                        // In-app notification (Support & Contact + bell).
+                        try {
+                            $recipient->notifyNow(new MessageAnswered($record, ['database']));
+                        } catch (\Throwable $e) {
+                            report($e);
+                        }
+
+                        // Email, sent separately so a mail error never blocks the reply.
+                        try {
+                            $recipient->notifyNow(new MessageAnswered($record, ['mail']));
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()->title('Réponse enregistrée, email non envoyé')
+                                ->body('Le membre voit la réponse dans son espace, mais l\'email n\'a pas pu partir. Vérifiez les réglages d\'envoi d\'emails.')
+                                ->warning()->persistent()->send();
+
+                            return;
+                        }
 
                         Notification::make()->title('Réponse envoyée au membre')->success()->send();
                     }),
