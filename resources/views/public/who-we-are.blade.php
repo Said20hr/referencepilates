@@ -39,7 +39,7 @@
             @else
                 @php
                     $user         = auth()->user();
-                    $hasActiveSub = $user->subscribed($plan->stripe_name ?? '') ?? false;
+                    $hasActiveSub = $user->hasAccess();
                 @endphp
 
                 @unless($hasActiveSub)

@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Users\Tables;
 
 use App\Filament\Concerns\GrantsAccess;
+use App\Filament\Concerns\HandlesStripe;
 use App\Models\User;
+use App\Support\SubscriptionState;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 class UsersTable
 {
     use GrantsAccess;
+    use HandlesStripe;
 
     public static function configure(Table $table): Table
     {
@@ -115,7 +118,18 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->modalDescription('Les comptes sont supprimés définitivement et leurs abonnements Stripe annulés tout de suite.')
+                        ->action(function (\Illuminate\Support\Collection $records): void {
+                            $deleted = $records->filter(fn (User $user) => self::tryStripe(
+                                fn () => $user->delete(),
+                                'Compte non supprimé : '.$user->email,
+                            ))->count();
+
+                            if ($deleted) {
+                                \Filament\Notifications\Notification::make()->success()->title($deleted.' compte(s) supprimé(s)')->send();
+                            }
+                        }),
                 ]),
             ]);
     }
@@ -166,6 +180,16 @@ class UsersTable
             $label = $valid->stripe_status === 'past_due' ? 'Paiement en retard' : 'Abonné';
 
             return $out($label, $valid->stripe_status === 'past_due' ? 'danger' : 'success', $valid->created_at, self::nextRenewal($valid), 'Prochain prélèvement (mensuel)');
+        }
+
+        $manual = $user->subscriptions->first(fn ($sub) => SubscriptionState::of($sub) === SubscriptionState::MANUAL);
+        if ($manual) {
+            return $out('Accès offert', 'info', $manual->created_at, $manual->ends_at, $manual->ends_at ? 'Fin de l’accès offert' : 'Sans date de fin');
+        }
+
+        $unpaid = $subs->first(fn ($sub) => SubscriptionState::of($sub) === SubscriptionState::UNPAID);
+        if ($unpaid) {
+            return $out('Impayé', 'danger', $unpaid->created_at, null, 'Accès suspendu');
         }
 
         $last = $subs->sortByDesc('created_at')->first();

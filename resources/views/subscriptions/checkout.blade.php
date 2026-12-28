@@ -10,30 +10,14 @@
                 $user = auth()->user();
                 $plan = $plans->first();
 
-                // Load all subs to detect manual ones (not visible via Cashier subscribed())
-                $allSubs      = $user->subs ?? collect();
-                $now          = \Carbon\Carbon::now();
+                $now  = \Carbon\Carbon::now();
 
-                // Check for active manual subscription
-                $manualSub = $allSubs->first(function ($sub) use ($now) {
-                    if ($sub->stripe_status !== 'manual') return false;
-                    if (is_null($sub->ends_at)) return true;
-                    return $now->lte(\Carbon\Carbon::parse($sub->ends_at)->endOfDay());
-                });
-
-                $isSubscribed   = $plan && $user->subscribed($plan->stripe_name);
-                $subscription   = $isSubscribed ? $user->subscription($plan->stripe_name) : null;
-
-                $onTrial        = $subscription?->onTrial()       ?? false;
-                $onGrace        = $subscription?->onGracePeriod() ?? false;
-                $isEnded        = $subscription?->ended()         ?? false;
-                $isPastDue      = $subscription?->stripe_status === 'past_due';
-                $isIncomplete   = in_array($subscription?->stripe_status, ['incomplete', 'incomplete_expired']);
-                $isActive       = $isSubscribed && !$onTrial && !$onGrace && !$isEnded && !$isPastDue && !$isIncomplete;
-
-                // Show form only if: never subscribed (and no manual), or subscription fully ended
-                $hasActiveAccess = $isActive || $onTrial || $onGrace || $manualSub;
-                $canSubscribe    = !$hasActiveAccess && (!$isSubscribed || $isEnded || $isIncomplete);
+                // $state comes from App\Support\SubscriptionState, like the video access.
+                $manualSub = $state === 'manual' ? $subscription : null;
+                $isPastDue = in_array($state, ['past_due', 'unpaid']);
+                $onGrace   = $state === 'grace';
+                $onTrial   = $state === 'trial';
+                $isActive  = $state === 'active';
             @endphp
 
             {{-- ══════════════════════════════════════════════════
@@ -57,7 +41,7 @@
 
                         @php
                             $benefits = [
-                                ['icon' => 'gift-outline',             'text' => "14 jours d'essai gratuit"],
+                                ['icon' => 'gift-outline',             'text' => $givesTrial ? "14 jours d'essai gratuit" : 'Retrouvez votre progression et votre programme'],
                                 ['icon' => 'play-circle-outline',      'text' => 'Accès illimité à toutes les vidéos'],
                                 ['icon' => 'layers-outline',           'text' => 'Sur tapis, avec ou sans matériel, tous niveaux'],
                                 ['icon' => 'calendar-outline',         'text' => 'Nouvelles vidéos ajoutées chaque mois'],
@@ -102,7 +86,7 @@
                         <div class="px-8 pt-8 pb-5 border-b border-dashed border-gray-200 text-center">
                             <p class="rp-label rp-label--center mb-2">Abonnement</p>
                             <h2 class="text-2xl font-bold text-gray-900">Choisissez votre formule</h2>
-                            <p class="text-sm text-gray-500 mt-1">14 jours gratuits · Sans engagement · Résiliable à tout moment</p>
+                            <p class="text-sm text-gray-500 mt-1">{{ $givesTrial ? '14 jours gratuits · ' : '' }}Sans engagement · Résiliable à tout moment</p>
                         </div>
 
                         <div class="px-8 py-7 space-y-6">
@@ -292,9 +276,9 @@
                                         class="rp-btn rp-btn--teal rp-btn--full w-full">
                                     <span id="btn-default">
                                         <span class="rp-btn__main">
-                                            Démarrer mon essai gratuit — <span id="price">{{ $firstPlan->price() }}</span>
+                                            {{ $givesTrial ? 'Démarrer mon essai gratuit' : 'Me réabonner' }} — <span id="price">{{ $firstPlan->price() }}</span>
                                         </span>
-                                        <span class="rp-btn__sub">14 jours gratuits · Sans engagement</span>
+                                        <span class="rp-btn__sub">{{ $givesTrial ? '14 jours gratuits · Sans engagement' : 'Paiement aujourd\'hui · Sans engagement' }}</span>
                                     </span>
                                     <span id="btn-loading" style="display:none"
                                           class="flex items-center justify-center gap-2 py-1">
@@ -328,7 +312,7 @@
                     {{-- ── MANUAL (admin-created) ── --}}
                     @if($manualSub)
                         @php
-                            $manualEndsAt   = $manualSub->ends_at ? \Carbon\Carbon::parse($manualSub->ends_at) : null;
+                            $manualEndsAt   = ($end = $manualSub->ends_at ?? $manualSub->trial_ends_at) ? \Carbon\Carbon::parse($end) : null;
                             $manualDaysLeft = $manualEndsAt ? max(0, (int) $now->diffInDays($manualEndsAt, false)) : null;
                         @endphp
                         <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
@@ -397,7 +381,7 @@
                                 </p>
                             </div>
                             <div class="px-8 py-6 flex flex-col sm:flex-row gap-3">
-                                <a href="{{ route('profile.show') }}" class="rp-btn rp-btn--teal flex-1">
+                                <a href="{{ route('dashboard.billing.index') }}" class="rp-btn rp-btn--teal flex-1">
                                     <span class="rp-btn__main">Mettre à jour mon paiement</span>
                                     <span class="rp-btn__sub">Éviter la suspension de votre accès</span>
                                 </a>
@@ -477,7 +461,7 @@
                                 </a>
                                 <form action="{{ route('dashboard.cancel', $subscription->id) }}"
                                       method="POST"
-                                      onsubmit="return confirm('Êtes-vous sûr de vouloir annuler votre essai ? Vous perdrez immédiatement l\'accès.')">
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir annuler votre essai ? Vous gardez l\'accès jusqu\'à la fin de l\'essai et ne serez pas prélevé.')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"

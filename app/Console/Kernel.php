@@ -28,6 +28,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('access:remind')->dailyAt('09:00')->withoutOverlapping();
         $schedule->command('planner:notify')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('cards:remind')->monthlyOn(1, '10:00')->withoutOverlapping();
+        $schedule->command('subscriptions:check')->dailyAt('04:30')->withoutOverlapping();
     }
 
     /**

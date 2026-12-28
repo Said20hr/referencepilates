@@ -8,7 +8,7 @@
     <title>{{ __('Référence Pilates')}} | {{ $titlePage }}</title>
     <meta name="title" content="Référence Pilates | {{ $title }}">
     <meta name="description" content="{{ $description }}">
-    <meta name="keywords" content="{{ $keywords }}">
+    <meta name="keywords" content="{{ $keywords ?? '' }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Site name for Google and social networks (Google reads the WebSite name below). --}}
     <meta name="application-name" content="Référence Pilates">

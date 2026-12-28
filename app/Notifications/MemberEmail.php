@@ -22,6 +22,8 @@ class MemberEmail extends Notification
     public const TRIAL_ENDING      = 'trial_ending';
     public const SUBSCRIPTION_ENDED = 'subscription_ended';
     public const SUBSCRIPTION_RESUMED = 'subscription_resumed';
+    public const SUBSCRIPTION_STARTED = 'subscription_started';
+    public const ACCESS_ENDING     = 'access_ending';
     public const PROMO_ENDING      = 'promo_ending';
     public const CARD_EXPIRING     = 'card_expiring';
     public const PASSWORD_CHANGED  = 'password_changed';
@@ -73,6 +75,18 @@ class MemberEmail extends Notification
                 ->subject('Votre abonnement a commencé')
                 ->line('Votre période d\'essai est terminée et votre abonnement a bien démarré. Merci de votre confiance !')
                 ->line('Vous gardez un accès illimité à toutes les vidéos. Vous pouvez gérer votre abonnement à tout moment depuis votre espace.')
+                ->action('Mon abonnement', $billing),
+
+            self::SUBSCRIPTION_STARTED => $mail
+                ->subject('Votre abonnement a commencé')
+                ->line('Votre abonnement Référence Pilates est actif. Merci de votre confiance !')
+                ->line('Vous avez un accès illimité à toutes les vidéos. Vous pouvez gérer ou résilier votre abonnement à tout moment depuis votre espace.')
+                ->action('Mon abonnement', $billing),
+
+            self::ACCESS_ENDING => $mail
+                ->subject('Votre accès se termine le '.$d['date'])
+                ->line('Votre accès aux vidéos Référence Pilates se termine le **'.$d['date'].'**.')
+                ->line('Pour continuer sans interruption, reprenez votre abonnement depuis votre espace avant cette date.')
                 ->action('Mon abonnement', $billing),
 
             self::TRIAL_ENDING => $mail

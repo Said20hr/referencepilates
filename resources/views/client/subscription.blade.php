@@ -240,7 +240,7 @@
                                     <div class="h-full bg-blue-700 rounded-full transition-all" style="width: {{ $trialProgress }}%"></div>
                                 </div>
                                 <p class="rp-body-text rp-body-text--sm text-blue-900 mt-2.5">
-                                    Votre premier prélèvement de <strong>{{ $plan->price() }}</strong> aura lieu le <strong>{{ $subscription->trial_ends_at->format('d/m/Y') }}</strong>.
+                                    Votre premier prélèvement de <strong>{{ $nextAmount ?? $plan->price() }}</strong> aura lieu le <strong>{{ $subscription->trial_ends_at->format('d/m/Y') }}</strong>.
                                 </p>
                             </div>
                         @endif
@@ -307,7 +307,7 @@
                                     </svg>
                                     <p class="rp-body-text rp-body-text--sm text-teal-900">
                                         @if($renewalDate)
-                                            Prochain prélèvement de <strong>{{ $plan->price() }}</strong> le <strong>{{ $renewalDate }}</strong>
+                                            Prochain prélèvement de <strong>{{ $nextAmount ?? $plan->price() }}</strong> le <strong>{{ $renewalDate }}</strong>
                                         @else
                                             Renouvellement automatique — <strong>{{ $plan->price() }}/mois</strong>
                                         @endif
@@ -322,7 +322,7 @@
                         {{-- ── Past due update CTA ─────────────────────────── --}}
                         @if($isPastDue && $setupIntent)
                             <div class="px-6 py-4 border-t border-gray-100 bg-red-50 flex items-center justify-between gap-4 flex-wrap">
-                                <p class="rp-body-text rp-body-text--sm text-red-900">Mettez à jour votre carte pour rétablir l'accès.</p>
+                                <p class="rp-body-text rp-body-text--sm text-red-900">{{ $isUnpaid ? 'Mettez à jour votre carte pour rétablir l\'accès.' : 'Mettez à jour votre carte pour garder l\'accès.' }}</p>
                                 <button id="open-card-modal-pastdue" class="rp-btn rp-btn--brown" style="border-radius:10px;padding:10px 20px;background:#b91c1c;">
                                     <span class="rp-btn__main" style="font-size:10px;">Mettre à jour ma carte</span>
                                 </button>
@@ -331,13 +331,13 @@
 
                         {{-- ── Action row ──────────────────────────────────── --}}
                         {{-- Manual: no cancel button, no subscribe CTA — they already have a subscription --}}
-                        @if($isGrace || $isTrial || ($isActive && !$isManual))
+                        @if($isGrace || $isTrial || $isPastDue || ($isActive && !$isManual))
                             <div class="px-6 py-5 border-t border-gray-100 flex items-center justify-end gap-3">
                                 @if($isGrace)
                                     <button id="open-resume-modal" class="rp-btn rp-btn--teal" style="border-radius:10px;padding:10px 24px;">
                                         <span class="rp-btn__main" style="font-size:10px;">Reprendre l'abonnement</span>
                                     </button>
-                                @elseif($isTrial || $isActive)
+                                @elseif($isTrial || $isActive || $isPastDue)
                                     <button id="open-cancel-modal" class="rp-btn rp-btn--outline" style="border-radius:10px;padding:10px 24px;">
                                         <span class="rp-btn__main" style="font-size:10px;">Résilier l'abonnement</span>
                                     </button>
@@ -581,7 +581,7 @@
     @endif
 
     {{-- ── CANCEL MODAL ─────────────────────────────────────────────── --}}
-    @if($subscription && ($isTrial || $isActive) && !$isManual)
+    @if($subscription && ($isTrial || $isActive || $isPastDue) && !$isManual)
         <div id="cancel-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
             <div id="cancel-modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
             <div class="modal-panel relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
@@ -603,11 +603,17 @@
                     <h3 class="rp-heading text-center mb-3" style="font-size:16px;">Voulez-vous vraiment résilier ?</h3>
                     <p class="rp-body-text rp-body-text--sm text-center mb-2">
                         Vous perdrez l'accès à tous les cours Référence Pilates
-                        @if($renewalDate) le <strong>{{ $renewalDate }}</strong>.
+                        @if($isPastDue) dès maintenant.
+                        @elseif($renewalDate) le <strong>{{ $renewalDate }}</strong>.
                         @else à la fin de votre période en cours.
                         @endif
                     </p>
-                    <p class="rp-body-text rp-body-text--sm text-center mb-7 text-gray-400">Votre abonnement restera actif jusqu'à la fin de la période déjà payée.</p>
+                    <p class="rp-body-text rp-body-text--sm text-center mb-7 text-gray-400">
+                        @if($isPastDue) Votre dernier paiement n'est pas passé : la résiliation prend effet tout de suite et aucun nouveau prélèvement ne sera tenté.
+                        @elseif($isTrial) Vous gardez l'accès jusqu'à la fin de votre essai et ne serez pas prélevé.
+                        @else Votre abonnement restera actif jusqu'à la fin de la période déjà payée.
+                        @endif
+                    </p>
                     <div class="space-y-3">
                         <button id="close-cancel-modal" class="rp-btn rp-btn--teal rp-btn--full">
                             <span class="rp-btn__main">Conserver mon abonnement</span>
@@ -719,6 +725,49 @@
                     delete btn.dataset.originalHtml;
                 }
 
+                // First, so that cancelling still works when Stripe's script is blocked or fails.
+                $('open-cancel-modal')?.addEventListener('click', () => openModal('cancel-modal'));
+
+                function closeCancelModal() { closeModal('cancel-modal'); resetCancelModal(); }
+                $('cancel-modal-backdrop')?.addEventListener('click',  closeCancelModal);
+                $('close-cancel-modal')?.addEventListener('click',     closeCancelModal);
+                $('close-cancel-modal-2')?.addEventListener('click',   closeCancelModal);
+
+                $('go-to-step-2')?.addEventListener('click', () => {
+                    $('modal-step-1').classList.add('hidden');
+                    $('modal-step-2').classList.remove('hidden');
+                    const d = $('step-2-dot'), l = $('step-2-label');
+                    d?.classList.replace('bg-gray-200', 'bg-gray-900');
+                    d?.classList.replace('text-gray-500', 'text-white');
+                    l?.classList.replace('text-gray-400', 'text-gray-800');
+                });
+
+                $('cancel-form')?.addEventListener('submit', e => {
+                    const btn = $('cancel-submit-btn');
+                    if (btn?.disabled) { e.preventDefault(); return; }
+                    lockBtn(btn, 'Résiliation en cours…', 'spinner spinner-red');
+                });
+
+                function resetCancelModal() {
+                    $('modal-step-1')?.classList.remove('hidden');
+                    $('modal-step-2')?.classList.add('hidden');
+                    const d = $('step-2-dot'), l = $('step-2-label');
+                    d?.classList.replace('bg-gray-900', 'bg-gray-200');
+                    d?.classList.replace('text-white', 'text-gray-500');
+                    l?.classList.replace('text-gray-800', 'text-gray-400');
+                    unlockBtn($('cancel-submit-btn'));
+                }
+
+                $('open-resume-modal')?.addEventListener('click',     () => openModal('resume-modal'));
+                $('close-resume-modal')?.addEventListener('click',    () => closeModal('resume-modal'));
+                $('resume-modal-backdrop')?.addEventListener('click', () => closeModal('resume-modal'));
+
+                $('resume-form')?.addEventListener('submit', e => {
+                    const btn = $('resume-submit-btn');
+                    if (btn?.disabled) { e.preventDefault(); return; }
+                    lockBtn(btn, 'Réactivation en cours…', 'spinner spinner-teal');
+                });
+
                 @if($setupIntent)
                 const stripe   = Stripe('{{ config("cashier.key") }}');
                 const elements = stripe.elements({
@@ -797,47 +846,6 @@
                 });
                 @endif
 
-                $('open-cancel-modal')?.addEventListener('click', () => openModal('cancel-modal'));
-
-                function closeCancelModal() { closeModal('cancel-modal'); resetCancelModal(); }
-                $('cancel-modal-backdrop')?.addEventListener('click',  closeCancelModal);
-                $('close-cancel-modal')?.addEventListener('click',     closeCancelModal);
-                $('close-cancel-modal-2')?.addEventListener('click',   closeCancelModal);
-
-                $('go-to-step-2')?.addEventListener('click', () => {
-                    $('modal-step-1').classList.add('hidden');
-                    $('modal-step-2').classList.remove('hidden');
-                    const d = $('step-2-dot'), l = $('step-2-label');
-                    d?.classList.replace('bg-gray-200', 'bg-gray-900');
-                    d?.classList.replace('text-gray-500', 'text-white');
-                    l?.classList.replace('text-gray-400', 'text-gray-800');
-                });
-
-                $('cancel-form')?.addEventListener('submit', e => {
-                    const btn = $('cancel-submit-btn');
-                    if (btn?.disabled) { e.preventDefault(); return; }
-                    lockBtn(btn, 'Résiliation en cours…', 'spinner spinner-red');
-                });
-
-                function resetCancelModal() {
-                    $('modal-step-1')?.classList.remove('hidden');
-                    $('modal-step-2')?.classList.add('hidden');
-                    const d = $('step-2-dot'), l = $('step-2-label');
-                    d?.classList.replace('bg-gray-900', 'bg-gray-200');
-                    d?.classList.replace('text-white', 'text-gray-500');
-                    l?.classList.replace('text-gray-800', 'text-gray-400');
-                    unlockBtn($('cancel-submit-btn'));
-                }
-
-                $('open-resume-modal')?.addEventListener('click',     () => openModal('resume-modal'));
-                $('close-resume-modal')?.addEventListener('click',    () => closeModal('resume-modal'));
-                $('resume-modal-backdrop')?.addEventListener('click', () => closeModal('resume-modal'));
-
-                $('resume-form')?.addEventListener('submit', e => {
-                    const btn = $('resume-submit-btn');
-                    if (btn?.disabled) { e.preventDefault(); return; }
-                    lockBtn(btn, 'Réactivation en cours…', 'spinner spinner-teal');
-                });
             });
         </script>
     @endpush

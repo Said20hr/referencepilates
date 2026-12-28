@@ -5,51 +5,24 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Subscription;
 
 class BillingController extends Controller
 {
-    // ─────────────────────────────────────────────────────────────────
-    //  Status resolver — mirrors Paused middleware & admin form exactly
-    // ─────────────────────────────────────────────────────────────────
-
-    private function resolveSubscriptionStatus(Subscription $sub): string
-    {
-        $now       = Carbon::now();
-        $trialEnds = $sub->trial_ends_at ? Carbon::parse($sub->trial_ends_at) : null;
-        $endsAt    = $sub->ends_at       ? Carbon::parse($sub->ends_at)       : null;
-
-        if (in_array($sub->stripe_status, ['canceled', 'incomplete_expired'])) return 'canceled';
-        if ($sub->stripe_status === 'past_due')                                return 'past_due';
-
-        // Manual sub created by admin
-        if ($sub->stripe_status === 'manual') {
-            if (is_null($endsAt))               return 'manual_active';
-            if ($now->lte($endsAt->endOfDay())) return 'manual_active';
-            return 'manual_expired';
-        }
-
-        // Real Stripe sub
-        if ($trialEnds && $now->lte($trialEnds->endOfDay())) return 'trial';
-        if ($endsAt && $now->gt($endsAt->endOfDay()))        return 'ended';
-        if ($endsAt && $now->diffInDays($endsAt->endOfDay(), false) <= 3) return 'grace';
-        if ($sub->stripe_status === 'active')                return 'active';
-
-        return 'ended';
-    }
-
     // ── index ─────────────────────────────────────────────────────────
 
     public function index()
     {
-        $user          = auth()->user();
-        $subscriptions = Subscription::where('user_id', $user->id)->latest()->get();
-        $plan          = Plan::first();
+        $user = auth()->user();
+        $plan = Plan::first();
 
         // ── Sync Stripe invoices → local payments table ───────────
         $cacheKey = 'stripe_sync_' . $user->id;
@@ -58,6 +31,8 @@ class BillingController extends Controller
             $this->syncStripeInvoices($user, $plan);
             Cache::put($cacheKey, true, now()->addMinutes(5));
         }
+
+        $this->refreshDoubtfulSubscriptions($user);
 
         $payments = Payment::where('user_id', $user->id)->latest()->get();
 
@@ -101,10 +76,18 @@ class BillingController extends Controller
         }
 
         // ── Subscription state ────────────────────────────────────
-        $subscription = $subscriptions->first();
+        $subscriptions = Subscription::where('user_id', $user->id)->latest()->get();
+        $subscription  = SubscriptionState::main($subscriptions);
+
+        // A first payment that was never confirmed is not a subscription yet.
+        if ($subscription && SubscriptionState::of($subscription) === SubscriptionState::INCOMPLETE) {
+            $subscription = null;
+        }
 
         // Resolved state flags
         $isPastDue     = false;
+        $isUnpaid      = false; // past due, and Stripe stopped retrying: no access
+        $nextAmount    = null;
         $isGrace       = false;
         $isTrial       = false;
         $isEnded       = false;
@@ -132,52 +115,52 @@ class BillingController extends Controller
         $vipDaysLeft  = 0;
         $vipExpiresAt = null;
 
-        $accountAgeDays = Carbon::parse($user->created_at)->diffInDays(Carbon::now());
-
-        if ($user->vip > $accountAgeDays) {
+        if ($user->vipDaysLeft() > 0) {
             $vipActive    = true;
-            $vipDaysLeft  = $user->vip - $accountAgeDays;
+            $vipDaysLeft  = $user->vipDaysLeft();
             $vipExpiresAt = now()->addDays($vipDaysLeft)->format('d/m/Y');
         }
 
         if ($subscription) {
-            $resolvedStatus = $this->resolveSubscriptionStatus($subscription);
+            $resolvedStatus = SubscriptionState::of($subscription);
 
-            $isPastDue = $resolvedStatus === 'past_due';
+            $isUnpaid  = $resolvedStatus === 'unpaid';
+            $isPastDue = $isUnpaid || $resolvedStatus === 'past_due';
             $isGrace   = $resolvedStatus === 'grace';
             $isTrial   = $resolvedStatus === 'trial';
-            $isEnded   = in_array($resolvedStatus, ['ended', 'canceled', 'manual_expired']);
+            $isEnded   = in_array($resolvedStatus, ['ended', 'canceled', 'manual_ended']);
             $isActive  = $resolvedStatus === 'active';
-            $isManual  = $resolvedStatus === 'manual_active';
+            $isManual  = $resolvedStatus === 'manual';
 
             // ── Status label / color / icon ───────────────────────
             $statusLabel = match ($resolvedStatus) {
                 'past_due'      => 'Paiement en échec',
+                'unpaid'        => 'Impayé – Accès suspendu',
                 'grace'         => 'Résiliée – Période de grâce',
                 'trial'         => 'Essai gratuit en cours',
                 'active'        => 'Actif',
-                'manual_active' => 'Accès offert',
+                'manual'        => 'Accès offert',
                 'ended',
                 'canceled',
-                'manual_expired' => 'Expiré',
+                'manual_ended'  => 'Expiré',
                 default          => ucfirst($subscription->stripe_status ?? '—'),
             };
 
             $statusColor = match ($resolvedStatus) {
-                'past_due'      => 'bg-red-100 text-red-900 border-red-400',
+                'past_due', 'unpaid' => 'bg-red-100 text-red-900 border-red-400',
                 'grace'         => 'bg-amber-100 text-amber-900 border-amber-400',
                 'trial'         => 'bg-blue-100 text-blue-900 border-blue-400',
                 'active'        => 'bg-teal-100 text-teal-900 border-teal-400',
-                'manual_active' => 'bg-purple-100 text-purple-900 border-purple-400',
+                'manual'        => 'bg-purple-100 text-purple-900 border-purple-400',
                 default         => 'bg-gray-200 text-gray-700 border-gray-400',
             };
 
             $iconBg = match ($resolvedStatus) {
-                'past_due'      => 'bg-red-700',
+                'past_due', 'unpaid' => 'bg-red-700',
                 'grace'         => 'bg-amber-600',
                 'trial'         => 'bg-blue-700',
                 'active'        => 'bg-teal-700',
-                'manual_active' => 'bg-purple-700',
+                'manual'        => 'bg-purple-700',
                 default         => 'bg-gray-500',
             };
 
@@ -189,6 +172,13 @@ class BillingController extends Controller
                 $subscription->ends_at !== null                     => $subscription->ends_at->format('d/m/Y'),
                 default                                             => null,
             };
+
+            // ── Next charge, as Stripe will make it (promo price included) ──
+            if (($isActive || $isTrial) && ! $isManual) {
+                $next        = $this->nextCharge($user, $subscription);
+                $nextAmount  = $next['amount'] ?? null;
+                $renewalDate = $isTrial ? $renewalDate : ($next['date'] ?? null);
+            }
 
             // ── Trial progress ────────────────────────────────────
             if ($isTrial && $subscription->trial_ends_at) {
@@ -209,7 +199,7 @@ class BillingController extends Controller
             // ── Grace progress ────────────────────────────────────
             if ($isGrace && $subscription->ends_at) {
                 $graceDaysLeft = max(0, (int) now()->diffInDays($subscription->ends_at, false));
-                $graceDaysTotal = 30;
+                $graceDaysTotal = max(30, $graceDaysLeft);
                 $graceProgress  = min(100, (int) round((($graceDaysTotal - $graceDaysLeft) / $graceDaysTotal) * 100));
             }
 
@@ -242,6 +232,7 @@ class BillingController extends Controller
             'setupIntent',
             // state flags
             'isPastDue',
+            'isUnpaid',
             'isGrace',
             'isTrial',
             'isEnded',
@@ -252,6 +243,7 @@ class BillingController extends Controller
             'statusColor',
             'iconBg',
             'renewalDate',
+            'nextAmount',
             // trial
             'trialProgress',
             'trialLeft',
@@ -290,8 +282,15 @@ class BillingController extends Controller
             if ($plan) {
                 $subscription = $user->subscription($plan->stripe_name);
 
-                if ($subscription && $subscription->stripe_status === 'past_due') {
-                    $this->retryOutstandingInvoice($user, $subscription);
+                if ($subscription && in_array(SubscriptionState::of($subscription), ['past_due', 'unpaid'], true)) {
+                    $paid = $this->retryOutstandingInvoice($user, $subscription);
+                    Cache::forget('stripe_sync_' . $user->id);
+
+                    return $paid
+                        ? redirect()->route('dashboard.billing.index')
+                            ->with('success', 'Votre carte est à jour et votre paiement est passé. Merci !')
+                        : redirect()->route('dashboard.billing.index')
+                            ->withErrors(['payment' => 'Votre nouvelle carte est enregistrée, mais le paiement en attente n\'a pas pu être effectué. Essayez une autre carte ou contactez votre banque.']);
                 }
             }
 
@@ -339,7 +338,7 @@ class BillingController extends Controller
     //  Private helpers
     // ─────────────────────────────────────────────────────────────────
 
-    private function retryOutstandingInvoice($user, $subscription): void
+    private function retryOutstandingInvoice($user, $subscription): bool
     {
         try {
             $stripe = new \Stripe\StripeClient(config('cashier.secret'));
@@ -355,7 +354,11 @@ class BillingController extends Controller
                     'user_id'         => $user->id,
                     'subscription_id' => $subscription->stripe_id,
                 ]);
-                return;
+
+                // Nothing left to pay: Stripe may already have collected it.
+                app(StripeSubscriptions::class)->refresh($subscription);
+
+                return SubscriptionState::of($subscription) === SubscriptionState::ACTIVE;
             }
 
             $stripe->invoices->pay($invoices->data[0]->id, [
@@ -366,6 +369,11 @@ class BillingController extends Controller
                 'user_id'    => $user->id,
                 'invoice_id' => $invoices->data[0]->id,
             ]);
+
+            // Access comes back at once, without waiting for the webhook.
+            app(StripeSubscriptions::class)->refresh($subscription);
+
+            return true;
 
         } catch (\Stripe\Exception\CardException $e) {
             Log::warning('[Billing] Retry invoice failed — card declined', [
@@ -381,6 +389,50 @@ class BillingController extends Controller
                 'message' => $e->getMessage(),
             ]);
         }
+
+        return false;
+    }
+
+    /**
+     * Asks Stripe about the rows a missed webhook would leave wrong: a trial past
+     * its end, or a first payment that was being confirmed.
+     */
+    private function refreshDoubtfulSubscriptions($user): void
+    {
+        foreach ($user->subscriptions()->get() as $sub) {
+            $doubtful = ! SubscriptionState::isManual($sub) && ($sub->stripe_status === 'incomplete'
+                || ($sub->stripe_status === 'trialing' && ! $sub->ends_at && $sub->trial_ends_at?->isPast()));
+
+            if ($doubtful) {
+                app(StripeSubscriptions::class)->refresh($sub);
+            }
+        }
+    }
+
+    /** @return array{amount:string,date:?string}|null amount and date of the next charge */
+    private function nextCharge($user, Subscription $subscription): ?array
+    {
+        $key = 'stripe_next_charge_' . $subscription->id;
+
+        if (! Cache::has($key)) {
+            try {
+                $invoice = Cashier::stripe()->invoices->upcoming([
+                    'customer'     => $user->stripe_id,
+                    'subscription' => $subscription->stripe_id,
+                ]);
+                $at = $invoice->next_payment_attempt ?? $invoice->period_end ?? null;
+                Cache::put($key, [
+                    'amount' => number_format($invoice->amount_due / 100, 2, ',', ' ') . ' €',
+                    'date'   => $at ? Carbon::createFromTimestamp($at, config('app.timezone'))->format('d/m/Y') : null,
+                ], now()->addMinutes(10));
+            } catch (\Exception $e) {
+                Log::warning('[Billing] Could not read the next charge: ' . $e->getMessage(), ['user_id' => $user->id]);
+
+                return null;
+            }
+        }
+
+        return Cache::get($key);
     }
 
     private function syncStripeInvoices($user, $plan): void
@@ -391,11 +443,20 @@ class BillingController extends Controller
             foreach ($invoices as $invoice) {
 
                 if ($invoice->rawTotal() <= 0) continue;
-                if (Payment::where('transaction_id', $invoice->id)->exists()) continue;
+
+                $known = Payment::where('transaction_id', $invoice->id)->first();
+                if ($known) {
+                    // Saved while it was still waiting for payment, paid since.
+                    if (! $known->status && $invoice->status === 'paid') {
+                        $known->update(['status' => true]);
+                    }
+                    continue;
+                }
 
                 $brand = '—';
                 $last4 = $expMonth = $expYear = 0; // integer columns
-                $receiptUrl = $paymentMethod = null;
+                $receiptUrl = null;
+                $paymentMethod = '—'; // required column
 
                 try {
                     $stripeInvoice = $invoice->asStripeInvoice();

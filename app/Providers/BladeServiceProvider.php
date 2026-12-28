@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use Carbon\Carbon;
+use App\Support\SubscriptionState;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,110 +38,32 @@ class BladeServiceProvider extends ServiceProvider
         }
     }
 
-    /**
-     * Core access check — mirrors the Paused middleware exactly.
-     * Returns true if the user has at least one valid subscription right now.
-     *
-     * Valid means any of:
-     *  - Admin (role_id = 1)
-     *  - VIP days still running
-     *  - Manual sub with no end date
-     *  - Manual sub with future ends_at
-     *  - Trial still active (trial_ends_at in the future, end-of-day aware)
-     *  - Active/trialing/past_due with no ends_at (Stripe-managed recurring)
-     *  - Any status with ends_at still in the future (grace period)
-     */
+    /** True when one of the member's subscriptions to this plan is in one of these states. */
+    private function isIn(\App\Models\User $user, string $stripeName, string ...$states): bool
+    {
+        return $user->subscriptions()->where('type', $stripeName)->get()
+            ->contains(fn ($sub) => in_array(SubscriptionState::of($sub), $states, true));
+    }
+
     private function hasActiveAccess(\App\Models\User $user): bool
     {
-        // Admin bypass
-        if ($user->role_id === 1) return true;
-
-        // VIP bypass
-        if ($user->vip && $user->vip > Carbon::parse($user->created_at)->diffInDays(Carbon::now())) {
-            return true;
-        }
-
-        $now = Carbon::now();
-
-        foreach ($user->subs as $sub) {
-            // Skip hard-canceled / incomplete
-            if (in_array($sub->stripe_status, ['canceled', 'incomplete_expired', 'incomplete'])) {
-                continue;
-            }
-
-            // Manual sub — admin-created, no Stripe
-            if ($sub->stripe_status === 'manual') {
-                if (is_null($sub->ends_at)) return true;
-                if ($now->lte(Carbon::parse($sub->ends_at)->endOfDay())) return true;
-                continue;
-            }
-
-            // Active trial
-            if ($sub->trial_ends_at && $now->lte(Carbon::parse($sub->trial_ends_at)->endOfDay())) {
-                return true;
-            }
-
-            // Stripe-managed recurring (no fixed end date)
-            if (is_null($sub->ends_at) && in_array($sub->stripe_status, ['active', 'trialing', 'past_due'])) {
-                return true;
-            }
-
-            // Still within ends_at (includes grace period)
-            if ($sub->ends_at && $now->lte(Carbon::parse($sub->ends_at)->endOfDay())) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->hasAccess();
     }
 
-    /**
-     * Check if a specific subscription is currently on trial.
-     */
     private function isOnTrial(\App\Models\User $user, string $stripeName): bool
     {
-        $now = Carbon::now();
-        foreach ($user->subs as $sub) {
-            if ($sub->name !== $stripeName) continue;
-            if ($sub->trial_ends_at && $now->lte(Carbon::parse($sub->trial_ends_at)->endOfDay())) {
-                return true;
-            }
-        }
-        return false;
+        return $this->isIn($user, $stripeName, SubscriptionState::TRIAL);
     }
 
-    /**
-     * Check if a specific subscription has fully ended.
-     */
     private function hasEnded(\App\Models\User $user, string $stripeName): bool
     {
-        $now = Carbon::now();
-        foreach ($user->subs as $sub) {
-            if ($sub->name !== $stripeName) continue;
-            if (in_array($sub->stripe_status, ['canceled', 'incomplete_expired'])) return true;
-            if ($sub->ends_at && $now->gt(Carbon::parse($sub->ends_at)->endOfDay())) return true;
-        }
-        return false;
+        return $this->isIn($user, $stripeName, SubscriptionState::ENDED, SubscriptionState::CANCELED);
     }
 
-    /**
-     * Check if a specific subscription is on grace period
-     * (canceled but ends_at still in the future).
-     */
+    /** Cancelled, but the paid period is not over. */
     private function isOnGracePeriod(\App\Models\User $user, string $stripeName): bool
     {
-        $now = Carbon::now();
-        foreach ($user->subs as $sub) {
-            if ($sub->name !== $stripeName) continue;
-            if (
-                in_array($sub->stripe_status, ['canceled'])
-                && $sub->ends_at
-                && $now->lte(Carbon::parse($sub->ends_at)->endOfDay())
-            ) {
-                return true;
-            }
-        }
-        return false;
+        return $this->isIn($user, $stripeName, SubscriptionState::GRACE);
     }
 
     // ═══════════════════════════════════════════════════════════

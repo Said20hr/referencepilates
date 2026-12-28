@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Subscriptions\Schemas;
 use App\Filament\Resources\Plans\PlanResource;
 use App\Models\Plan;
 use App\Models\User;
+use App\Support\SubscriptionState;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -106,32 +107,16 @@ class SubscriptionForm
         );
     }
 
-    // ── Status resolver ──────────────────────────────────────────────────────
-    private static function resolveStatus($record): string
-    {
-        $now       = Carbon::now();
-        $trialEnds = $record->trial_ends_at ? Carbon::parse($record->trial_ends_at) : null;
-        $endsAt    = $record->ends_at       ? Carbon::parse($record->ends_at)       : null;
-
-        if (in_array($record->stripe_status, ['canceled', 'incomplete_expired'])) return 'canceled';
-        if ($record->stripe_status === 'trialing' && $trialEnds && $now->lte($trialEnds->copy()->endOfDay())) return 'trial';
-        if ($endsAt && $now->gt($endsAt->copy()->endOfDay())) return 'expired';
-        if ($endsAt && $now->diffInDays($endsAt->copy()->endOfDay(), false) <= 3) return 'grace';
-        return 'active';
-    }
-
     private static function isTrialActive($record): bool
     {
-        return $record?->stripe_status === 'trialing'
-            && $record?->trial_ends_at !== null
-            && Carbon::now()->lte(Carbon::parse($record->trial_ends_at)->endOfDay());
+        return $record && SubscriptionState::of($record) === SubscriptionState::TRIAL;
     }
 
     public static function configure(Schema $schema): Schema
     {
         $isEdit         = filled($schema->getRecord()?->getKey());
         $record         = $schema->getRecord();
-        $resolvedStatus = ($isEdit && $record) ? self::resolveStatus($record) : null;
+        $resolvedStatus = ($isEdit && $record) ? SubscriptionState::of($record) : null;
         $trialActive    = ($isEdit && $record) ? self::isTrialActive($record) : false;
 
         return $schema
@@ -368,13 +353,13 @@ class SubscriptionForm
                                 $trialEnds = $record->trial_ends_at ? Carbon::parse($record->trial_ends_at) : null;
                                 $endsAt    = $record->ends_at       ? Carbon::parse($record->ends_at)       : null;
 
+                                $label = SubscriptionState::label($resolvedStatus);
                                 [$bc, $bg, $bl] = match ($resolvedStatus) {
-                                    'trial'    => ['#1d4ed8', '#dbeafe', "Période d'essai"],
-                                    'grace'    => ['#92400e', '#fef3c7', 'Période de grâce'],
-                                    'active'   => ['#166534', '#dcfce7', 'Abonné actif'],
-                                    'expired'  => ['#991b1b', '#fee2e2', 'Expiré'],
-                                    'canceled' => ['#6b7280', '#f3f4f6', 'Annulé'],
-                                    default    => ['#374151', '#f9fafb', ucfirst($resolvedStatus ?? '')],
+                                    'trial'  => ['#1d4ed8', '#dbeafe', $label],
+                                    'grace'  => ['#92400e', '#fef3c7', $label],
+                                    'active' => ['#166534', '#dcfce7', $label],
+                                    'manual', 'incomplete', 'canceled' => ['#6b7280', '#f3f4f6', $label],
+                                    default  => ['#991b1b', '#fee2e2', $label],
                                 };
 
                                 $frDate = fn ($d) => $d
@@ -394,7 +379,7 @@ class SubscriptionForm
                                     . 'font-size:13px;padding:5px 16px;border-radius:20px;'
                                     . 'border:1px solid ' . $bc . '33;">' . $bl . '</span>';
 
-                                if (in_array($resolvedStatus, ['expired', 'canceled'])) {
+                                if (in_array($resolvedStatus, ['ended', 'manual_ended', 'canceled'])) {
                                     $user      = $record->user;
                                     $userEmail = htmlspecialchars($user?->email ?? '', ENT_QUOTES);
                                     $userName  = htmlspecialchars(trim(($user?->firstName ?? '') . ' ' . ($user?->lastName ?? '')), ENT_QUOTES);
@@ -427,33 +412,32 @@ class SubscriptionForm
                                     $val    = $frDate($record->ends_at);
                                     $val   .= (! $isPast) ? ' <span style="color:#dc2626;font-size:11px;">(J-' . (int) $now->diffInDays($endsAt) . ')</span>' : '';
                                     $html  .= $row($label, $val, $color);
-                                } else {
+                                } elseif (SubscriptionState::givesAccess($record)) {
                                     $html .= $row("Fin d'abonnement", '✓ Sans date de fin', '#10b981');
                                 }
 
                                 return new HtmlString($html);
                             }),
 
-                        // ── Edit-only: end date and status selectors ──────
+                        // ── Edit-only, manual access only: Stripe decides for the others.
+                        // Changing them here would not reach Stripe, use the buttons above.
                         DatePicker::make('ends_at')
                             ->label("Modifier la date de fin")
                             ->displayFormat('d/m/Y')
                             ->helperText('Laissez vide pour un abonnement sans date de fin.')
-                            ->visible($isEdit)
+                            ->visible($isEdit && $record && SubscriptionState::isManual($record))
                             ->columnSpanFull(),
 
                         Select::make('stripe_status')
                             ->label('Modifier le statut')
                             ->options([
-                                'active'   => 'Actif',
-                                'trialing' => "Période d'essai",
                                 'canceled' => 'Annulé',
                                 'manual'   => 'Manuel (sans Stripe)',
                             ])
                             ->default('manual')
                             ->required()
                             ->helperText('Modifiez uniquement si nécessaire.')
-                            ->visible($isEdit)
+                            ->visible($isEdit && $record && SubscriptionState::isManual($record))
                             ->columnSpanFull(),
 
                     ])

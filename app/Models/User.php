@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -90,6 +92,12 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
                 $user->role_id = 2;
             }
         });
+
+        // Whoever deletes the account, Stripe must stop charging first. If Stripe
+        // doesn't confirm, this throws StripeActionFailed and the account stays.
+        static::deleting(function (self $user) {
+            app(StripeSubscriptions::class)->endAllFor($user);
+        });
     }
 
     /*
@@ -132,6 +140,39 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
     public function activeAccessGrant(): ?AccessGrant
     {
         return $this->accessGrants()->active()->orderByRaw('ends_at is null desc')->orderByDesc('ends_at')->first();
+    }
+
+    /** Can watch the videos today, whatever the reason. */
+    public function hasAccess(): bool
+    {
+        return $this->isAdmin()
+            || $this->vipDaysLeft() > 0
+            || $this->accessGrants()->active()->exists()
+            || $this->subscriptions()->get()->contains(fn ($sub) => SubscriptionState::givesAccess($sub));
+    }
+
+    /** Days left of the free days given at registration. */
+    public function vipDaysLeft(): int
+    {
+        if (! $this->vip || ! $this->created_at) {
+            return 0;
+        }
+
+        return max(0, (int) ceil($this->vip - $this->created_at->diffInDays(now())));
+    }
+
+    /** The subscription to show and act on: a running one first, otherwise the latest. */
+    public function currentSubscription(): ?\Laravel\Cashier\Subscription
+    {
+        return SubscriptionState::main($this->subscriptions()->get());
+    }
+
+    /** The free trial is for a first subscription only. */
+    public function canHaveTrial(): bool
+    {
+        return ! $this->trial_used
+            && ! $this->subscriptions()->get()->contains(fn ($sub) => ! SubscriptionState::isManual($sub)
+                && ! in_array($sub->stripe_status, ['incomplete', 'incomplete_expired'], true));
     }
 
     /** A real Stripe subscription that is active, trialing or in its paid grace period. */

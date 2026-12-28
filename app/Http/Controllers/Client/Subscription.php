@@ -7,7 +7,10 @@ use App\Mail\AdminResumeSubscription;
 use App\Mail\AdminSubsCanceled;
 use App\Mail\SubsCanceled;
 use App\Models\User;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -15,7 +18,8 @@ class Subscription extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'checkout']);
+        // Members must always be able to cancel, whatever state the subscription is in.
+        $this->middleware(['auth']);
     }
 
     // ── Cancel ────────────────────────────────────────────────────────
@@ -30,20 +34,36 @@ class Subscription extends Controller
             return redirect()->back()->withErrors(['error' => 'Abonnement introuvable.']);
         }
 
-        if ($subs->canceled()) {
+        $state = SubscriptionState::of($subs);
+
+        if (! SubscriptionState::isOpenInStripe($subs) || $state === SubscriptionState::GRACE) {
             return redirect()->back()->withErrors(['error' => 'Cet abonnement est déjà résilié.']);
         }
 
         try {
-            $subs->cancel();
+            if (in_array($state, [SubscriptionState::PAST_DUE, SubscriptionState::UNPAID], true)) {
+                // The current period was never paid: stop now, otherwise Stripe would
+                // keep retrying the card of someone who asked to leave.
+                app(StripeSubscriptions::class)->endNow($subs);
+            } else {
+                $subs->cancel();
+            }
 
             Log::info('[Subscription] Canceled', ['user_id' => $user->id, 'subs_id' => $id]);
 
-            $this->sendCancellationMails($user);
+            $this->forgetNextCharge($subs);
+            $this->sendCancellationMails($user, $subs->ends_at);
 
-            return redirect()->back()->with('success', 'Votre abonnement a été résilié. Vous conservez l\'accès jusqu\'à la fin de la période payée.');
+            return redirect()->back()->with('success', $subs->ends_at->isFuture()
+                ? 'Votre abonnement a été résilié. Vous conservez l\'accès jusqu\'au '.$subs->ends_at->format('d/m/Y').' et ne serez plus prélevé.'
+                : 'Votre abonnement a été résilié. Aucun nouveau prélèvement ne sera tenté.');
 
         } catch (\Throwable $e) {
+            // Perhaps Stripe had already ended it and the site didn't know.
+            if (app(StripeSubscriptions::class)->refresh($subs) && ! SubscriptionState::isOpenInStripe($subs)) {
+                return redirect()->back()->with('success', 'Votre abonnement est déjà terminé. Vous ne serez plus prélevé.');
+            }
+
             Log::error('[Subscription] Cancel failed', [
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),
@@ -65,8 +85,8 @@ class Subscription extends Controller
             return redirect()->back()->withErrors(['error' => 'Abonnement introuvable.']);
         }
 
-
-        if (! $subs->onGracePeriod()) {
+        // Same limit as Stripe: until the exact end time, and never a gift or a finished one.
+        if (SubscriptionState::of($subs) !== SubscriptionState::GRACE || ! $subs->onGracePeriod()) {
             return redirect()->back()->withErrors(['error' => 'Cet abonnement ne peut pas être repris (période de grâce expirée).']);
         }
 
@@ -75,6 +95,7 @@ class Subscription extends Controller
 
             Log::info('[Subscription] Resumed', ['user_id' => $user->id, 'subs_id' => $id]);
 
+            $this->forgetNextCharge($subs);
             $this->sendResumeMails($user);
 
             return redirect()->back()->with('success', 'Votre abonnement a été repris avec succès. 🎉');
@@ -88,14 +109,20 @@ class Subscription extends Controller
             return redirect()->back()->withErrors(['error' => 'Une erreur est survenue lors de la reprise. Veuillez réessayer.']);
         }
     }
-    // ──────────────────────────────────────────────��──────────────────
-    //  Private helpers
-    // ─────────────────────────────────────────────────────────────────
+    // ── Private helpers ───────────────────────────────────────────────
 
-    private function sendCancellationMails($user): void
+    /** The billing page keeps the next charge for a few minutes. */
+    private function forgetNextCharge($subs): void
+    {
+        Cache::forget('stripe_next_charge_'.$subs->id);
+    }
+
+    private function sendCancellationMails($user, $endsAt): void
     {
         try {
-            $mailInfo = $this->buildMailInfo($user);
+            $mailInfo = $this->buildMailInfo($user) + [
+                'accessUntil' => $endsAt?->isFuture() ? $endsAt->format('d/m/Y') : null,
+            ];
             Mail::to($user->email)->send(new SubsCanceled($mailInfo));
             Mail::send(new AdminSubsCanceled($mailInfo));
         } catch (\Throwable $e) {

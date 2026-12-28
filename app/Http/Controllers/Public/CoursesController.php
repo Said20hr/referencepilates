@@ -58,7 +58,7 @@ class CoursesController extends Controller
         ];
 
         $user = auth()->user();
-        $isMember = $user && ($user->hasPaidSubscription() || $user->activeAccessGrant());
+        $isMember = $user && $user->hasAccess();
 
         return view('public.courses', compact('seo', 'categories', 'totals', 'isMember'));
     }

@@ -7,9 +7,12 @@ use App\Mail\StartFreeTrial;
 use App\Models\Plan;
 use App\Models\PromoCode;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Services\StripeActionFailed;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
@@ -29,14 +32,31 @@ class CheckoutController extends Controller
         $user  = auth()->user();
         $plans = Plan::all();
 
-        if ($user->vip && $user->vip > Carbon::parse($user->created_at)->diffInDays(Carbon::now())) {
+        if ($user->vipDaysLeft() > 0) {
             return redirect()->route('dashboard.courses.index');
         }
 
+        $subscription = $user->currentSubscription();
+        $state        = $subscription ? SubscriptionState::of($subscription) : null;
+        $canSubscribe = ! in_array($state, [SubscriptionState::MANUAL, ...SubscriptionState::OPEN_IN_STRIPE], true);
+
+        try {
+            $intent = $canSubscribe ? $user->createSetupIntent() : null;
+        } catch (\Exception $e) {
+            Log::error('[Checkout] Could not prepare the payment form', ['user_id' => $user->id, 'message' => $e->getMessage()]);
+
+            return redirect()->route('dashboard.billing.index')
+                ->withErrors(['payment' => 'Le paiement est momentanément indisponible. Veuillez réessayer dans quelques minutes.']);
+        }
+
         return view('subscriptions.checkout', [
-            'intent'    => $user->createSetupIntent(),
-            'plans'     => $plans,
-            'firstPlan' => $plans->first(),
+            'intent'       => $intent,
+            'plans'        => $plans,
+            'firstPlan'    => $plans->first(),
+            'subscription' => $subscription,
+            'state'        => $state,
+            'canSubscribe' => $canSubscribe,
+            'givesTrial'   => $user->canHaveTrial(),
         ]);
     }
 
@@ -65,16 +85,61 @@ class CheckoutController extends Controller
             'trial_used'     => $user->trial_used,
         ]);
 
-        if ($user->subscribed($plan->stripe_name) && !$user->subscription($plan->stripe_name)->ended()) {
-            Log::info('[Checkout] User already subscribed, redirecting', [
-                'user_id' => $user->id,
-            ]);
-            return redirect()->route('dashboard.courses.index');
+        // A double click must not create two subscriptions.
+        $lock = Cache::lock('checkout_'.$user->id, 90);
+        if (! $lock->get()) {
+            return redirect()->route('dashboard.billing.index')
+                ->withErrors(['payment' => 'Votre inscription est déjà en cours. Actualisez cette page dans quelques instants.']);
         }
 
         try {
+            return $this->alreadySubscribed($user) ?? $this->subscribe($request, $user, $plan, $admin);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Where to send a member who already has a subscription Stripe can charge, or null when they can subscribe. */
+    private function alreadySubscribed(User $user): ?RedirectResponse
+    {
+        $service = app(StripeSubscriptions::class);
+
+        foreach ($user->subscriptions()->get() as $sub) {
+            // A first payment left unconfirmed could still go through later: close it before starting again.
+            if (SubscriptionState::of($sub) === SubscriptionState::INCOMPLETE) {
+                $service->refresh($sub);
+
+                if (SubscriptionState::of($sub) === SubscriptionState::INCOMPLETE) {
+                    try {
+                        $service->endNow($sub);
+                    } catch (StripeActionFailed) {
+                        return redirect()->route('checkout.index')
+                            ->withErrors(['payment' => 'Un paiement précédent est encore en attente. Veuillez réessayer dans quelques minutes.']);
+                    }
+                }
+            }
+
+            if (SubscriptionState::isOpenInStripe($sub)) {
+                Log::info('[Checkout] User already subscribed, redirecting', ['user_id' => $user->id]);
+
+                return match (SubscriptionState::of($sub)) {
+                    SubscriptionState::PAST_DUE, SubscriptionState::UNPAID => redirect()->route('dashboard.billing.index')
+                        ->withErrors(['payment' => 'Vous avez déjà un abonnement. Mettez à jour votre carte pour régler le paiement en attente.']),
+                    SubscriptionState::GRACE => redirect()->route('dashboard.billing.index')
+                        ->withErrors(['payment' => 'Votre abonnement est encore en cours. Vous pouvez le reprendre ici, sans payer deux fois.']),
+                    default => redirect()->route('dashboard.courses.index'),
+                };
+            }
+        }
+
+        return null;
+    }
+
+    private function subscribe(Request $request, User $user, Plan $plan, ?User $admin): RedirectResponse
+    {
+        try {
             $builder = $user->newSubscription($plan->stripe_name, $plan->stripe_id);
-            $givesTrial = ! $user->trial_used;
+            $givesTrial = $user->canHaveTrial();
 
             if ($givesTrial) {
                 Log::info('[Checkout] Applying 14-day trial', ['user_id' => $user->id]);
@@ -113,7 +178,10 @@ class CheckoutController extends Controller
                 Log::info('[Checkout] Marked trial_used = 1', ['user_id' => $user->id]);
             }
 
-            $this->sendSubscriptionEmails($user, $admin, $plan);
+            // Without a trial, the emails go out when Stripe confirms the payment (webhook).
+            if ($givesTrial) {
+                $this->sendSubscriptionEmails($user, $admin, $plan);
+            }
 
             return redirect()->route('thank.you')->with(
                 'success_message',
@@ -129,7 +197,8 @@ class CheckoutController extends Controller
 
             return redirect()->route(
                 'cashier.payment',
-                [$e->payment->id, 'redirect' => route('dashboard.courses.index')]
+                // The billing page asks Stripe whether the payment is confirmed.
+                [$e->payment->id, 'redirect' => route('dashboard.billing.index')]
             );
 
         } catch (\Stripe\Exception\CardException $e) {
@@ -192,7 +261,9 @@ class CheckoutController extends Controller
             return redirect()->route('dashboard.courses.index');
         }
 
-        return view('subscriptions.thankyou');
+        $subscription = session('success_message')['subscription'] ?? null;
+
+        return view('subscriptions.thankyou', ['hasTrial' => ! $subscription || $subscription->onTrial()]);
     }
 
     private function sendSubscriptionEmails(User $user, ?User $admin, Plan $plan): void

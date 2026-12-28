@@ -383,16 +383,17 @@
                             @endguest
 
                             @auth
-                                @SubscribedToProduct('Monthly')
-                                <a href="{{ route('login') }}" class="rp-btn rp-btn--teal rp-btn--full">
+                                @notSubscribed('Monthly')
+                                <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--teal rp-btn--full">
                                     <span class="rp-btn__main"><x-edit key="home.price.cta.user">Rejoindre maintenant</x-edit></span>
                                     <span class="rp-btn__sub"><x-edit key="home.price.cta.user.sub">14 jours gratuits · Sans engagement</x-edit></span>
                                 </a>
-                                @endSubscribedToProduct
+                                @else
                                 <a href="{{ route('dashboard.courses.index') }}" class="rp-btn rp-btn--teal rp-btn--full">
                                     <span class="rp-btn__main"><x-edit key="home.price.cta.member">Accéder aux cours</x-edit></span>
                                     <span class="rp-btn__sub"><x-edit key="home.price.cta.member.sub">Toutes les vidéos disponibles</x-edit></span>
                                 </a>
+                                @endnotSubscribed
                             @endauth
 
                             <p class="rp-price-card__note">

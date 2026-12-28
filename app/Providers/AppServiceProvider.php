@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
         // Stripe keys saved by an admin in "Paramètres Stripe" replace the .env keys.
         \App\Settings\StripeSettings::apply();
 
+        // A late payer keeps access while Stripe retries the payment.
+        \Laravel\Cashier\Cashier::keepPastDueSubscriptionsActive();
+
         // Security alert: too many wrong passwords on one account.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Lockout::class, function ($event) {
             $email = (string) $event->request->input('email');

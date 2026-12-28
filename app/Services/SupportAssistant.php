@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Plan;
 use App\Models\User;
+use App\Support\SubscriptionState;
 use Illuminate\Support\Str;
 
 /**
@@ -128,13 +129,17 @@ class SupportAssistant
     public function statusSentence(User $user): string
     {
         $grant = $user->activeAccessGrant();
-        $sub   = $user->subscriptions()->latest()->first();
+        $sub   = $user->currentSubscription();
+        $state = $sub ? SubscriptionState::of($sub) : null;
 
         return match (true) {
             (bool) $grant => 'Votre accès est <strong>offert par l\'équipe</strong>'.($grant->ends_at ? ' jusqu\'au <strong>'.$grant->ends_at->format('d/m/Y').'</strong>' : '').'.',
-            $sub && $sub->onTrial() => 'Vous êtes en <strong>période d\'essai</strong> jusqu\'au <strong>'.$sub->trial_ends_at?->format('d/m/Y').'</strong>.',
-            $sub && $sub->onGracePeriod() => 'Votre abonnement est résilié : vous gardez l\'accès jusqu\'au <strong>'.$sub->ends_at?->format('d/m/Y').'</strong>.',
-            $sub && $sub->valid() => 'Votre abonnement est <strong>actif</strong>.',
+            $state === SubscriptionState::MANUAL => 'Votre accès est <strong>offert par l\'équipe</strong>'.($sub->ends_at ? ' jusqu\'au <strong>'.$sub->ends_at->format('d/m/Y').'</strong>' : '').'.',
+            $state === SubscriptionState::PAST_DUE => 'Votre dernier <strong>paiement a échoué</strong>. Mettez à jour votre carte dans « Mon abonnement » pour garder l\'accès.',
+            $state === SubscriptionState::UNPAID => 'Votre abonnement est <strong>impayé</strong> et l\'accès est suspendu. Mettez à jour votre carte dans « Mon abonnement ».',
+            $state === SubscriptionState::TRIAL => 'Vous êtes en <strong>période d\'essai</strong> jusqu\'au <strong>'.$sub->trial_ends_at?->format('d/m/Y').'</strong>.',
+            $state === SubscriptionState::GRACE => 'Votre abonnement est résilié : vous gardez l\'accès jusqu\'au <strong>'.$sub->ends_at?->format('d/m/Y').'</strong>.',
+            $state === SubscriptionState::ACTIVE => 'Votre abonnement est <strong>actif</strong>.',
             default => 'Vous n\'avez pas d\'abonnement actif pour le moment.',
         };
     }

@@ -3,16 +3,22 @@
 namespace App\Filament\Resources\Subscriptions\Pages;
 
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
+use App\Filament\Concerns\HandlesStripe;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Exceptions\IncompletePayment;
 
 class CreateSubscription extends CreateRecord
 {
+    use HandlesStripe;
+
     protected static string $resource = SubscriptionResource::class;
 
     protected static ?string $title = 'Créer un abonnement';
@@ -43,8 +49,8 @@ class CreateSubscription extends CreateRecord
             $data['type']          = 'default'; // Cashier 15+ required field
 
             if ($withTrial && $trialDays > 0) {
-                $data['trial_ends_at'] = Carbon::now()->addDays($trialDays);
-                $data['stripe_status'] = 'trialing';
+                // A gift of X days: it needs an end date, nothing else would stop it.
+                $data['ends_at'] ??= Carbon::now()->addDays($trialDays)->endOfDay();
             }
         }
 
@@ -67,6 +73,16 @@ class CreateSubscription extends CreateRecord
                 ->title('Erreur')
                 ->body('Client ou plan introuvable.')
                 ->danger()
+                ->send();
+            $this->halt();
+        }
+
+        if ($user->subscriptions()->get()->contains(fn ($sub) => SubscriptionState::isOpenInStripe($sub))) {
+            Notification::make()
+                ->title('Ce client a déjà un abonnement Stripe en cours')
+                ->body('Un deuxième abonnement le ferait payer deux fois.')
+                ->danger()
+                ->persistent()
                 ->send();
             $this->halt();
         }
@@ -152,6 +168,20 @@ class CreateSubscription extends CreateRecord
                 ->success()
                 ->send();
 
+        } catch (IncompletePayment $e) {
+            // The bank wants the member to confirm. Close it, or it could go through later unseen.
+            $user->subscriptions()->where('stripe_status', 'incomplete')->get()
+                ->each(fn ($sub) => self::tryStripe(fn () => app(StripeSubscriptions::class)->endNow($sub), 'Paiement encore en attente dans Stripe'));
+
+            Notification::make()
+                ->title('La banque demande une confirmation du client')
+                ->body('Aucun abonnement créé. Demandez au client de s\'abonner lui-même depuis son espace.')
+                ->danger()
+                ->persistent()
+                ->send();
+
+            $this->halt();
+
         } catch (\Stripe\Exception\CardException $e) {
             Notification::make()
                 ->title('Carte refusée')
@@ -210,7 +240,9 @@ class CreateSubscription extends CreateRecord
     protected function beforeCreate(): void
     {
         if ($this->stripeHandled) {
-            $this->halt(); // stops the Filament save cycle, then redirect fires
+            // Leave the form: saving it again would charge the member a second time.
+            $this->redirect($this->getRedirectUrl());
+            $this->halt();
         }
     }
 
