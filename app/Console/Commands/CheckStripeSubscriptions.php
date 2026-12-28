@@ -3,16 +3,15 @@
 namespace App\Console\Commands;
 
 use App\Models\Subscription;
+use App\Services\StripeSubscriptions;
 use App\Support\SiteAlert;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Cashier;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\AuthenticationException;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Exception\PermissionException;
-use Stripe\Subscription as StripeSubscription;
 
 /**
  * Asks Stripe for the real status of every subscription the site believes is
@@ -28,9 +27,9 @@ class CheckStripeSubscriptions extends Command
 
     protected $description = 'Update open subscriptions with their real status in Stripe';
 
-    public function handle(): int
+    public function handle(StripeSubscriptions $service): int
     {
-        if (! preg_match('/^(sk|rk)_live_/', (string) config('cashier.secret'))) {
+        if (! StripeSubscriptions::hasLiveKey()) {
             $this->warn('No live Stripe key: nothing checked, nothing changed.');
 
             return self::SUCCESS;
@@ -42,7 +41,7 @@ class CheckStripeSubscriptions extends Command
 
         $open = Subscription::where('stripe_id', 'like', 'sub_%')
             ->whereNull('ends_at')
-            ->whereIn('stripe_status', ['trialing', 'active', 'past_due'])
+            ->whereIn('stripe_status', ['trialing', 'active', 'past_due', 'unpaid', 'incomplete'])
             ->where(fn ($q) => $q->whereNull('trial_ends_at')->orWhere('trial_ends_at', '<=', now()));
 
         foreach ($open->lazyById(100) as $subscription) {
@@ -63,7 +62,7 @@ class CheckStripeSubscriptions extends Command
 
             $checked++;
             $before = $subscription->stripe_status;
-            $subscription->fill($this->attributesFrom($remote));
+            $subscription->fill($service->attributesFrom($remote));
 
             if (! $subscription->isDirty()) {
                 continue;
@@ -86,29 +85,6 @@ class CheckStripeSubscriptions extends Command
         $this->report($checked, $changed, $unknown, $failed);
 
         return self::SUCCESS;
-    }
-
-    /** The same fields Cashier's webhook keeps up to date. */
-    private function attributesFrom(StripeSubscription $remote): array
-    {
-        $periodEnd = $remote->current_period_end ?? $remote->items->data[0]->current_period_end ?? null;
-
-        $endsAt = match (true) {
-            $remote->status === StripeSubscription::STATUS_CANCELED => $remote->ended_at ?? $remote->canceled_at ?? now()->timestamp,
-            (bool) $remote->cancel_at_period_end                    => $remote->cancel_at ?? $periodEnd,
-            default                                                 => $remote->cancel_at,
-        };
-
-        return [
-            'stripe_status' => $remote->status,
-            'trial_ends_at' => $this->date($remote->trial_end),
-            'ends_at'       => $this->date($endsAt),
-        ];
-    }
-
-    private function date(?int $timestamp): ?Carbon
-    {
-        return $timestamp ? Carbon::createFromTimestamp($timestamp, config('app.timezone')) : null;
     }
 
     private function report(int $checked, int $changed, array $unknown, array $failed): void

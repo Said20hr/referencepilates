@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources\Subscriptions\Tables;
 
-use App\Mail\SubscriptionEndingReminder;
+use App\Filament\Concerns\HandlesStripe;
 use App\Models\Plan;
+use App\Notifications\MemberEmail;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -13,91 +16,12 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 
 class SubscriptionsTable
 {
-    /**
-     * How many days before ends_at we flag "grace / expiring soon".
-     * Cashier's default grace period is also typically a few days.
-     */
-    private const GRACE_DAYS = 3;
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Central status resolver — ONE place, used by badge + date columns + filters
-    // Returns one of: 'trial' | 'grace' | 'active' | 'expired' | 'canceled' | 'manual'
-    // ─────────────────────────────────────────────────────────────────────────
-    private static function isStripe($record): bool
-    {
-        return filled($record->stripe_id) && ! str_starts_with($record->stripe_id, 'manual') && $record->stripe_status !== 'manual';
-    }
-
-    private static function resolveStatus($record): string
-    {
-        $now = Carbon::now();
-
-        // Hard canceled
-        if (in_array($record->stripe_status, ['canceled', 'incomplete_expired'])) {
-            return 'canceled';
-        }
-
-        // Manual subscription with no end date
-        if ($record->stripe_status === 'manual' && ! $record->ends_at) {
-            return 'manual';
-        }
-
-        // ends_at passed → expired (check before trial so expired beats everything)
-        if ($record->ends_at && $now->gt(Carbon::parse($record->ends_at)->endOfDay())) {
-            return 'expired';
-        }
-
-        // On trial ONLY when trial_ends_at is still in the future
-        // Ignores stripe_status so stale 'trialing' rows don't wrongly show as trial
-        if ($record->trial_ends_at && $now->lt(Carbon::parse($record->trial_ends_at)->endOfDay())) {
-            return 'trial';
-        }
-
-        // ends_at within GRACE_DAYS → grace
-        if ($record->ends_at) {
-            $daysLeft = $now->diffInDays(Carbon::parse($record->ends_at)->endOfDay(), false);
-            if ($daysLeft >= 0 && $daysLeft <= self::GRACE_DAYS) {
-                return 'grace';
-            }
-        }
-
-        // Everything else — including stale stripe_status='trialing' with past trial_ends_at
-        return 'active';
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // French label + badge color for each resolved status
-    // ─────────────────────────────────────────────────────────────────────────
-    private static function statusLabel(string $status): string
-    {
-        return match ($status) {
-            'trial'    => "Période d'essai",
-            'grace'    => 'Période de grâce',
-            'active'   => 'Abonné',
-            'expired'  => 'Expiré',
-            'canceled' => 'Annulé',
-            'manual'   => 'Manuel',
-            default    => ucfirst($status),
-        };
-    }
-
-    private static function statusColor(string $status): string
-    {
-        return match ($status) {
-            'trial'    => 'info',
-            'grace'    => 'warning',
-            'active'   => 'success',
-            'expired'  => 'danger',
-            'canceled' => 'danger',
-            'manual'   => 'gray',
-            default    => 'gray',
-        };
-    }
+    use HandlesStripe;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers: format a date cell with state-aware styling
@@ -152,7 +76,7 @@ class SubscriptionsTable
     /** Renders the "Fin d'abonnement" cell */
     private static function renderEndsAt($record): HtmlString
     {
-        $status = self::resolveStatus($record);
+        $status = SubscriptionState::of($record);
 
         // No ends_at set at all
         if (! $record->ends_at) {
@@ -164,6 +88,17 @@ class SubscriptionsTable
                         Facturation à partir du {$label}
                     </span>"
                 );
+            }
+            if (in_array($status, ['past_due', 'unpaid'])) {
+                return new HtmlString(
+                    '<span style="color:#dc2626;font-size:12px;font-weight:500;">Paiement en échec</span>'
+                );
+            }
+            if (! SubscriptionState::givesAccess($record)) {
+                return new HtmlString('<span style="color:#9ca3af;font-size:12px;">—</span>');
+            }
+            if ($status === 'manual') {
+                return new HtmlString('<span style="color:#6b7280;font-size:12px;">Sans date de fin</span>');
             }
             // Active recurring with no fixed end date
             return new HtmlString(
@@ -187,18 +122,18 @@ class SubscriptionsTable
             );
         }
 
-        // Grace period (within GRACE_DAYS)
+        // Cancelled, access kept until this date
         if ($status === 'grace') {
             return new HtmlString(
                 "<span style=\"color:#f59e0b;font-weight:700;font-size:13px;\">
                     {$label}
-                    <span title=\"Période de grâce — {$daysLeft} jour(s) restant(s)\"
+                    <span title=\"Résilié — {$daysLeft} jour(s) restant(s)\"
                           style=\"margin-left:4px;cursor:help;\">⚠️</span>
                 </span>"
             );
         }
 
-        // Future end date, more than GRACE_DAYS away
+        // Manual access with a future end date
         return new HtmlString(
             "<span style=\"font-size:13px;color:#374151;\">{$label}</span>"
         );
@@ -268,7 +203,7 @@ class SubscriptionsTable
                             return '—';
                         }
                         // On trial = not yet charged
-                        $status = self::resolveStatus($record);
+                        $status = SubscriptionState::of($record);
                         if ($status === 'trial') {
                             return '—';
                         }
@@ -283,10 +218,10 @@ class SubscriptionsTable
                     ->label('Statut')
                     ->badge()
                     ->formatStateUsing(fn ($state, $record): string =>
-                    self::statusLabel(self::resolveStatus($record))
+                    SubscriptionState::label(SubscriptionState::of($record))
                     )
                     ->color(fn ($state, $record): string =>
-                    self::statusColor(self::resolveStatus($record))
+                    SubscriptionState::color(SubscriptionState::of($record))
                     ),
 
                 // ── Stripe ID ─────────────────────────────────────────────
@@ -355,9 +290,10 @@ class SubscriptionsTable
                     ->query(fn (Builder $query) => $query
                         ->where('stripe_status', 'active')
                         ->where(fn ($query) => $query
-                            ->whereNull('ends_at')
-                            ->orWhere('ends_at', '>', Carbon::now()->addDays(self::GRACE_DAYS))
+                            ->whereNull('trial_ends_at')
+                            ->orWhere('trial_ends_at', '<=', Carbon::now())
                         )
+                        ->whereNull('ends_at')
                     ),
 
                 Filter::make('trial')
@@ -365,14 +301,21 @@ class SubscriptionsTable
                     ->query(fn (Builder $query) => $query
                         ->where('stripe_status', 'trialing')
                         ->where('trial_ends_at', '>', Carbon::now())
+                        ->whereNull('ends_at')
+                    ),
+
+                Filter::make('past_due')
+                    ->label('Paiement en retard')
+                    ->query(fn (Builder $query) => $query
+                        ->whereIn('stripe_status', ['past_due', 'unpaid'])
+                        ->whereNull('ends_at')
                     ),
 
                 Filter::make('grace')
-                    ->label('Période de grâce')
+                    ->label('Résiliés, accès en cours')
                     ->query(fn (Builder $query) => $query
-                        ->whereNotNull('ends_at')
+                        ->whereNotIn('stripe_status', ['manual', 'canceled', 'incomplete_expired'])
                         ->where('ends_at', '>=', Carbon::now())
-                        ->where('ends_at', '<=', Carbon::now()->addDays(self::GRACE_DAYS))
                     ),
 
                 Filter::make('expired')
@@ -404,8 +347,8 @@ class SubscriptionsTable
                     ->extraAttributes(['style' => 'background-color:#4338ca;color:#fff;border-color:#4338ca;'])
                     ->tooltip('Envoyer un e-mail de rappel de renouvellement')
                     ->visible(function ($record): bool {
-                        $status = self::resolveStatus($record);
-                        return in_array($status, ['grace', 'expired']);
+                        $status = SubscriptionState::of($record);
+                        return $record->user && in_array($status, ['grace', 'ended', 'canceled', 'manual_ended']);
                     })
                     ->requiresConfirmation()
                     ->modalHeading('Envoyer un rappel ?')
@@ -417,14 +360,10 @@ class SubscriptionsTable
                         $user = $record->user;
                         if (! $user) return;
 
-                        $endsAt   = Carbon::parse($record->ends_at);
-                        $isPast   = $endsAt->isPast();
-                        $daysLeft = (int) Carbon::now()->diffInDays($endsAt, false);
-
                         try {
-                            Mail::to($user->email)->queue(
-                                new SubscriptionEndingReminder($user, $record, $daysLeft, $isPast)
-                            );
+                            $user->notify(SubscriptionState::of($record) === SubscriptionState::GRACE
+                                ? new MemberEmail(MemberEmail::ACCESS_ENDING, ['date' => $record->ends_at->format('d/m/Y')])
+                                : new MemberEmail(MemberEmail::SUBSCRIPTION_ENDED));
 
                             Notification::make()
                                 ->title('Rappel envoyé')
@@ -446,8 +385,8 @@ class SubscriptionsTable
                     ->icon('heroicon-o-pause-circle')
                     ->color('warning')
                     ->tooltip('Arrêter le renouvellement : accès gardé jusqu’à la fin de la période payée')
-                    ->visible(fn ($record): bool => self::isStripe($record) && blank($record->ends_at)
-                        && in_array(self::resolveStatus($record), ['active', 'trial']))
+                    ->visible(fn ($record): bool => ! SubscriptionState::isManual($record) && blank($record->ends_at)
+                        && in_array(SubscriptionState::of($record), ['active', 'trial']))
                     ->requiresConfirmation()
                     ->modalHeading('Suspendre le renouvellement ?')
                     ->modalDescription('Le client ne sera plus prélevé. Il garde l’accès jusqu’à la fin de la période déjà payée, et vous pourrez le réactiver avant cette date.')
@@ -455,6 +394,7 @@ class SubscriptionsTable
                     ->action(function ($record): void {
                         try {
                             $record->cancel();
+                            Cache::forget('stripe_next_charge_'.$record->id);
                             Notification::make()->success()->title('Renouvellement suspendu')
                                 ->body('Accès jusqu’au '.optional($record->fresh()->ends_at)->format('d/m/Y').'.')->send();
                         } catch (\Throwable $e) {
@@ -468,7 +408,7 @@ class SubscriptionsTable
                     ->icon('heroicon-o-play-circle')
                     ->color('success')
                     ->tooltip('Reprendre les prélèvements mensuels')
-                    ->visible(fn ($record): bool => self::isStripe($record) && method_exists($record, 'onGracePeriod') && $record->onGracePeriod())
+                    ->visible(fn ($record): bool => ! SubscriptionState::isManual($record) && SubscriptionState::of($record) === SubscriptionState::GRACE && $record->onGracePeriod())
                     ->requiresConfirmation()
                     ->modalHeading('Réactiver l’abonnement ?')
                     ->modalDescription('Les prélèvements mensuels reprendront à la date prévue, sans frais supplémentaires aujourd’hui.')
@@ -476,6 +416,7 @@ class SubscriptionsTable
                     ->action(function ($record): void {
                         try {
                             $record->resume();
+                            Cache::forget('stripe_next_charge_'.$record->id);
                             Notification::make()->success()->title('Abonnement réactivé')->send();
                         } catch (\Throwable $e) {
                             Notification::make()->danger()->title('Stripe a refusé la réactivation')->body($e->getMessage())->send();
@@ -489,65 +430,16 @@ class SubscriptionsTable
                     ->color('danger')
                     ->tooltip("Mettre fin à l'abonnement immédiatement")
                     ->visible(fn ($record): bool =>
-                    in_array(self::resolveStatus($record), ['active', 'trial', 'grace', 'manual'])
+                    SubscriptionState::isOpenInStripe($record) || in_array(SubscriptionState::of($record), ['manual', 'incomplete'])
                     )
                     ->requiresConfirmation()
                     ->modalHeading("Annuler l'abonnement ?")
                     ->modalDescription("L'abonnement sera annulé immédiatement sur Stripe et localement. Cette action est irréversible.")
                     ->modalSubmitActionLabel('Oui, annuler')
                     ->action(function ($record): void {
-                        $isStripe = filled($record->stripe_id)
-                            && ! str_starts_with($record->stripe_id, 'manual_')
-                            && $record->stripe_id !== 'manual';
-
-                        if ($isStripe) {
-                            try {
-                                \Stripe\Stripe::setApiKey(config('cashier.secret'));
-                                \Stripe\Stripe::setMaxNetworkRetries(0);
-                                $curlClient = new \Stripe\HttpClient\CurlClient();
-                                $curlClient->setTimeout(15);
-                                $curlClient->setConnectTimeout(8);
-                                \Stripe\ApiRequestor::setHttpClient($curlClient);
-                                $stripe = new \Stripe\StripeClient(config('cashier.secret'));
-                                $stripe->subscriptions->cancel($record->stripe_id);
-
-                                \Illuminate\Support\Facades\Log::info('[Admin] Stripe subscription canceled', [
-                                    'subscription_id' => $record->id,
-                                    'stripe_id'       => $record->stripe_id,
-                                    'admin_id'        => auth()->id(),
-                                ]);
-
-                            } catch (\Stripe\Exception\InvalidRequestException $e) {
-                                // Already canceled on Stripe — just sync locally
-                                \Illuminate\Support\Facades\Log::warning('[Admin] Stripe cancel: already canceled', [
-                                    'subscription_id' => $record->id,
-                                    'stripe_id'       => $record->stripe_id,
-                                    'message'         => $e->getMessage(),
-                                ]);
-
-                            } catch (\Exception $e) {
-                                \Illuminate\Support\Facades\Log::error('[Admin] Stripe cancel failed', [
-                                    'subscription_id' => $record->id,
-                                    'stripe_id'       => $record->stripe_id,
-                                    'message'         => $e->getMessage(),
-                                ]);
-
-                                Notification::make()
-                                    ->title('Échec de l\'annulation Stripe')
-                                    ->body('L\'abonnement n\'a pas pu être annulé sur Stripe : ' . $e->getMessage())
-                                    ->danger()
-                                    ->persistent()
-                                    ->send();
-
-                                return; // Abort — do NOT update locally if Stripe failed
-                            }
+                        if (! self::tryStripe(fn () => app(StripeSubscriptions::class)->endNow($record), 'L\'abonnement n\'est pas annulé')) {
+                            return;
                         }
-
-                        // Update local record (both Stripe and manual paths end here)
-                        $record->forceFill([
-                            'stripe_status' => 'canceled',
-                            'ends_at'       => Carbon::now(),
-                        ])->save();
 
                         Notification::make()
                             ->title('Abonnement annulé')
@@ -557,7 +449,16 @@ class SubscriptionsTable
                     }),
 
                 DeleteAction::make()
-                    ->label('Supprimer'),
+                    ->label('Supprimer')
+                    ->modalDescription('La ligne est effacée du site. Si l’abonnement est encore ouvert dans Stripe, il y est d’abord annulé et le client perd son accès.')
+                    ->using(fn ($record): bool => self::tryStripe(function () use ($record) {
+                        if (! in_array(SubscriptionState::of($record), [SubscriptionState::CANCELED, SubscriptionState::MANUAL, SubscriptionState::MANUAL_ENDED], true)) {
+                            app(StripeSubscriptions::class)->endNow($record);
+                        }
+                        $record->items()->delete();
+                        $record->delete();
+                    }, 'L\'abonnement n\'est pas supprimé'))
+                    ->failureNotification(null),
             ])
 
             ->defaultSort('created_at', 'desc')

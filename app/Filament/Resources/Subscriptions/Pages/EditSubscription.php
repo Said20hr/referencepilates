@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\Subscriptions\Pages;
 
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
+use App\Filament\Concerns\HandlesStripe;
 use App\Models\Plan;
+use App\Services\StripeSubscriptions;
+use App\Support\SubscriptionState;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
@@ -15,6 +18,8 @@ use Illuminate\Support\Str;
 
 class EditSubscription extends EditRecord
 {
+    use HandlesStripe;
+
     protected static string $resource = SubscriptionResource::class;
 
     protected static ?string $title = "Modifier l'abonnement";
@@ -24,31 +29,30 @@ class EditSubscription extends EditRecord
         return $this->getResource()::getUrl('index');
     }
 
-    // ── Status resolver ───────────────────────────────────────────────────────
-    private function resolveStatus(): string
+    private function state(): string
     {
-        $record    = $this->record;
-        $now       = Carbon::now();
-        $trialEnds = $record->trial_ends_at ? Carbon::parse($record->trial_ends_at) : null;
-        $endsAt    = $record->ends_at       ? Carbon::parse($record->ends_at)       : null;
-
-        if (in_array($record->stripe_status, ['canceled', 'incomplete_expired'])) return 'canceled';
-        if ($record->stripe_status === 'trialing' && $trialEnds && $now->lte($trialEnds->copy()->endOfDay())) return 'trial';
-        if ($endsAt && $now->gt($endsAt->copy()->endOfDay())) return 'expired';
-        if ($endsAt && $now->diffInDays($endsAt->copy()->endOfDay(), false) <= 3) return 'grace';
-        return 'active';
+        return SubscriptionState::of($this->record);
     }
 
     private function isTrialActive(): bool
     {
-        return $this->record->stripe_status === 'trialing'
-            && $this->record->trial_ends_at !== null
-            && Carbon::now()->lte(Carbon::parse($this->record->trial_ends_at)->endOfDay());
+        return $this->state() === SubscriptionState::TRIAL;
     }
 
     private function isExpiredOrCanceled(): bool
     {
-        return in_array($this->resolveStatus(), ['expired', 'canceled']);
+        return in_array($this->state(), [SubscriptionState::ENDED, SubscriptionState::MANUAL_ENDED, SubscriptionState::CANCELED], true);
+    }
+
+    /** Adds days to the running trial, in Stripe first. Null when Stripe refused. */
+    private function extendTrialBy(int $days): ?Carbon
+    {
+        $until = Carbon::parse($this->record->trial_ends_at)->addDays($days);
+
+        return self::tryStripe(
+            fn () => app(StripeSubscriptions::class)->extendTrial($this->record, $until),
+            "L'essai n'est pas prolongé",
+        ) ? $until : null;
     }
 
     protected function getHeaderActions(): array
@@ -72,27 +76,9 @@ class EditSubscription extends EditRecord
                         ->default(14),
                 ])
                 ->action(function (array $data): void {
-                    $record      = $this->record;
-                    $days        = (int) $data['days'];
-                    $base        = Carbon::parse($record->trial_ends_at);
-                    $newTrialEnd = $base->copy()->addDays($days);
-
-                    $record->forceFill([
-                        'trial_ends_at' => $newTrialEnd,
-                        'stripe_status' => 'trialing',
-                    ])->save();
-
-                    if ($record->stripe_id && ! str_starts_with($record->stripe_id, 'manual_')) {
-                        try {
-                            \Stripe\Subscription::update($record->stripe_id, [
-                                'trial_end' => $newTrialEnd->timestamp,
-                            ]);
-                        } catch (\Exception $e) {
-                            Log::warning('[Admin] Stripe trial extend failed', [
-                                'subscription_id' => $record->id,
-                                'message'         => $e->getMessage(),
-                            ]);
-                        }
+                    $newTrialEnd = $this->extendTrialBy((int) $data['days']);
+                    if (! $newTrialEnd) {
+                        return;
                     }
 
                     Notification::make()
@@ -141,6 +127,12 @@ class EditSubscription extends EditRecord
                     if ($type === 'manual') {
                         $days = (int) ($data['manual_days'] ?? 30);
 
+                        // The row is about to lose its Stripe number: be sure Stripe has ended it.
+                        if ($this->state() === SubscriptionState::ENDED
+                            && ! self::tryStripe(fn () => app(StripeSubscriptions::class)->endNow($record), "L'accès n'est pas créé")) {
+                            return;
+                        }
+
                         $record->forceFill([
                             'stripe_id'     => 'manual_' . Str::uuid(),
                             'stripe_status' => 'manual',
@@ -163,6 +155,15 @@ class EditSubscription extends EditRecord
                             Notification::make()
                                 ->title('Erreur')
                                 ->body('Client ou plan introuvable.')
+                                ->danger()
+                                ->send();
+                            return;
+                        }
+
+                        if ($user->subscriptions()->get()->contains(fn ($sub) => SubscriptionState::isOpenInStripe($sub))) {
+                            Notification::make()
+                                ->title('Ce client a déjà un abonnement Stripe en cours')
+                                ->body('Un deuxième abonnement le ferait payer deux fois.')
                                 ->danger()
                                 ->send();
                             return;
@@ -210,10 +211,12 @@ class EditSubscription extends EditRecord
                             // We must NOT forceFill the old record with the new stripe_id
                             // — that causes a duplicate unique key error.
                             // Instead: mark the old record as superseded, leave the new one as-is.
-                            $record->forceFill([
-                                'stripe_status' => 'canceled',
-                                'ends_at'       => Carbon::now(),
-                            ])->save();
+                            if ($this->state() !== SubscriptionState::CANCELED) {
+                                $record->forceFill([
+                                    'stripe_status' => 'canceled',
+                                    'ends_at'       => $record->ends_at ?? Carbon::now(),
+                                ])->save();
+                            }
 
                             Log::info('[Admin] Subscription reactivated via Stripe', [
                                 'admin_id'        => auth()->id(),
@@ -266,67 +269,15 @@ class EditSubscription extends EditRecord
                 ->label("Mettre fin à l'abonnement")
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
-                ->visible(fn () => in_array($this->resolveStatus(), ['active', 'trial', 'grace', 'manual']))
+                ->visible(fn () => SubscriptionState::isOpenInStripe($this->record) || in_array($this->state(), [SubscriptionState::MANUAL, SubscriptionState::INCOMPLETE], true))
                 ->requiresConfirmation()
                 ->modalHeading("Mettre fin à l'abonnement ?")
                 ->modalDescription("L'abonnement sera annulé immédiatement sur Stripe et localement. Cette action est irréversible.")
                 ->modalSubmitActionLabel('Oui, annuler')
                 ->action(function (): void {
-                    $record   = $this->record;
-                    $isStripe = filled($record->stripe_id)
-                        && ! str_starts_with($record->stripe_id, 'manual_')
-                        && $record->stripe_id !== 'manual';
-
-                    if ($isStripe) {
-                        try {
-                            // Call Stripe API directly using the stripe_id — never use
-                            // Cashier's subscription() lookup which can silently return null
-                            \Stripe\Stripe::setApiKey(config('cashier.secret'));
-                            \Stripe\Stripe::setMaxNetworkRetries(0);
-                            $curlClient = new \Stripe\HttpClient\CurlClient();
-                            $curlClient->setTimeout(15);
-                            $curlClient->setConnectTimeout(8);
-                            \Stripe\ApiRequestor::setHttpClient($curlClient);
-                            $stripe = new \Stripe\StripeClient(config('cashier.secret'));
-                            $stripe->subscriptions->cancel($record->stripe_id);
-
-                            Log::info('[Admin] Stripe subscription canceled from edit', [
-                                'subscription_id' => $record->id,
-                                'stripe_id'       => $record->stripe_id,
-                                'admin_id'        => auth()->id(),
-                            ]);
-
-                        } catch (\Stripe\Exception\InvalidRequestException $e) {
-                            // Already canceled on Stripe — just sync locally
-                            Log::warning('[Admin] Stripe cancel: already canceled', [
-                                'subscription_id' => $record->id,
-                                'stripe_id'       => $record->stripe_id,
-                                'message'         => $e->getMessage(),
-                            ]);
-
-                        } catch (\Exception $e) {
-                            Log::error('[Admin] Stripe cancel failed from edit', [
-                                'subscription_id' => $record->id,
-                                'stripe_id'       => $record->stripe_id,
-                                'message'         => $e->getMessage(),
-                            ]);
-
-                            Notification::make()
-                                ->title('Échec de l\'annulation Stripe')
-                                ->body('L\'abonnement n\'a pas pu être annulé sur Stripe : ' . $e->getMessage())
-                                ->danger()
-                                ->persistent()
-                                ->send();
-
-                            return; // Abort — do NOT update locally if Stripe failed
-                        }
+                    if (! self::tryStripe(fn () => app(StripeSubscriptions::class)->endNow($this->record), "L'abonnement n'est pas annulé")) {
+                        return;
                     }
-
-                    // Update local record (both Stripe and manual paths end here)
-                    $record->forceFill([
-                        'stripe_status' => 'canceled',
-                        'ends_at'       => Carbon::now(),
-                    ])->save();
 
                     Notification::make()
                         ->title('Abonnement annulé')
@@ -344,21 +295,13 @@ class EditSubscription extends EditRecord
         $trialDays = (int) ($data['trial_days'] ?? 0);
         unset($data['with_trial'], $data['trial_days'], $data['subscription_type']);
 
-        if ($withTrial && $trialDays > 0 && $this->isTrialActive()) {
-            $base                  = Carbon::parse($this->record->trial_ends_at);
-            $data['trial_ends_at'] = $base->copy()->addDays($trialDays);
-            $data['stripe_status'] = 'trialing';
+        if ($withTrial && $trialDays > 0 && $this->isTrialActive() && ! $this->extendTrialBy($trialDays)) {
+            $this->halt();
         }
 
-        // Manual reactivation from form (reactivation section)
-        $manualDays = (int) ($data['manual_days'] ?? 0);
-        unset($data['manual_days']);
-
-        if ($manualDays > 0 && in_array($this->resolveStatus(), ['expired', 'canceled'])) {
-            $data['stripe_id']     = 'manual_' . Str::uuid();
-            $data['stripe_status'] = 'manual';
-            $data['ends_at']       = Carbon::now()->addDays($manualDays)->endOfDay();
-            $data['trial_ends_at'] = null;
+        // Stripe decides the dates and status of its own subscriptions.
+        if (! SubscriptionState::isManual($this->record)) {
+            unset($data['ends_at'], $data['stripe_status'], $data['trial_ends_at']);
         }
 
         return $data;

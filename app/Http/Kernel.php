@@ -2,7 +2,6 @@
 
 namespace App\Http;
 
-use App\Http\Middleware\Checkout;
 use App\Http\Middleware\Paused;
 use App\Http\Middleware\completeProfile;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
@@ -67,7 +66,6 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'checkout' => Checkout::class,
         'paused' => Paused::class,
         'completeProfile' => completeProfile::class,
     ];

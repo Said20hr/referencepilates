@@ -1,5 +1,5 @@
 @component('mail::message')
-# Bonjour {{ $mailInfo['firstName'] }},
+# Bonjour {{ $mailInfo['lastName'] ?: $mailInfo['firstName'] }},
 
 Votre période d’essai de **14 jours** vient de commencer, et nous sommes ravis de vous compter parmi nos membres !
 

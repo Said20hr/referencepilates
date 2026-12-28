@@ -1,5 +1,7 @@
 @component('mail::message')
-# Bonjour {{ $mailInfo['firstName'] }},
+# Bonjour {{ $mailInfo['lastName'] ?: $mailInfo['firstName'] }},
+
+Votre abonnement est bien résilié : vous ne serez plus prélevé.@if(! empty($mailInfo['accessUntil'])) Vous gardez l’accès aux vidéos jusqu’au **{{ $mailInfo['accessUntil'] }}**.@endif
 
 Nous sommes tristes de vous voir partir, mais nous ne perdons pas espoir de vous revoir très prochainement.
 
