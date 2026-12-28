@@ -30,8 +30,8 @@ class AdminSubsCanceled extends Mailable
     public function build()
     {
         return
-            $this->from('no_reply@referencepilates.com')
-            ->to(env('MAIL_FROM_ADDRESS'))
+            $this->from(config('mail.from.address'), config('mail.from.name'))
+            ->to(config('mail.admin_address') ?: config('mail.from.address'))
             ->subject('Un abonnement a été annulé par un client :  (' . $this->mailInfo['firstName'] . ',' . $this->mailInfo['lastName'] . ',' . $this->mailInfo['email'] . ')')
             ->markdown('emails.adminSubsCanceled')
             ->with('mailInfo', $this->mailInfo);

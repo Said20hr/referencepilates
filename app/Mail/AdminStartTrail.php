@@ -29,8 +29,8 @@ class AdminStartTrail extends Mailable
     public function build()
     {
         return
-            $this->to(env('MAIL_FROM_ADDRESS'))
-            ->from('no_reply@referencepilates.com')
+            $this->to(config('mail.admin_address') ?: config('mail.from.address'))
+            ->from(config('mail.from.address'), config('mail.from.name'))
             ->subject('Un nouveau client commence la période d’essai gratuite : (' . $this->mailInfo['firstName'] . ',' . $this->mailInfo['lastName'] . ',' . $this->mailInfo['email'] . ')')
             ->markdown('emails.admin_start_free_trial')
             ->with('mailInfo', $this->mailInfo);

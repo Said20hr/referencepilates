@@ -9,5 +9,5 @@ class ListMemberMessages extends ListRecords
 {
     protected static string $resource = MemberMessageResource::class;
 
-    protected ?string $subheading = "Questions que l'assistant n'a pas su résoudre. Votre réponse est envoyée au membre par email et apparaît dans son espace.";
+    protected ?string $subheading = "Messages des membres (assistance) et des visiteurs (formulaire de contact). Cliquez sur un message pour voir tous les détails et répondre : la réponse part par email, avec le message d'origine.";
 }

@@ -31,9 +31,11 @@ class AdminContact extends Mailable
      */
     public function build()
     {
-        return $this->from($this->mailInfo['email'])
-            ->to(env('MAIL_FROM_ADDRESS'))
-            ->subject('Quelqu\'un vous a contacté')
+        // Sent from the site's own address (Hostinger refuses any other sender);
+        // "Répondre" in the mail app goes straight to the visitor.
+        return $this->to(config('mail.admin_address') ?: config('mail.from.address'))
+            ->replyTo($this->mailInfo['email'], trim(($this->mailInfo['firstName'] ?? '').' '.($this->mailInfo['lastName'] ?? '')) ?: null)
+            ->subject('Nouveau message de '.(trim(($this->mailInfo['firstName'] ?? '').' '.($this->mailInfo['lastName'] ?? '')) ?: $this->mailInfo['email']).' : '.\Illuminate\Support\Str::limit((string) ($this->mailInfo['subject'] ?? ''), 60))
             ->markdown('emails.admin_contact')
             ->with('mailInfo', $this->mailInfo);
     }

@@ -29,9 +29,9 @@ class UserMessage extends Mailable
      */
     public function build()
     {
-        return $this->from(auth()->user()->email)
-            ->to(env('MAIL_FROM_ADDRESS'))
-            ->subject('Nouveau message de client')
+        return $this->to(config('mail.admin_address') ?: config('mail.from.address'))
+            ->replyTo($this->mailInfo['email'], $this->mailInfo['name'] ?? null)
+            ->subject('Question de '.($this->mailInfo['name'] ?? $this->mailInfo['email']).' : '.\Illuminate\Support\Str::limit((string) ($this->mailInfo['subject'] ?? ''), 60))
             ->markdown('emails.userMessage')
             ->with('mailInfo', $this->mailInfo);
     }

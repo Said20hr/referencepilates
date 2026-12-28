@@ -29,7 +29,7 @@ class AdminSubsEnd extends Mailable
     public function build()
     {
         return
-            $this->from(env('MAIL_FROM_ADDRESS'))
+            $this->from(config('mail.from.address'), config('mail.from.name'))
             ->subject('Un client a commencé l’abonnement, il a terminé sa période d’essai : (' . $this->mailInfo['firstName'] . ',' . $this->mailInfo['lastName'] . ',' . $this->mailInfo['email'] . ')')
             ->markdown('emails.adminSubsEnd')
             ->with('mailInfo', $this->mailInfo);
