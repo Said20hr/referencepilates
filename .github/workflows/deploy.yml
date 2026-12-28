@@ -1,0 +1,177 @@
+# Deploys the site to Hostinger every time main changes (for example when a pull request is merged).
+# It can also be started by hand: Actions > Deploy to Hostinger > Run workflow.
+#
+# Settings > Secrets and variables > Actions:
+#   secrets    HOSTINGER_HOST, HOSTINGER_USER, HOSTINGER_SSH_KEY, HOSTINGER_KNOWN_HOSTS
+#   variable   DEPLOY_DOMAIN   the site to deploy to; change it to move from the test site to the real one
+#
+# Never sent or changed on the server: .env, storage, public/storage, public/.htaccess,
+# public/.user.ini, public/php.ini. Files that exist only in the server's public folder are kept.
+# config:cache is left out on purpose: some app/Mail classes still call env() directly.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only list what would be sent, change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running one is never cut off halfway.
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+env:
+  SSH_PORT: "65002"
+  DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+  SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+  SSH_USER: ${{ secrets.HOSTINGER_USER }}
+  CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Set up the connection
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          for name in SSH_HOST SSH_USER SSH_KEY KNOWN_HOSTS DOMAIN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty. Add the secrets and DEPLOY_DOMAIN in the repository settings."
+              exit 1
+            fi
+          done
+          if ! [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]]; then
+            echo "::error::DEPLOY_DOMAIN must be a bare domain, without https:// or a slash."
+            exit 1
+          fi
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host site
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 30
+            ServerAliveInterval 30
+          CONFIG
+
+      - name: Check the server
+        run: |
+          ssh site bash -s -- "$DOMAIN" <<'REMOTE'
+          set -eu
+          cd "domains/$1/referencepilates"
+          for f in artisan .env; do
+            [ -f "$f" ] || { echo "$f is missing in $PWD"; exit 1; }
+          done
+          command -v rsync > /dev/null || { echo "rsync is missing on the server"; exit 1; }
+          PHP=/opt/alt/php84/usr/bin/php; [ -x "$PHP" ] || PHP=php
+          "$PHP" -r 'echo "PHP ", PHP_VERSION, "\n"; exit(PHP_VERSION_ID >= 80401 ? 0 : 1);' \
+            || { echo "The site needs PHP 8.4.1 or newer"; exit 1; }
+          REMOTE
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, intl, gd, bcmath, zip, fileinfo, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      # Before the CSS/JS build: app.js imports Livewire from vendor.
+      - name: Install PHP packages
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build CSS and JS
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Send public files
+        run: |
+          OPTS=(-rlpz --checksum --chmod=D755,F644 --stats)
+          if [ "$CHECK_ONLY" = "true" ]; then OPTS+=(--dry-run --itemize-changes); fi
+          rsync "${OPTS[@]}" \
+            --exclude=/storage --exclude=/hot --exclude=/.well-known \
+            --exclude=/.htaccess --exclude=/.user.ini --exclude=/php.ini --exclude=.DS_Store \
+            public/ "site:domains/$DOMAIN/referencepilates/public/"
+
+      - name: Maintenance page on
+        id: down
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          ssh site bash -s -- "$DOMAIN" <<'REMOTE'
+          set -eu
+          cd "domains/$1/referencepilates"
+          PHP=/opt/alt/php84/usr/bin/php; [ -x "$PHP" ] || PHP=php
+          # Rebuilt by the next command; a stale list from an interrupted deploy would stop artisan.
+          rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+          "$PHP" artisan down --retry=30 --render="errors::503" \
+            || echo "::warning::Could not show the maintenance page; deploying anyway"
+          REMOTE
+
+      # Only these folders are mirrored, so a file deleted in Git also goes away on the server.
+      - name: Send code
+        run: |
+          OPTS=(-rlpz --checksum --chmod=D755,F644 --stats)
+          if [ "$CHECK_ONLY" = "true" ]; then OPTS+=(--dry-run --itemize-changes); fi
+          rsync "${OPTS[@]}" --delete-after --exclude=.DS_Store \
+            app config database lang resources routes vendor \
+            "site:domains/$DOMAIN/referencepilates/"
+          rsync "${OPTS[@]}" artisan composer.json composer.lock \
+            "site:domains/$DOMAIN/referencepilates/"
+          rsync "${OPTS[@]}" bootstrap/app.php \
+            "site:domains/$DOMAIN/referencepilates/bootstrap/"
+
+      # The cached package list can name development packages that are no longer in vendor,
+      # which would stop artisan from starting, so it goes first.
+      - name: Update the site
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          ssh site bash -s -- "$DOMAIN" <<'REMOTE'
+          set -eu
+          cd "domains/$1/referencepilates"
+          PHP=/opt/alt/php84/usr/bin/php; [ -x "$PHP" ] || PHP=php
+          rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+          "$PHP" artisan optimize:clear
+          "$PHP" artisan migrate --force
+          REMOTE
+
+      # Also after a failed step, so the site is never left on the maintenance page.
+      - name: Maintenance page off
+        if: ${{ always() && steps.down.outcome != '' && steps.down.outcome != 'skipped' }}
+        run: ssh site "cd 'domains/$DOMAIN/referencepilates' && rm -f storage/framework/down storage/framework/maintenance.php"
+
+      - name: Check the home page
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          code=$(curl -sL -o /tmp/home.html -w '%{http_code}' --retry 3 --max-time 60 "https://$DOMAIN/")
+          css=$(ls public/build/assets/*.css | head -1)
+          css_code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --max-time 60 "https://$DOMAIN/${css#public/}")
+          echo "Home page: $code, CSS: $css_code"
+          [ "$code" = 200 ] && [ "$css_code" = 200 ]
