@@ -1,4 +1,4 @@
-<x-layouts.guest>
+<x-layouts.guest title_page="Politique de confidentialité" title="Politique de confidentialité" description="Politique de confidentialité et cookies du site Référence Pilates.">
 
     {{-- ══════ HERO ══════ --}}
     <div class="rp-videos-hero rp-about-hero">

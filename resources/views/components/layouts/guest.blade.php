@@ -5,16 +5,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{ __('Référence Pilates')}} | {{ $titlePage }}</title>
-    <meta name="title" content="Référence Pilates | {{ $title }}">
-    <meta name="description" content="{{ $description }}">
+    <title>{{ __('Référence Pilates')}} | {{ $titlePage ?? '' }}</title>
+    <meta name="title" content="Référence Pilates | {{ $title ?? '' }}">
+    <meta name="description" content="{{ $description ?? '' }}">
     <meta name="keywords" content="{{ $keywords ?? '' }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Site name for Google and social networks (Google reads the WebSite name below). --}}
     <meta name="application-name" content="Référence Pilates">
     <meta property="og:site_name" content="Référence Pilates">
-    <meta property="og:title" content="Référence Pilates | {{ $titlePage }}">
-    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:title" content="Référence Pilates | {{ $titlePage ?? '' }}">
+    <meta property="og:description" content="{{ $description ?? '' }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="fr_FR">
