@@ -1,4 +1,4 @@
-<x-layouts.guest>
+<x-layouts.guest title_page="Conditions d'utilisation" title="Conditions d'utilisation" description="Conditions générales de vente et d'utilisation du site Référence Pilates.">
 
     {{-- ══════ HERO ══════ --}}
     <div class="rp-videos-hero rp-about-hero">
