@@ -1,27 +1,20 @@
 @component('mail::message')
-# Bonjour Admin,
+# Bonjour {{ config('mail.admin_name', 'Saïda') }},
 
-## Informations de l'utilisateur
+Nouveau message reçu depuis le formulaire de contact, le {{ now()->timezone('Europe/Paris')->format('d/m/Y à H:i') }}.
 
-- **Prénom :** {{ $mailInfo['firstName'] }}
-- **Nom :** {{ $mailInfo['lastName'] }}
+- **Nom :** {{ trim(($mailInfo['firstName'] ?? '').' '.($mailInfo['lastName'] ?? '')) ?: '—' }}
 - **Email :** {{ $mailInfo['email'] }}
-- **Téléphone :** {{ $mailInfo['phone'] }}
+- **Téléphone :** {{ $mailInfo['phone'] ?: '—' }}
+- **Sujet :** {{ $mailInfo['subject'] ?: '—' }}
 
----
-
-- **Sujet :** {{ $mailInfo['subject'] }}
-
-## Question
-
+@component('mail::panel')
 {{ $mailInfo['question'] }}
-
----
-
-@component('mail::button', ['url' => url('/admin')])
-Ouvrir l’administration
 @endcomponent
 
-À très vite sur le tapis,  
-Saïda, Cyrille et l’équipe Référence Pilates
+@component('mail::button', ['url' => url('/admin/member-messages')])
+Répondre dans l'administration
+@endcomponent
+
+Vous pouvez aussi répondre directement à cet email : la réponse partira vers {{ $mailInfo['email'] }}.
 @endcomponent

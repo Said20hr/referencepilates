@@ -29,7 +29,7 @@ class StartFreeTrial extends Mailable
      */
     public function build()
     {
-        return $this->from(env('MAIL_FROM_ADDRESS'))
+        return $this->from(config('mail.from.address'), config('mail.from.name'))
             ->subject('Félicitations ! Ta période d’essai vient de commencer')
             ->markdown('emails.start_free_trial')
             ->with('mailInfo', $this->mailInfo);

@@ -29,7 +29,7 @@ class NewsletterJoined extends Mailable
     public function build()
     {
         return
-            $this->from(env('MAIL_FROM_ADDRESS'))
+            $this->from(config('mail.from.address'), config('mail.from.name'))
             ->subject('Tu as rejoint le club de Référence Pilates !')
             ->markdown('emails.newsletterJoined')
             ->with('mailInfo', $this->mailInfo);

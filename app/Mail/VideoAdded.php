@@ -28,7 +28,7 @@ class VideoAdded extends Mailable
      */
     public function build()
     {
-        return $this->from(env('MAIL_FROM_ADDRESS'))
+        return $this->from(config('mail.from.address'), config('mail.from.name'))
             ->subject('Nouvelle vidéo ajoutée Une nouvelle vidéo a été ajoutée à ton espace client !')
             ->markdown('emails.videoAdded')
             ->with('mailInfo', $this->mailInfo);
