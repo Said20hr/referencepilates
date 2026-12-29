@@ -52,8 +52,9 @@ Route::get('videos', [CoursesController::class, 'index'])->name('videos');
 Route::view('/terms',   'client/terms')->name('terms');
 Route::view('/privacy', 'client/privacy')->name('privacy');
 Route::view('/policy', 'client/legal')->name('policy');
-Route::redirect('/cgv', '/terms')->name('terms.show');
-Route::redirect('/mentions-legales', '/policy')->name('policy.show');
+// Not named terms.show / policy.show: Jetstream has routes with those names, which stopped `route:cache`.
+Route::redirect('/cgv', '/terms')->name('cgv');
+Route::redirect('/mentions-legales', '/policy')->name('mentions-legales');
 Route::get('auth/{provider}', [SocialiteController::class, 'redirectTo'])->name('social.redirect');
 Route::get('login/{provider}/callback', [SocialiteController::class, 'handleCallback'])
     ->whereIn('provider', ['google', 'facebook'])->name('social.callback');

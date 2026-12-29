@@ -173,9 +173,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <p class="rp-vpage-title rp-body-text--sm text-3xl mb-5">
-                                À partir de <strong class="text-gray-900">{{ $plan->price() }}</strong> / mois
-                            </p>
+                            <x-offer class="mb-5 max-w-md"/>
                             <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--teal rp-btn--full max-w-xs">
                                 <span class="rp-btn__main">Me réabonner maintenant</span>
                                 <span class="rp-btn__sub">Retrouvez l'accès complet</span>
@@ -373,12 +371,10 @@
                             @endforeach
                         </div>
                         @if($plan)
-                            <p class="rp-body-text rp-body-text--sm mb-5">
-                                À partir de <strong class="text-gray-900">{{ $plan->price() }}</strong> / mois
-                            </p>
+                            <x-offer class="mb-5 max-w-md"/>
                         @endif
                         <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--teal rp-btn--full max-w-xs">
-                            <span class="rp-btn__main">S'abonner maintenant</span>
+                            <span class="rp-btn__main">{{ auth()->user()->canHaveTrial() ? 'Commencer mon essai gratuit' : "S'abonner maintenant" }}</span>
                             <span class="rp-btn__sub">Accès illimité à tous les cours</span>
                         </a>
                         <a href="{{ route('dashboard.contacts.index') }}"
@@ -492,13 +488,13 @@
             @endif
 
             {{-- ── Help ─────────────────────────────────────────────────── --}}
-            <div class="flex items-center gap-5 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm fade-up delay-4">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-5 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm fade-up delay-4">
                 <div class="shrink-0 w-11 h-11 rounded-xl bg-gray-100 flex items-center justify-center">
                     <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-[10rem]">
                     <p class="rp-heading" style="font-size:14px;letter-spacing:0.06em;">Besoin d'aide ?</p>
                     <p class="rp-body-text rp-body-text--sm mt-0.5">Pour toute question sur votre abonnement ou votre facturation, notre équipe est disponible.</p>
                 </div>

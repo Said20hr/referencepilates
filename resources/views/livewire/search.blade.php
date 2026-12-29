@@ -11,7 +11,7 @@
                wire:model.live="query"
                wire:keydown.escape="resetData"
                wire:keydown.tab="resetData"
-               placeholder="Rechercher une vidéo…"
+               placeholder="Rechercher une vidéo…" aria-label="Rechercher une vidéo"
                class="w-full text-sm py-3 pl-11 pr-10 bg-white border border-gray-200 rounded-[30px]
                       text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2
                       focus:ring-teal-400 focus:border-transparent transition-colors duration-150 shadow-sm"/>
@@ -36,7 +36,7 @@
         {{-- ── Dropdown ── --}}
         <div class="absolute top-full left-0 right-0 mt-2 z-50
                     bg-white rounded-2xl border border-gray-100 shadow-2xl"
-             style="min-width: 520px; max-height: 480px; overflow-y: auto;">
+             style="min-width: min(520px, calc(100vw - 1.5rem)); max-height: 480px; overflow-y: auto;">
 
             @if(!$hasAccess)
 

@@ -6,7 +6,7 @@
 
     {{-- ══════ HERO ══════ --}}
     <div class="rp-videos-hero rp-about-hero">
-        <x-edit-img key="about.img1" src="{{ asset('guest/img/hero.png') }}" 
+        <x-edit-img key="about.img1" web="hero" fetchpriority="high" sizes="100vw" src="{{ asset('guest/img/hero.png') }}" 
              alt="Qui sommes-nous" class="rp-videos-hero__bg" />
         <div class="absolute inset-0 bg-black/55"></div>
         <div class="rp-grain"></div>
@@ -27,7 +27,7 @@
                     <span class="rp-heading" style="font-size:2.1rem;line-height:1;color:#fff;">{{ \App\Models\Plan::displayPrice() }}</span>
                     <span class="rp-body-text" style="font-size:16px;color:rgba(255,255,255,0.8);">/ mois</span>
                     <span class="w-px h-6 bg-white/25"></span>
-                    <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">14 jours offerts</span>
+                    <span class="rp-label" style="font-size:12px;margin:0;color:#c8a96a;">{{ \App\Models\Plan::TRIAL_DAYS }} jours offerts</span>
                 </div>
 
                 <div class="flex justify-center mt-6">
@@ -84,7 +84,7 @@
                         </p>
                     </div>
                     <div class="rp-about-split__img-wrap">
-                        <x-edit-img key="about.img2" src="{{ asset('guest/img/sec2-1.jpg') }}" 
+                        <x-edit-img key="about.img2" web="mouvement" loading="lazy" sizes="(min-width:1024px) 600px, 92vw" src="{{ asset('guest/img/sec2-1.jpg') }}" 
                              alt="Approche du mouvement" class="rp-about-split__img" />
                     </div>
                 </div>

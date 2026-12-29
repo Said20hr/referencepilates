@@ -12,7 +12,13 @@ class Category extends Model
     /**
      * @var string[]
      */
-    protected $fillable = ['name', 'description', 'slug', 'picture', 'category', 'order'];
+    protected $fillable = ['name', 'short_name', 'description', 'slug', 'picture', 'category', 'order'];
+
+    /** Short name for menus and cards; the full name when none was entered. */
+    public function label(): string
+    {
+        return filled($this->short_name) ? $this->short_name : (string) $this->name;
+    }
 
     /**
      * @return \Illuminate\Database\Eloquent\Relations\HasMany

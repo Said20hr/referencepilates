@@ -47,7 +47,7 @@
 
         {{-- Background image with overlay --}}
         <img class="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm scale-105"
-             src="{{ asset('guest/img/sec2-1.jpg') }}" alt="">
+             src="{{ asset('guest/img/web/mouvement-1600.webp') }}" alt="">
 
         {{-- Decorative spinning ring --}}
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none">

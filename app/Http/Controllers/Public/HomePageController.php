@@ -27,11 +27,11 @@ class HomePageController extends Controller
         // Free extracts, playable by everyone (no login), grouped by category.
         $clipData = [];
         $clips = collect();
-        $names = $categories->pluck('name', 'id');
+        $names = $categories->mapWithKeys(fn ($c) => [$c->id => $c->label()]);
         foreach (ShortVideo::where('available', 1)->orderBy('id')->get()->groupBy('category_id') as $catId => $group) {
             $name = $names[$catId] ?? 'Extraits';
             $described = $group->map(fn ($c) => CoursesController::describeClip($c, $name))->values();
-            $clipData[$catId] = ['name' => $name, 'clips' => $described->map(fn ($x) => ['title' => $x->title, 'coach' => $x->coach, 'src' => $x->src, 'poster' => $x->poster, 'sound' => $x->sound])];
+            $clipData[$catId] = ['name' => $name, 'clips' => $described->map(fn ($x) => CoursesController::playerData($x))];
             foreach ($described as $i => $x) {
                 $clips->push((object) (['group' => $catId, 'index' => $i, 'category' => $name] + (array) $x));
             }

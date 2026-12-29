@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="relative w-full min-h-screen bg-cover bg-center flex items-center justify-center py-24"
-             style="background-image: url({{ asset('guest/img/sec2-1.jpg') }});">
+             style="background-image: url({{ asset('guest/img/web/mouvement-1600.webp') }});">
 
         <div class="absolute inset-0 bg-black bg-opacity-80"></div>
 
@@ -41,7 +41,7 @@
 
                         @php
                             $benefits = [
-                                ['icon' => 'gift-outline',             'text' => $givesTrial ? "14 jours d'essai gratuit" : 'Retrouvez votre progression et votre programme'],
+                                ['icon' => 'gift-outline',             'text' => $givesTrial ? \App\Models\Plan::TRIAL_DAYS." jours d'essai gratuit" : 'Retrouvez votre progression et votre programme'],
                                 ['icon' => 'play-circle-outline',      'text' => 'Accès illimité à toutes les vidéos'],
                                 ['icon' => 'layers-outline',           'text' => 'Sur tapis, avec ou sans matériel, tous niveaux'],
                                 ['icon' => 'calendar-outline',         'text' => 'Nouvelles vidéos ajoutées chaque mois'],
@@ -86,7 +86,8 @@
                         <div class="px-8 pt-8 pb-5 border-b border-dashed border-gray-200 text-center">
                             <p class="rp-label rp-label--center mb-2">Abonnement</p>
                             <h2 class="text-2xl font-bold text-gray-900">Choisissez votre formule</h2>
-                            <p class="text-sm text-gray-500 mt-1">{{ $givesTrial ? '14 jours gratuits · ' : '' }}Sans engagement · Résiliable à tout moment</p>
+                            <p class="text-sm font-semibold text-gray-700 mt-2">{{ \App\Models\Plan::offer($user) }}</p>
+                            <p class="text-xs text-gray-600 mt-1">{{ \App\Models\Plan::cardNotice($user) }}</p>
                         </div>
 
                         <div class="px-8 py-7 space-y-6">
@@ -274,11 +275,11 @@
                                 <button type="submit" id="card-button"
                                         data-secret="{{ $intent->client_secret }}"
                                         class="rp-btn rp-btn--teal rp-btn--full w-full">
-                                    <span id="btn-default">
+                                    <span id="btn-default" class="flex flex-col items-center">
                                         <span class="rp-btn__main">
                                             {{ $givesTrial ? 'Démarrer mon essai gratuit' : 'Me réabonner' }} — <span id="price">{{ $firstPlan->price() }}</span>
                                         </span>
-                                        <span class="rp-btn__sub">{{ $givesTrial ? '14 jours gratuits · Sans engagement' : 'Paiement aujourd\'hui · Sans engagement' }}</span>
+                                        <span class="rp-btn__sub">{{ $givesTrial ? \App\Models\Plan::TRIAL_DAYS.' jours gratuits · Sans engagement' : 'Paiement aujourd\'hui · Sans engagement' }}</span>
                                     </span>
                                     <span id="btn-loading" style="display:none"
                                           class="flex items-center justify-center gap-2 py-1">
@@ -291,9 +292,9 @@
                                 </button>
                             </form>
 
-                            <p class="text-xs text-center text-gray-400 leading-relaxed">
+                            <p class="text-xs text-center text-gray-600 leading-relaxed">
                                 En continuant, vous acceptez nos
-                                <a href="{{ route('terms.show') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">conditions d'utilisation</a>
+                                <a href="{{ route('terms') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">conditions d'utilisation</a>
                                 et notre
                                 <a href="{{ route('privacy') }}" class="underline text-gray-500 hover:text-teal-600 transition-colors">politique de confidentialité</a>.
                                 Votre abonnement se renouvelle automatiquement. Résiliable à tout moment.

@@ -16,13 +16,13 @@
                 </p>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('policy.show') }}" target="_blank"
+                    <a href="{{ route('policy') }}" target="_blank"
                        class="text-[11px] font-light tracking-wide text-gray-200 hover:text-[#dccdb9]/60 transition-colors no-underline"
                        style="font-family:var(--rp-body);">
                         Mentions légales
                     </a>
                     <span class="text-[#9f8264]/20 text-[10px]">·</span>
-                    <a href="{{ route('terms.show') }}" target="_blank"
+                    <a href="{{ route('terms') }}" target="_blank"
                        class="text-[11px] font-light tracking-wide text-gray-200 hover:text-[#dccdb9]/60 transition-colors no-underline"
                        style="font-family:var(--rp-body);">
                         CGV

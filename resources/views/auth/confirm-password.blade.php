@@ -3,7 +3,7 @@
              style="background-image: url({{asset('guest/img/back.svg')}});">
         <div class="absolute top-0 w-full h-full bg-gray-900 bg-opacity-40 bg-left bg-no-repeat  backdrop-blur-sm"></div>
         <div class="absolute top-0 w-full h-full bg-full bg-no-repeat "></div>
-        <div class="container mx-auto h-full px-20">
+        <div class="container mx-auto h-full px-4 sm:px-20">
             <div class="flex content-center items-start justify-center h-full">
                 <div class="w-full xl:w-1/3">
                     <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-2xl bg-white rounded-xl">
@@ -18,7 +18,7 @@
                                     {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
                                 </div>
                                 <x-validation-errors class="mb-4" />
-                                <form method="POST" action="{{ route('password.confirm') }}">
+                                <form method="POST" action="{{ route('password.confirm') }}" data-rp-form>
             @csrf
 
             <div>

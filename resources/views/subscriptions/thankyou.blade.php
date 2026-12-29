@@ -43,7 +43,7 @@
                         </h2>
                         <p class="text-sm text-gray-500 leading-relaxed max-w-lg mx-auto">
                             @if($hasTrial)
-                                Vous bénéficiez de <strong class="text-gray-700">14 jours d'essai gratuit</strong>.
+                                Vous bénéficiez de <strong class="text-gray-700">{{ \App\Models\Plan::TRIAL_DAYS }} jours d'essai gratuit</strong>.
                                 Aucun montant ne sera prélevé avant la fin de cette période.
                             @else
                                 Votre paiement est confirmé et votre accès est ouvert.
@@ -92,7 +92,7 @@
                                   d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <p class="text-xs text-amber-700 font-semibold leading-relaxed">
-                            {{ $hasTrial ? 'Votre essai gratuit de 14 jours commence aujourd\'hui.' : 'Votre abonnement se renouvelle automatiquement chaque mois.' }}
+                            {{ $hasTrial ? 'Votre essai gratuit de '.\App\Models\Plan::TRIAL_DAYS.' jours commence aujourd\'hui.' : 'Votre abonnement se renouvelle automatiquement chaque mois.' }}
                             Vous pouvez annuler à tout moment depuis
                             <strong>Mon abonnement</strong> dans votre espace membre — aucune question posée.
                         </p>

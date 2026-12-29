@@ -12,9 +12,9 @@
         <div class="rp-hero" id="heroRoot">
 
             <video class="rp-hero__video"
-                   autoplay muted loop playsinline preload="metadata"
-                   poster="{{ asset('guest/img/hero.png') }}">
-                <source src="{{ asset('guest/video/bandreferencepilates.mp4') }}" type="video/mp4">
+                   muted loop playsinline preload="none" aria-hidden="true"
+                   poster="{{ asset('guest/img/web/hero-1600.webp') }}"
+                   data-src="{{ asset('guest/video/bandreferencepilates-web.mp4') }}">
             </video>
 
             <div class="rp-grain"></div>
@@ -55,7 +55,7 @@
                         <span class="rp-hero__price-badge-amount">{{ \App\Models\Plan::displayPrice() }}</span>
                         <span class="rp-hero__price-badge-period"><x-edit key="home.hero.period">/ mois</x-edit></span>
                         <span class="rp-hero__price-badge-sep"></span>
-                        <span class="rp-hero__price-badge-trial"><x-edit key="home.hero.trial">14 jours offerts</x-edit></span>
+                        <span class="rp-hero__price-badge-trial"><x-edit key="home.hero.trial">{{ \App\Models\Plan::TRIAL_DAYS }} jours offerts</x-edit></span>
                     </div>
 
                     <div class="rp-hero__cta">
@@ -104,13 +104,13 @@
                 <div class="flex flex-col xl:flex-row gap-6 items-end">
 
                     <div class="xl:w-4/12 w-full sr-left sr-d2 rp-img-wrap rp-img-wrap--tall">
-                        <x-edit-img key="home.img1" src="{{ asset('guest/img/section2-2.jpg') }}"  alt="Pilates group"
+                        <x-edit-img key="home.img1" web="groupe" :widths="[600, 1000]" loading="lazy" sizes="(min-width:1280px) 420px, 92vw" src="{{ asset('guest/img/section2-2.jpg') }}"  alt="Pilates group"
                              class="rp-img rp-img--bottom" />
                     </div>
 
                     <div class="xl:w-8/12 w-full sr-right sr-d3">
                         <div class="rp-img-wrap rp-img-wrap--medium">
-                            <x-edit-img key="home.img2" src="{{ asset('guest/img/lesindispensable.jpg') }}"  alt="Pilates reformer"
+                            <x-edit-img key="home.img2" web="reformer" loading="lazy" sizes="(min-width:1280px) 850px, 92vw" src="{{ asset('guest/img/lesindispensable.jpg') }}"  alt="Pilates reformer"
                                  class="rp-img rp-img--right" />
                         </div>
                         <div class="flex justify-start mt-7">
@@ -144,13 +144,13 @@
                 <div class="grid grid-cols-1 xl:grid-cols-3 lg:grid-cols-3 gap-8">
                     @foreach($categories as $i => $category)
                         <div class="rp-cat-card sr sr-d{{ min($i + 2, 5) }}">
-                            <img src="{{ $category->picture ? Storage::url($category->picture) : asset('guest/img/hero.png') }}"
-                                 alt="{{ $category->name }}"
-                                 onerror="this.onerror=null;this.src='{{ asset('guest/img/hero.png') }}'"
-                                 class="rp-cat-card__img">
+                            <img src="{{ $category->picture ? Storage::url($category->picture) : asset('guest/img/web/hero-800.webp') }}"
+                                 alt=""
+                                 onerror="this.onerror=null;this.src='{{ asset('guest/img/web/hero-800.webp') }}'"
+                                 loading="lazy" decoding="async" class="rp-cat-card__img">
                             <div class="rp-cat-card__gradient"></div>
                             <div class="rp-cat-card__info">
-                                <h4 class="rp-cat-card__title">{{ $category->name }}</h4>
+                                <h4 class="rp-cat-card__title">{{ $category->label() }}</h4>
                                 <p class="rp-cat-card__desc">{{ Str::words($category->description, 12, '…') }}</p>
                             </div>
                         </div>
@@ -181,16 +181,6 @@
                     .rph-track::-webkit-scrollbar { display:none; }
                     @media (min-width:640px){ .rph-track { grid-auto-columns:calc((100% - 1.1rem) / 2); } }
                     @media (min-width:1024px){ .rph-track { grid-auto-columns:calc((100% - 3.3rem) / 4); } }
-                    .rph-card { scroll-snap-align:start; text-align:left; }
-                    .rph-thumb { position:relative; aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#e8e0d8; box-shadow:0 12px 28px -18px rgba(42,36,32,.55); transition:transform .45s cubic-bezier(.16,1,.3,1); }
-                    .rph-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.16,1,.3,1); }
-                    .rph-card:hover .rph-thumb { transform:translateY(-4px); }
-                    .rph-card:hover .rph-thumb img { transform:scale(1.06); }
-                    .rph-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.92); color:#2a2420; box-shadow:0 10px 30px rgba(0,0,0,.35); }
-                    .rph-play svg { width:22px; height:22px; margin-left:3px; }
-                    .rph-badge { position:absolute; left:.75rem; top:.75rem; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:.35rem .6rem; border-radius:999px; background:rgba(255,255,255,.92); color:#3f7d74; }
-                    .rph-card h3 { margin-top:.85rem; font-weight:600; font-size:.95rem; color:#2a2420; }
-                    .rph-card p { font-size:.8rem; color:#7a6e66; margin-top:.15rem; }
                 </style>
                 <div class="container mx-auto px-6 xl:px-0">
                     <div class="rph-head">
@@ -205,15 +195,9 @@
                     </div>
                     <div class="rph-track" id="rph-track">
                         @foreach($clips as $clip)
-                            <button type="button" class="rph-card" data-open-clip="{{ $clip->group }}" data-index="{{ $clip->index }}">
-                                <div class="rph-thumb">
-                                    <img src="{{ $clip->poster }}" alt="{{ $clip->title }}" loading="lazy" decoding="async">
-                                    <span class="rph-badge"><x-edit key="home.clips.badge">Gratuit</x-edit></span>
-                                    <span class="rph-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-                                </div>
-                                <h3>{{ $clip->title }}</h3>
-                                <p>{{ $clip->coach ? 'Avec '.$clip->coach.' · ' : '' }}{{ \Illuminate\Support\Str::limit($clip->category, 32) }}</p>
-                            </button>
+                            <x-video-card class="rph-card" :title="$clip->title" :group="$clip->group" :index="$clip->index"
+                                          :poster="$clip->poster" :poster-small="$clip->posterSmall" :coach="$clip->coach"
+                                          :level="$clip->level" :duration="$clip->duration" :note="$clip->category"/>
                         @endforeach
                     </div>
                 </div>
@@ -224,7 +208,7 @@
                     }));
                 </script>
             </section>
-            @include('public.partials.clip-lightbox', ['clipData' => $clipData, 'joinUrl' => auth()->check() ? null : route('register')])
+            @include('public.partials.clip-lightbox', ['clipData' => $clipData, 'joinUrl' => auth()->check() ? null : route('register'), 'joinLabel' => 'Essayer gratuitement pendant '.\App\Models\Plan::TRIAL_DAYS.' jours'])
         @endif
 
 
@@ -253,28 +237,28 @@
                     <div class="xl:w-2/5 w-full flex gap-5">
 
                         <div class="rp-coach-card sr-left sr-d2">
-                            <x-edit-img key="home.img3" src="{{ asset('/guest/img/coaches/Cyrille.webp') }}"  alt="Cyrille PESCHER"
+                            <x-edit-img key="home.img3" web="cyrille" :widths="[600, 900]" loading="lazy" sizes="(min-width:1280px) 250px, 46vw" src="{{ asset('/guest/img/coaches/Cyrille.webp') }}"  alt="Cyrille PESCHER"
                                  class="rp-coach-card__photo" />
                             <div class="rp-coach-card__label">
                                 <p class="rp-coach-card__name"><x-edit key="home.p12">Cyrille PESCHER</x-edit></p>
                                 <p class="rp-coach-card__role"><x-edit key="home.p13">Formateur & Instructeur Pilates</x-edit></p>
                             </div>
                             <div class="rp-coach-card__overlay">
-                                <x-edit-img key="home.img4" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="quotes" class="mb-6 h-4 w-6" />
+                                <x-edit-img key="home.img4" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="" class="mb-6 h-4 w-5" />
                                 <p class="rp-coach-card__quote"><x-edit key="home.p14">"Le Pilates m'a appris que la force vient de l'intérieur. Je transmets cette conviction à chaque séance."</x-edit></p>
                                 <a href="{{ route('who-we-are') }}#Cyrille" class="rp-coach-card__link"><x-edit key="home.coach1.more">Voir plus</x-edit></a>
                             </div>
                         </div>
 
                         <div class="rp-coach-card sr-right sr-d3">
-                            <x-edit-img key="home.img5" src="{{ asset('/guest/img/coaches/Saida.webp') }}"  alt="Saïda SOLA"
+                            <x-edit-img key="home.img5" web="saida" :widths="[600, 900]" loading="lazy" sizes="(min-width:1280px) 250px, 46vw" src="{{ asset('/guest/img/coaches/Saida.webp') }}"  alt="Saïda SOLA"
                                  class="rp-coach-card__photo" />
                             <div class="rp-coach-card__label">
                                 <p class="rp-coach-card__name"><x-edit key="home.p15">Saïda SOLA</x-edit></p>
                                 <p class="rp-coach-card__role"><x-edit key="home.p16">Instructrice Pilates</x-edit></p>
                             </div>
                             <div class="rp-coach-card__overlay">
-                                <x-edit-img key="home.img6" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="quotes" class="mb-6 h-4 w-6" />
+                                <x-edit-img key="home.img6" src="{{ asset('guest/img/icons/quotes.png') }}"  alt="" class="mb-6 h-4 w-5" />
                                 <p class="rp-coach-card__quote"><x-edit key="home.p17">"Chaque corps est unique. Mon rôle est de vous accompagner avec bienveillance vers votre meilleure version."</x-edit></p>
                                 <a href="{{ route('who-we-are') }}#Saida" class="rp-coach-card__link"><x-edit key="home.coach2.more">Voir plus</x-edit></a>
                             </div>
@@ -313,7 +297,7 @@
                                 <svg class="rp-trial-box__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
-                                <x-edit key="home.trial.title">Pendant vos 14 jours gratuits</x-edit>
+                                <x-edit key="home.trial.title">Pendant vos {{ \App\Models\Plan::TRIAL_DAYS }} jours gratuits</x-edit>
                             </p>
                             <ul class="rp-trial-box__list">
                                 @foreach([
@@ -359,7 +343,7 @@
 
                             <ul class="rp-price-card__features">
                                 @foreach([
-                                    "14 jours d'essai gratuit",
+                                    \App\Models\Plan::TRIAL_DAYS." jours d'essai gratuit",
                                     "Accès illimité à toutes les vidéos",
                                     "Tapis, matériel, tous niveaux — pour tous",
                                     "Nouvelles vidéos chaque mois",
@@ -378,7 +362,7 @@
                             @guest
                                 <a href="{{ route('register') }}" class="rp-btn rp-btn--teal rp-btn--full">
                                     <span class="rp-btn__main"><x-edit key="home.price.cta.guest">Commencer maintenant</x-edit></span>
-                                    <span class="rp-btn__sub"><x-edit key="home.price.cta.guest.sub">14 jours gratuits · Sans engagement</x-edit></span>
+                                    <span class="rp-btn__sub"><x-edit key="home.price.cta.guest.sub">{{ \App\Models\Plan::TRIAL_DAYS }} jours gratuits · Sans engagement</x-edit></span>
                                 </a>
                             @endguest
 
@@ -386,7 +370,7 @@
                                 @notSubscribed('Monthly')
                                 <a href="{{ route('checkout.index') }}" class="rp-btn rp-btn--teal rp-btn--full">
                                     <span class="rp-btn__main"><x-edit key="home.price.cta.user">Rejoindre maintenant</x-edit></span>
-                                    <span class="rp-btn__sub"><x-edit key="home.price.cta.user.sub">14 jours gratuits · Sans engagement</x-edit></span>
+                                    <span class="rp-btn__sub"><x-edit key="home.price.cta.user.sub">{{ \App\Models\Plan::TRIAL_DAYS }} jours gratuits · Sans engagement</x-edit></span>
                                 </a>
                                 @else
                                 <a href="{{ route('dashboard.courses.index') }}" class="rp-btn rp-btn--teal rp-btn--full">
@@ -396,9 +380,7 @@
                                 @endnotSubscribed
                             @endauth
 
-                            <p class="rp-price-card__note">
-                                <x-edit key="home.p23">Vous ne serez pas facturé pendant votre essai gratuit</x-edit>
-                            </p>
+                            <p class="rp-price-card__note">{{ \App\Models\Plan::offer(auth()->user()) }} {{ \App\Models\Plan::cardNotice(auth()->user()) }}</p>
 
                         </div>
                     </div>
@@ -422,7 +404,7 @@
                             <em class="rp-em rp-em--teal">questions</em></x-edit>
                         </h2>
                         <div class="rp-img-wrap rp-img-wrap--faq sr-scale sr-d2">
-                            <x-edit-img key="home.img7" src="{{ asset('guest/img/fa.jpg') }}"  alt="FAQ Pilates"
+                            <x-edit-img key="home.img7" web="faq" :widths="[600, 1000]" loading="lazy" sizes="(min-width:1280px) 420px, 92vw" src="{{ asset('guest/img/fa.jpg') }}"  alt="FAQ Pilates"
                                  class="rp-img rp-img--top" />
                         </div>
                     </div>
@@ -478,6 +460,14 @@
 
     {{-- ── Hero entrance JS ── --}}
     <script>
+        // The background film starts once the page is there. Its picture stays when the visitor asked for
+        // less movement or saves data.
+        window.addEventListener('load', () => {
+            const film = document.querySelector('.rp-hero__video');
+            if (!film || navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            film.src = film.dataset.src;
+            film.play().catch(() => {});
+        });
         (function(){
             const label  = document.querySelector('.rp-hero__label');
             const line   = document.querySelector('.rp-hero__label-line');
@@ -538,16 +528,5 @@
         })();
     </script>
 
-
-    @push('modals')
-        <script>
-            const Slider = document.getElementById('slider');
-            function videoselector(videoLink, Parmuted) {
-                Slider.src = videoLink;
-                Slider.muted = Parmuted != 1;
-            }
-        </script>
-        <script src="https://vjs.zencdn.net/7.19.2/video.min.js"></script>
-    @endpush
 
 </x-layouts.guest>

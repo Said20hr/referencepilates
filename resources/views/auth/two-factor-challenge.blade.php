@@ -26,13 +26,13 @@
                 <div class="px-8 py-8">
                     <x-validation-errors class="mb-5"/>
 
-                    <form method="POST" action="{{ route('two-factor.login') }}">
+                    <form method="POST" action="{{ route('two-factor.login') }}" data-rp-form>
                         @csrf
 
                         {{-- OTP code --}}
                         <div class="mb-5" x-show="! recovery">
                             <label for="code"
-                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2">
                                 Code d'authentification
                             </label>
                             <input id="code"
@@ -51,7 +51,7 @@
                         {{-- Recovery code --}}
                         <div class="mb-5" x-show="recovery" style="display:none;">
                             <label for="recovery_code"
-                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                   class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2">
                                 Code de récupération
                             </label>
                             <input id="recovery_code"
@@ -70,23 +70,21 @@
                             <button type="button"
                                     x-show="! recovery"
                                     x-on:click="recovery = true; $nextTick(() => { $refs.recovery_code.focus() })"
-                                    class="text-xs font-semibold text-gray-400 hover:text-gray-700 transition-colors duration-150 uppercase tracking-wider">
+                                    class="text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors duration-150 uppercase tracking-wider">
                                 Utiliser un code de récupération
                             </button>
                             <button type="button"
                                     x-show="recovery" style="display:none;"
                                     x-on:click="recovery = false; $nextTick(() => { $refs.code.focus() })"
-                                    class="text-xs font-semibold text-gray-400 hover:text-gray-700 transition-colors duration-150 uppercase tracking-wider">
+                                    class="text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors duration-150 uppercase tracking-wider">
                                 Utiliser un code d'authentification
                             </button>
                         </div>
 
-                        <a href="#" onclick="this.closest('form').submit(); return false;"
-                           class="rp-btn rp-btn--teal rp-btn--full cursor-pointer">
+                        <button type="submit" class="rp-btn rp-btn--teal rp-btn--full" data-busy-text="Vérification…">
                             <span class="rp-btn__main">Se connecter</span>
                             <span class="rp-btn__sub">Validez votre identité pour continuer</span>
-                        </a>
-                        <button type="submit" class="sr-only">Submit</button>
+                        </button>
                     </form>
                 </div>
 

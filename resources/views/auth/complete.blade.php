@@ -4,7 +4,7 @@
     <div class="absolute top-0 w-full h-full bg-gray-900 bg-opacity-40 bg-left bg-no-repeat backdrop-blur-sm">
     </div>
     <div class="xl:absolute top-0 w-full h-full bg-full bg-no-repeat "></div>
-    <div class="container mx-auto h-full px-20 flex justify-center">
+    <div class="container mx-auto h-full px-4 sm:px-20 flex justify-center">
       <div class="w-full xl:w-1/3">
         <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-2xl bg-white rounded-xl">
           <div class="px-10 py-6">
@@ -14,7 +14,7 @@
             </div>
             <div class="flex-auto mt-6">
               <x-validation-errors class="mb-4" />
-              <form method="POST" action="{{ route('complete.update',auth()->user()->id) }}">
+              <form method="POST" action="{{ route('complete.update',auth()->user()->id) }}" data-rp-form>
                 @csrf
 
                 @method('PUT')
@@ -48,7 +48,7 @@
                       <x-checkbox name="terms" id="terms" required />
                       <div class="ml-2">
                         {!! __('I agree to the :terms_of_service and :privacy_policy', [
-                        'terms_of_service' => '<a target="_blank" href="'.route('terms.show').'"
+                        'terms_of_service' => '<a target="_blank" href="'.route('terms').'"
                           class="underline text-sm text-gray-600 hover:text-gray-900">'.__('Terms of Service').'</a>',
                         ]) !!}
                       </div>

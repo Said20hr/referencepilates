@@ -33,13 +33,13 @@
 
                     <x-validation-errors class="mb-5"/>
 
-                    <form method="POST" action="{{ route('password.email') }}">
+                    <form method="POST" action="{{ route('password.email') }}" data-rp-form>
                         @csrf
 
                         <div class="mb-7">
                             <x-label for="email"
                                      value="{{ __('Email') }}"
-                                     class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2"/>
+                                     class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2"/>
                             <x-input
                                 id="email"
                                 class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-lg text-gray-700
@@ -54,12 +54,10 @@
                             <x-input-error for="email" class="mt-1"/>
                         </div>
 
-                        <a href="#" onclick="this.closest('form').submit(); return false;"
-                           class="rp-btn rp-btn--teal rp-btn--full cursor-pointer">
+                        <button type="submit" class="rp-btn rp-btn--teal rp-btn--full" data-busy-text="Envoi en cours…">
                             <span class="rp-btn__main">Envoyer le lien de réinitialisation</span>
                             <span class="rp-btn__sub">Vérifiez votre boîte mail</span>
-                        </a>
-                        <button type="submit" class="sr-only">Submit</button>
+                        </button>
 
                     </form>
                 </div>

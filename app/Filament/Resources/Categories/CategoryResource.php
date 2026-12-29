@@ -103,6 +103,11 @@ class CategoryResource extends Resource
                             ->afterStateUpdated(fn ($state, callable $set) => $set('slug', Str::slug($state)))
                             ->helperText('Le slug est généré automatiquement à partir de ce nom.'),
 
+                        TextInput::make('short_name')
+                            ->label('Nom court (menus)')
+                            ->maxLength(40)
+                            ->helperText('Affiché dans le menu des catégories et sur les cartes. Laisser vide pour utiliser le nom complet.'),
+
                         Hidden::make('slug')
                             ->required()
                             ->unique(ignoreRecord: true),

@@ -142,8 +142,8 @@ class CheckoutController extends Controller
             $givesTrial = $user->canHaveTrial();
 
             if ($givesTrial) {
-                Log::info('[Checkout] Applying 14-day trial', ['user_id' => $user->id]);
-                $builder->trialDays(14);
+                Log::info('[Checkout] Applying the free trial', ['user_id' => $user->id, 'days' => Plan::TRIAL_DAYS]);
+                $builder->trialDays(Plan::TRIAL_DAYS);
             }
 
             // Apply the promo code the member entered, if Stripe knows it.

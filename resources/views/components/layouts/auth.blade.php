@@ -14,7 +14,6 @@
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="apple-touch-icon" sizes="76x76" href="{{asset('guest/img/favicon.png')}}">
     <link rel="icon" type="image/png" href="{{asset('guest/img/favicon.png')}}">
     @livewireStyles
@@ -65,7 +64,7 @@
                     © {{ date('Y') }} <span class="font-semibold text-gray-700">Référence Pilates</span>. Tous droits réservés.
                 </p>
                 <div class="flex items-center gap-5">
-                    <a href="{{ route('terms.show') }}"
+                    <a href="{{ route('terms') }}"
                        class="text-xs text-gray-400 hover:text-teal-600 transition-colors duration-150 uppercase tracking-wider font-medium">
                         CGU
                     </a>
@@ -85,7 +84,7 @@
 </div>
 
 @stack('modals')
-@livewireScripts
+@livewireScriptConfig
 
 </body>
 
