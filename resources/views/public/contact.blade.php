@@ -7,7 +7,7 @@
 
     {{-- ══════ HERO ══════ --}}
     <div class="rp-videos-hero rp-about-hero">
-        <x-edit-img key="contact.img1" src="{{ asset('guest/img/c81125a9f35e4ad402b39c5e36025be7091c6f3e.jpg') }}" 
+        <x-edit-img key="contact.img1" web="contact-hero" fetchpriority="high" sizes="100vw" src="{{ asset('guest/img/c81125a9f35e4ad402b39c5e36025be7091c6f3e.jpg') }}" 
              alt="Contactez-nous" class="rp-videos-hero__bg" />
         <div class="absolute inset-0 bg-black/55"></div>
         <div class="rp-grain"></div>

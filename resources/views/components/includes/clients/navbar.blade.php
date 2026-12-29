@@ -14,19 +14,20 @@
                   || ($headerPlan && Blade::check('StripeSubscribe', $headerPlan));
     @endphp
 
-    <div class="flex items-center justify-between h-16 px-5 xl:px-12 gap-4 w-full">
+    {{-- Phones: the search box has its own line under the logo and the buttons, so nothing goes past the screen. --}}
+    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between min-h-16 px-3 sm:px-5 xl:px-12 py-2 sm:py-0 gap-x-2 gap-y-2 sm:gap-4 w-full">
 
         {{-- ══════════════════════════════════════════════
              LEFT — Logo + mobile toggle
         ══════════════════════════════════════════════ --}}
         @if(!request()->is('dashboard/courses/watch'))
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="{{ route('home') }}">
                     <img src="{{ asset('guest/img/logo/black.png') }}"
                          alt="Référence Pilates"
-                         class="h-7 w-auto">
+                         class="h-6 sm:h-7 w-auto">
                 </a>
-                <button class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-gray-500
+                <button type="button" aria-label="Ouvrir le menu" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-gray-500
                                border border-gray-200 bg-white hover:border-teal-300 hover:text-teal-600 hover:bg-teal-50
                                transition-all duration-200"
                         uk-toggle="target: #wrapper ; cls: is-active">
@@ -40,7 +41,7 @@
         {{-- ══════════════════════════════════════════════
              CENTER — Search
         ══════════════════════════════════════════════ --}}
-        <div class="flex-1 max-w-2xl ml-12">
+        <div class="order-last basis-full sm:order-none sm:basis-0 sm:flex-1 max-w-2xl sm:ml-4 lg:ml-12">
             @livewire('search')
         </div>
 
@@ -147,7 +148,7 @@
                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                      x-transition:leave-end="opacity-0 scale-95 translate-y-1"
                      style="display:none; box-shadow: 0 12px 40px rgba(0,0,0,0.10);"
-                     class="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-gray-100 overflow-hidden z-50">
+                     class="fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-full mt-2 sm:w-80 bg-white rounded-2xl border border-gray-100 overflow-hidden z-50">
 
                     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                         <span class="text-sm font-bold text-gray-800">Notifications</span>
@@ -210,7 +211,7 @@
             </div>
 
             {{-- ── Divider ── --}}
-            <div class="w-px h-5 bg-gray-200 mx-1"></div>
+            <div class="hidden sm:block w-px h-5 bg-gray-200 mx-1"></div>
 
             {{-- ── Profile ── --}}
             <div class="relative" x-data="{ open: false }" @click.away="open = false">

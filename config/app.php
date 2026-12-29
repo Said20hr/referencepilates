@@ -58,6 +58,9 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    // Temporary addresses that search engines must ignore (see App\Http\Middleware\NoIndexTestSite).
+    'noindex_hosts' => ['*.hostingersite.com'],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

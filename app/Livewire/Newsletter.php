@@ -10,7 +10,15 @@ use Livewire\Component;
 class Newsletter extends Component
 {
     public string $email     = '';
-    public float  $formTime  = 0; // timestamp injected from frontend
+    public float  $formTime  = 0; // when the page was made, by the server's clock
+
+    public function mount(): void
+    {
+        $this->formTime = microtime(true);
+
+        // On a full page load, "email" can be the error of the sign-in or sign-up form above.
+        $this->setErrorBag([]);
+    }
 
     public function rules(): array
     {
@@ -37,10 +45,14 @@ class Newsletter extends Component
 
         // ── 2. Timing check — bots submit instantly (<3 seconds) ─
         if ($this->formTime && (microtime(true) - $this->formTime) < 3) {
+            $this->addError('email', 'Un instant, veuillez réessayer dans quelques secondes.');
             return;
         }
 
-        // ── 3. Rate limiting — max 3 attempts per IP per 10 min ──
+        // ── 3. Validate: a typing mistake must not use up an attempt ──
+        $this->validate();
+
+        // ── 4. Rate limiting — max 3 attempts per IP per 10 min ──
         $key = 'newsletter:' . request()->ip();
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $this->addError('email', 'Trop de tentatives. Veuillez réessayer dans quelques minutes.');
@@ -48,7 +60,7 @@ class Newsletter extends Component
         }
         RateLimiter::hit($key, 600);
 
-        // ── 4. Block disposable / throwaway email domains ─────────
+        // ── 5. Block disposable / throwaway email domains ─────────
         $disposableDomains = [
             'mailinator.com', 'guerrillamail.com', 'tempmail.com', 'throwam.com',
             'yopmail.com', 'sharklasers.com', 'trashmail.com', 'fakeinbox.com',
@@ -59,9 +71,6 @@ class Newsletter extends Component
             $this->addError('email', 'Les adresses email temporaires ne sont pas acceptées.');
             return;
         }
-
-        // ── 5. Validate ───────────────────────────────────────────
-        $this->validate();
 
         // ── 6. Save ───────────────────────────────────────────────
         \App\Models\Newsletter::create([
@@ -80,7 +89,8 @@ class Newsletter extends Component
             ];
         }
 
-        Mail::to($this->email)->send(new NewsletterJoined($mailInfo));
+        // The address is saved: a mail server problem is logged, not shown as a failed sign-up.
+        rescue(fn () => Mail::to($this->email)->send(new NewsletterJoined($mailInfo)));
 
         // ── 8. Done ───────────────────────────────────────────────
         $this->email = '';

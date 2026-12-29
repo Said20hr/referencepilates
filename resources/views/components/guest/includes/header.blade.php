@@ -1,6 +1,7 @@
 <header
-    x-data="{ scrolled: window.scrollY > 0, isOpen: false }"
-    x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY >= 40 })"
+    x-data="{ scrolled: window.scrollY >= 40, isOpen: false }"
+    @scroll.window.passive="scrolled = window.scrollY >= 40"
+    @keydown.escape.window="isOpen = false"
     @click.away="isOpen = false"
 >
     @php
@@ -28,21 +29,14 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center">
-                @if($isHome)
-                    <img
-                        :src="scrolled
-                            ? '{{ asset('guest/img/logo/black.png') }}'
-                            : '{{ asset('guest/img/logo/logo.svg') }}'"
-                        alt="Référence Pilates"
-                        class="rp-nav__logo"
-                    >
-                @else
-                    <img
-                        src="{{ asset('guest/img/logo/black.png') }}"
-                        alt="Référence Pilates"
-                        class="rp-nav__logo"
-                    >
-                @endif
+                {{-- Light logo over the dark pictures, dark logo on white. Both keep the same place, so nothing jumps. --}}
+                <span class="rp-nav__logo {{ $isHome ? 'rp-nav__logo--on-dark' : '' }}"
+                      @if($isHome) :class="{ 'rp-nav__logo--on-dark': ! (scrolled || isOpen) }" @endif>
+                    <img src="{{ asset('guest/img/logo/logo-dark.webp') }}" alt="Référence Pilates" width="340" height="80" class="rp-nav__logo-dark">
+                    @if($isHome)
+                        <img src="{{ asset('guest/img/logo/logo-light.webp') }}" alt="" width="340" height="80" class="rp-nav__logo-light">
+                    @endif
+                </span>
             </a>
 
             {{-- Desktop nav --}}
@@ -125,7 +119,10 @@
                 @click="isOpen = !isOpen"
                 class="rp-nav__burger"
                 :class="@if($isHome) scrolled || isOpen ? 'rp-nav__burger--dark' : 'rp-nav__burger--light' @else 'rp-nav__burger--dark' @endif"
+                type="button"
                 aria-label="Menu"
+                aria-controls="rp-mobile-menu"
+                :aria-expanded="isOpen"
             >
                 <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
                     <path d="M0 3h20M0 10h20M0 17h20" stroke-width="2" stroke="currentColor"/>
@@ -136,6 +133,7 @@
 
         {{-- Mobile menu --}}
         <div
+            id="rp-mobile-menu"
             x-show="isOpen"
             x-transition:enter="rp-nav__mobile-enter"
             x-transition:enter-start="rp-nav__mobile-enter-start"
@@ -157,7 +155,7 @@
                 @guest
                     <a href="{{ route('register') }}" class="rp-btn rp-btn--teal rp-btn--full">
                         <span class="rp-btn__main">Rejoindre</span>
-                        <span class="rp-btn__sub">14 jours gratuits · Sans engagement</span>
+                        <span class="rp-btn__sub">{{ \App\Models\Plan::TRIAL_DAYS }} jours gratuits · Sans engagement</span>
                     </a>
                     <a href="{{ route('login') }}" class="rp-btn rp-btn--outline rp-btn--tall">
                         Se connecter

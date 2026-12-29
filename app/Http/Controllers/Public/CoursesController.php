@@ -7,8 +7,8 @@ use App\Models\Category;
 use App\Models\SEO;
 use App\Models\ShortVideo;
 use App\Models\Video;
+use App\Support\ClipFile;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Public "Nos vidéos" page. Read only: it shows the free extracts
@@ -20,7 +20,7 @@ class CoursesController extends Controller
     {
         $seo = SEO::where('route_url', 'videos')->first();
 
-        $all = Category::where('hidden', 0)->get(['id', 'parent_id', 'name', 'slug', 'description', 'picture', 'order', 'closed']);
+        $all = Category::where('hidden', 0)->get(['id', 'parent_id', 'name', 'short_name', 'slug', 'description', 'picture', 'order', 'closed']);
         $childrenOf = $all->groupBy('parent_id');
 
         $videos = Video::where('available', 1)
@@ -39,6 +39,7 @@ class CoursesController extends Controller
                 return (object) [
                     'id'          => $cat->id,
                     'name'        => $cat->name,
+                    'label'       => $cat->label(),
                     'description' => $cat->description,
                     'closed'      => (bool) $cat->closed,
                     'picture'     => $this->pictureUrl($cat->picture, $extracts->get($cat->id)?->first()?->thumbnail, $members->first()?->image),
@@ -78,38 +79,58 @@ class CoursesController extends Controller
         return $ids->unique();
     }
 
-    /** Title, coach and URLs for a free extract, read from its file name. */
+    /** Title, coach, level, length and URLs for a free extract, read from its file name and its file. */
     public static function describeClip(ShortVideo $clip, string $category): object
     {
+        // One spelling for accents, whatever the file system or the import used.
         $name = pathinfo((string) $clip->video, PATHINFO_FILENAME);
+        $name = \Normalizer::normalize($name, \Normalizer::FORM_C) ?: $name;
+
         $coach = null;
         foreach (['Saïda', 'Cyrille'] as $who) {
             if (mb_stripos($name, $who) !== false) {
                 $coach = $who;
             }
         }
+
+        // "niveau essentiel" is shown as a badge, not repeated in the title.
+        $level = preg_match('/\bniveau\s+(essentiel|débutant|intermédiaire|avancé)\b/iu', $name, $m)
+            ? mb_convert_case($m[1], MB_CASE_TITLE)
+            : null;
+
         $title = preg_replace([
-            '/_\\d+$/u', '/\\b(saïda|cyrille)\\b/iu', '/\\b\\d+\\s?s\\b/u', '/\\bpour (site|catégorie)\\b/iu',
-            '/^(vidéo|video)( montage)?\\s+/iu', '/\\s{2,}/u',
-        ], ['', '', '', '', '', ' '], $name);
+            '/_\d+$/u', '/\b(saïda|cyrille)\b/iu', '/\b\d+\s?s\b/u', '/\bpour (site|catégorie)\b/iu',
+            '/^(vidéo|video)( montage)?\s+/iu', '/\bniveau\s+(essentiel|débutant|intermédiaire|avancé)\b/iu', '/\s{2,}/u',
+        ], ['', '', '', '', '', '', ' '], $name);
         $title = trim((string) $title, " -_");
 
+        $poster = ClipFile::poster($clip->thumbnail);
+
         return (object) [
-            'id'     => $clip->id,
-            'title'  => $title !== '' ? mb_strtoupper(mb_substr($title, 0, 1)).mb_substr($title, 1) : $category,
-            'coach'  => $coach,
-            'sound'  => (bool) $clip->son,
-            'src'    => $clip->video ? asset('storage/'.implode('/', array_map('rawurlencode', explode('/', $clip->video)))) : null,
-            'poster' => $clip->thumbnail ? asset('storage/'.$clip->thumbnail) : null,
+            'id'          => $clip->id,
+            'title'       => $title !== '' ? mb_strtoupper(mb_substr($title, 0, 1)).mb_substr($title, 1) : $category,
+            'coach'       => $coach,
+            'level'       => $level,
+            'duration'    => ClipFile::clock(ClipFile::seconds($clip->video)),
+            'sound'       => (bool) $clip->son,
+            'src'         => ClipFile::videoUrl($clip->video),
+            'poster'      => $poster['src'] ?? null,
+            'posterSmall' => $poster['small'] ?? null,
         ];
+    }
+
+    /** What the player window needs to know about an extract. */
+    public static function playerData(object $clip): array
+    {
+        return array_intersect_key((array) $clip, array_flip(['title', 'coach', 'level', 'duration', 'src', 'poster', 'sound']));
     }
 
     /** First image that really exists on the public disk. */
     private function pictureUrl(?string ...$paths): ?string
     {
         foreach ($paths as $path) {
-            if ($path && Storage::disk('public')->exists($path)) {
-                return asset('storage/'.$path);
+            if (ClipFile::find($path)) {
+                return ClipFile::url($path);
             }
         }
 

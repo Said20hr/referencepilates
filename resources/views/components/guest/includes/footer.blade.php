@@ -9,7 +9,7 @@
             <div class="w-full xl:w-4/12 lg:w-4/12 pr-8">
 
                 <a href="{{ route('home') }}" class="inline-block mb-5">
-                    <x-edit-img key="footer.img1" src="{{ asset('guest/img/logo/black.png') }}"  alt="Référence Pilates" class="rp-footer__logo" />
+                    <x-edit-img key="footer.img1" src="{{ asset('guest/img/logo/logo-dark.webp') }}" alt="Référence Pilates" width="340" height="80" loading="lazy" class="rp-footer__logo" />
                 </a>
 
                 <p class="rp-footer__tagline mb-6">
@@ -46,7 +46,7 @@
             </div>
 
             {{-- Column 2: Pages --}}
-            <div class="w-full xl:w-2/12 lg:w-2/12 px-4">
+            <div class="w-full xl:w-2/12 lg:w-2/12 lg:px-4">
                 <p class="rp-footer__col-label"><x-edit key="footer.p2">Découvrir</x-edit></p>
                 <ul class="rp-footer__nav-list">
                     <li><a href="{{ route('who-we-are') }}" class="rp-footer__nav-link">Qui sommes-nous ?</a></li>
@@ -56,7 +56,7 @@
             </div>
 
             {{-- Column 3: Autres --}}
-            <div class="w-full xl:w-2/12 lg:w-2/12 px-4">
+            <div class="w-full xl:w-2/12 lg:w-2/12 lg:px-4">
                 <p class="rp-footer__col-label"><x-edit key="footer.p3">Mon espace</x-edit></p>
                 <ul class="rp-footer__nav-list">
                     <li><a href="{{ route('login') }}"    class="rp-footer__nav-link">Se connecter</a></li>
@@ -65,7 +65,7 @@
             </div>
 
             {{-- Column 4: Newsletter + Social --}}
-            <div class="w-full xl:w-4/12 lg:w-4/12 px-4">
+            <div class="w-full xl:w-4/12 lg:w-4/12 lg:px-4">
 
                 <p class="rp-footer__col-label"><x-edit key="footer.p4">Restez inspirée</x-edit></p>
                 @livewire('newsletter')
@@ -76,17 +76,17 @@
                 <div class="mt-8">
                     <p class="rp-footer__col-label"><x-edit key="footer.p6">Suivez l'aventure</x-edit></p>
                     <div class="rp-footer__social">
-                        <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank"
+                        <a href="https://www.facebook.com/CYRILLE.PESCHER.Pilates" target="_blank" rel="noopener"
                            class="rp-footer__social-link" aria-label="Facebook">
-                            <i class="fab fa-facebook"></i>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
                         </a>
-                        <a href="https://www.instagram.com/reference_pilates/" target="_blank"
+                        <a href="https://www.instagram.com/reference_pilates/" target="_blank" rel="noopener"
                            class="rp-footer__social-link" aria-label="Instagram">
-                            <i class="fab fa-instagram"></i>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 4.68a5.16 5.16 0 1 0 0 10.32 5.16 5.16 0 0 0 0-10.32zm0 8.5a3.34 3.34 0 1 1 0-6.68 3.34 3.34 0 0 1 0 6.68zm6.57-8.71a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0z"/></svg>
                         </a>
-                        <a href="https://www.youtube.com/channel/UCl--KCCs02eYZ2iS0bSKLDA" target="_blank"
+                        <a href="https://www.youtube.com/channel/UCl--KCCs02eYZ2iS0bSKLDA" target="_blank" rel="noopener"
                            class="rp-footer__social-link" aria-label="YouTube">
-                            <i class="fab fa-youtube"></i>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.12-2.12C19.5 3.57 12 3.57 12 3.57s-7.5 0-9.38.51A3 3 0 0 0 .5 6.2C0 8.08 0 12 0 12s0 3.92.5 5.8a3 3 0 0 0 2.12 2.12c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3 3 0 0 0 2.12-2.12C24 15.92 24 12 24 12s0-3.92-.5-5.8zM9.6 15.6V8.4l6.27 3.6-6.27 3.6z"/></svg>
                         </a>
                     </div>
                 </div>
@@ -100,9 +100,9 @@
     <div class="rp-footer__bottom">
         <div class="container mx-auto px-6 xl:px-0 rp-footer__bottom-inner">
             <div class="rp-footer__bottom-links">
-                <a href="{{ route('policy') }}" target="_blank" class="rp-footer__bottom-link">Mentions légales</a>
+                <a href="{{ route('policy') }}" target="_blank" rel="noopener" class="rp-footer__bottom-link">Mentions légales</a>
                 <span class="rp-footer__bottom-sep">·</span>
-                <a href="{{ route('terms') }}"  target="_blank" class="rp-footer__bottom-link">Conditions générales de vente</a>
+                <a href="{{ route('terms') }}"  target="_blank" rel="noopener" class="rp-footer__bottom-link">Conditions générales de vente</a>
             </div>
             <p class="rp-footer__copyright">
                 <x-edit key="footer.p7">© <span id="get-current-year"></span> Référence Pilates. Tous droits réservés.</x-edit>

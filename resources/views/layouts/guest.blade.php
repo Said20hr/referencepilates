@@ -1,3 +1,16 @@
+@php
+    $titlePage = $titlePage ?? match (request()->route()?->getName()) {
+        'login'                                        => 'Connexion',
+        'register'                                     => 'Créer un compte',
+        'password.request', 'password.reset'           => 'Mot de passe oublié',
+        'password.confirm'                             => 'Confirmer le mot de passe',
+        'verification.notice'                          => 'Vérifier votre e-mail',
+        'two-factor.login'                             => 'Vérification en deux étapes',
+        'checkout.index'                               => 'Abonnement',
+        'thank.you'                                    => 'Merci',
+        default                                        => 'Pilates en ligne',
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -5,25 +18,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{ __('Référence Pilates')}} | {{ $titlePage ?? ''}}</title>
+    <title>{{ __('Référence Pilates')}} | {{ $titlePage }}</title>
+
+    @if(request()->routeIs('register', 'login'))
+        <meta name="description" content="{{ request()->routeIs('register') ? 'Créez votre compte Référence Pilates. '.\App\Models\Plan::offer() : 'Connectez-vous à votre espace Référence Pilates pour retrouver vos séances.' }}">
+        <link rel="canonical" href="{{ url()->current() }}">
+    @endif
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#000000"/>
 
-    <link rel="apple-touch-icon" sizes="76x76" href="{{asset('guest/img/favicon.png')}}">
-    <link rel="icon" type="image/png" href="{{asset('guest/img/favicon.png')}}">
-    <link rel="stylesheet" href="{{asset('guest/vendor/@fortawesome/fontawesome-free/css/all.min.css')}}"/>
-    <link href="https://vjs.zencdn.net/7.19.2/video-js.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="{{asset('clients/')}}/assets/css/uikit.css">
-    <script type="module" src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.js"></script>
+    <link rel="apple-touch-icon" sizes="76x76" href="{{asset('guest/img/favicon-192.png')}}">
+    <link rel="icon" type="image/png" href="{{asset('guest/img/favicon-192.png')}}">
+    @if(request()->routeIs('checkout.*')){{-- the only visitor page with ion-icon --}}
+        <script type="module" src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.esm.js"></script>
+        <script nomodule src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.js"></script>
+    @endif
+    @include('components.guest.includes.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 
-    {{-- Alpine.js --}}
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <script src="https://unpkg.com/@popperjs/core@2/dist/umd/popper.js"></script>
 </head>
 <body class="text-blueGray-700 antialiased">
 
@@ -34,7 +48,7 @@
 <x-guest.includes.footer/>
 
 @stack('modals')
-@livewireScripts
+@livewireScriptConfig
 
 <script>
     (function () {
@@ -42,23 +56,6 @@
             document.getElementById("get-current-year").innerHTML = new Date().getFullYear();
         }
     })();
-
-    function toggleNavbar(collapseID) {
-        document.getElementById(collapseID).classList.toggle("hidden");
-        document.getElementById(collapseID).classList.toggle("block");
-    }
-
-    function openDropdown(event, dropdownID) {
-        let element = event.target;
-        while (element.nodeName !== "A") {
-            element = element.parentNode;
-        }
-        Popper.createPopper(element, document.getElementById(dropdownID), {
-            placement: "bottom-start",
-        });
-        document.getElementById(dropdownID).classList.toggle("hidden");
-        document.getElementById(dropdownID).classList.toggle("block");
-    }
 </script>
 
 @if(!app()->isLocal())

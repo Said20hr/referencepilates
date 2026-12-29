@@ -10,6 +10,9 @@ class Plan extends Model
 {
     use HasFactory;
 
+    /** Length of the free trial of a first subscription, for the checkout and every page that mentions it. */
+    public const TRIAL_DAYS = 14;
+
     protected $fillable = [
         'name',
         'slug',
@@ -35,6 +38,27 @@ class Plan extends Model
         return number_format((float) ($price ?: 14.90), 2, ',', ' ')."\u{00a0}€";
     }
 
+    /**
+     * The offer in one sentence, e.g. "14 jours gratuits, puis 14,90 €/mois, sans engagement."
+     * Someone who already had a subscription gets no second trial, so none is promised to them.
+     */
+    public static function offer(?User $user = null): string
+    {
+        $price = static::displayPrice().'/mois';
+
+        return ! $user || $user->canHaveTrial()
+            ? static::TRIAL_DAYS." jours gratuits, puis {$price}, sans engagement."
+            : "{$price}, sans engagement.";
+    }
+
+    /** What happens with the card: it is asked for at the checkout, also for the trial. */
+    public static function cardNotice(?User $user = null): string
+    {
+        return ! $user || $user->canHaveTrial()
+            ? "Carte bancaire demandée à l'inscription, aucun prélèvement avant la fin de l'essai. Annulable à tout moment."
+            : 'Paiement par carte bancaire dès aujourd\'hui. Annulable à tout moment.';
+    }
+
     protected static function booted(): void
     {
         static::saved(fn () => cache()->forget('plan.display_price'));
@@ -42,7 +66,7 @@ class Plan extends Model
 
     public function price(): string
     {
-        return number_format($this->price,2)."€";
+        return number_format((float) $this->price, 2, ',', ' ')."\u{00a0}€";
     }
 
     public function payments()

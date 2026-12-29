@@ -3,8 +3,8 @@
 <div id="rp-coach" class="rp-coach">
     <button type="button" id="rp-coach-open" class="rp-coach__btn" aria-controls="rp-coach-panel" aria-expanded="false">
         <span class="rp-coach__faces" aria-hidden="true">
-            <img src="{{ asset('guest/img/coaches/Saida.webp') }}" alt="">
-            <img src="{{ asset('guest/img/coaches/Cyrille.webp') }}" alt="">
+            <img src="{{ asset('guest/img/web/saida-160.webp') }}" alt="">
+            <img src="{{ asset('guest/img/web/cyrille-160.webp') }}" alt="">
         </span>
         <span class="rp-coach__label">Parler à un coach</span>
         <span class="rp-coach__dot" aria-hidden="true"></span>

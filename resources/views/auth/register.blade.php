@@ -15,82 +15,88 @@
                         <em class="rp-em rp-em--teal">et commencez à pratiquer</em>
                     </h1>
                     <p class="rp-body-text rp-body-text--center mt-3 text-sm">
-                        Accédez à l'ensemble de nos cours Pilates — 14 jours gratuits, sans engagement.
+                        Accédez à l'ensemble de nos cours de Pilates.
                     </p>
+                    <x-offer class="mt-4"/>
                 </div>
 
                 {{-- Form --}}
                 <div class="px-8 py-8 border-b border-dashed border-gray-200" x-data="registerForm()">
 
-                    <x-validation-errors class="mb-5"/>
+                    @if ($errors->any())
+                        <p class="rp-form-alert mb-5" role="alert">Votre compte n'a pas encore été créé : vérifiez les champs signalés ci-dessous.</p>
+                    @endif
 
-                    <form method="POST" action="{{ route('register') }}">
+                    <form method="POST" action="{{ route('register') }}" data-rp-form>
                         @csrf
 
                         {{-- Name Row --}}
-                        <div class="flex gap-4 mb-5">
-                            <div class="w-1/2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <div data-field>
                                 <x-label for="firstName"
                                          value="{{ __('Nom') }}"
-                                         class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2"/>
+                                         class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2"/>
                                 <input
                                     id="firstName"
                                     class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-[12px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors duration-150"
                                     type="text"
                                     name="firstName"
-                                    :value="old('firstName')"
+                                    value="{{ old('firstName') }}"
                                     placeholder="Votre nom"
                                     required
                                     autofocus
-                                    autocomplete="firstName"/>
-                                <x-input-error for="firstName" class="mt-1"/>
+                                    autocomplete="family-name"/>
+                                <x-input-error for="firstName" class="mt-1" role="alert" data-server-error/>
                             </div>
-                            <div class="w-1/2">
+                            <div data-field>
                                 <x-label for="lastName"
                                          value="{{ __('Prénom') }}"
-                                         class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2"/>
+                                         class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2"/>
                                 <input
                                     id="lastName"
                                     class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-[12px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors duration-150"
                                     type="text"
                                     name="lastName"
-                                    :value="old('lastName')"
+                                    value="{{ old('lastName') }}"
                                     placeholder="Votre prénom"
                                     required
-                                    autocomplete="lastName"/>
-                                <x-input-error for="lastName" class="mt-1"/>
+                                    autocomplete="given-name"/>
+                                <x-input-error for="lastName" class="mt-1" role="alert" data-server-error/>
                             </div>
                         </div>
 
-                        {{-- Email (plain <input> — no Alpine bindings needed) --}}
-                        <div class="mb-5">
+                        {{-- Email --}}
+                        <div class="mb-5" data-field>
                             <x-label for="email"
                                      value="{{ __('Email') }}"
-                                     class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2"/>
+                                     class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2"/>
                             <input
                                 id="email"
                                 class="block w-full text-sm py-3 px-4 border border-gray-200 rounded-[12px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors duration-150"
                                 type="email"
                                 name="email"
-                                :value="old('email')"
+                                value="{{ old('email') }}"
                                 placeholder="votre@email.com"
+                                autocomplete="email"
                                 required/>
-                            <x-input-error for="email" class="mt-1"/>
+                            <x-input-error for="email" class="mt-1" role="alert" data-server-error/>
                         </div>
 
                         {{-- Password Row (grid) — plain <input> tags to avoid Blade/Alpine conflict --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
 
                             {{-- Password --}}
-                            <div>
+                            <div data-field>
                                 <label for="password"
-                                       class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                       class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2">
                                     {{ __('Mot de passe') }}
                                 </label>
                                 <div class="relative">
                                     <input
                                         id="password"
                                         name="password"
+                                        type="password"
+                                        minlength="8"
                                         placeholder="••••••••••"
                                         required
                                         autocomplete="new-password"
@@ -100,10 +106,13 @@
                                         x-bind:class="password.length === 0
                                             ? 'border-gray-200 focus:ring-teal-400'
                                             : (passwordStrong ? 'border-teal-400 focus:ring-teal-400' : 'border-amber-400 focus:ring-amber-400')"
-                                        class="block w-full text-sm py-3 px-4 pr-10 border rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors duration-150"/>
+                                        class="block w-full text-sm py-3 px-4 pr-12 border rounded-[12px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors duration-150"/>
                                     <button type="button"
                                             @click="showPassword = !showPassword"
-                                            class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors duration-150">
+                                            aria-label="Afficher le mot de passe"
+                                            :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                                            :aria-pressed="showPassword"
+                                            class="absolute inset-y-0 right-0 w-11 justify-center flex items-center text-gray-600 hover:text-gray-900 transition-colors duration-150">
                                         <template x-if="!showPassword">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
@@ -117,7 +126,7 @@
                                         </template>
                                     </button>
                                 </div>
-                                <x-input-error for="password" class="mt-1"/>
+                                <x-input-error for="password" class="mt-1" role="alert" data-server-error/>
 
                                 {{-- Password rules --}}
                                 <div x-show="password.length > 0" class="mt-2 space-y-1">
@@ -149,15 +158,17 @@
                             </div>
 
                             {{-- Confirm Password --}}
-                            <div>
+                            <div data-field>
                                 <label for="password_confirmation"
-                                       class="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                                       class="block text-xs font-semibold uppercase tracking-widest text-gray-600 mb-2">
                                     {{ __('Confirmer le mot de passe') }}
                                 </label>
                                 <div class="relative">
                                     <input
                                         id="password_confirmation"
                                         name="password_confirmation"
+                                        type="password"
+                                        data-same="password"
                                         placeholder="••••••••••"
                                         required
                                         autocomplete="new-password"
@@ -167,10 +178,13 @@
                                         x-bind:class="passwordConfirm.length === 0
                                             ? 'border-gray-200 focus:ring-teal-400'
                                             : (passwordsMatch ? 'border-teal-400 focus:ring-teal-400' : 'border-red-400 focus:ring-red-400')"
-                                        class="block w-full text-sm py-3 px-4 pr-10 border rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors duration-150"/>
+                                        class="block w-full text-sm py-3 px-4 pr-12 border rounded-[12px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors duration-150"/>
                                     <button type="button"
                                             @click="showPasswordConfirm = !showPasswordConfirm"
-                                            class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors duration-150">
+                                            aria-label="Afficher la confirmation du mot de passe"
+                                            :aria-label="showPasswordConfirm ? 'Masquer la confirmation du mot de passe' : 'Afficher la confirmation du mot de passe'"
+                                            :aria-pressed="showPasswordConfirm"
+                                            class="absolute inset-y-0 right-0 w-11 justify-center flex items-center text-gray-600 hover:text-gray-900 transition-colors duration-150">
                                         <template x-if="!showPasswordConfirm">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
@@ -184,7 +198,7 @@
                                         </template>
                                     </button>
                                 </div>
-                                <x-input-error for="password_confirmation" class="mt-1"/>
+                                <x-input-error for="password_confirmation" class="mt-1" role="alert" data-server-error/>
 
                                 <p x-show="passwordsMatch"
                                    class="mt-1.5 text-xs text-teal-600 flex items-center gap-1">
@@ -208,49 +222,47 @@
                         <div class="rp-divider mb-6">Déclarations & conditions</div>
 
                         {{-- Health Checkbox --}}
-                        <div class="mb-4">
+                        <div class="mb-4" data-field>
                             <x-label for="health">
                                 <div class="flex items-start gap-3">
-                                    <x-checkbox name="health" id="health" class="mt-0.5 accent-teal-600" required=""/>
-                                    <span class="text-xs text-gray-500 leading-5">
+                                    <x-checkbox name="health" id="health" :checked="(bool) old('health')" class="mt-0.5 accent-teal-600" required/>
+                                    <span class="text-xs text-gray-600 leading-5">
                                         {{ __("Je déclare être apte à la pratique du Pilates et n'avoir aucune contre-indication médicale.") }}
                                     </span>
                                 </div>
                             </x-label>
-                            <x-input-error for="health" class="mt-1"/>
+                            <x-input-error for="health" class="mt-1" role="alert" data-server-error/>
                         </div>
 
                         {{-- Terms Checkbox --}}
                         @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
-                            <div class="mb-6">
+                            <div class="mb-6" data-field>
                                 <x-label for="terms">
                                     <div class="flex items-start gap-3">
-                                        <x-checkbox name="terms" id="terms" class="mt-0.5 accent-teal-600" required/>
-                                        <span class="text-xs text-gray-500 leading-5">
+                                        <x-checkbox name="terms" id="terms" :checked="(bool) old('terms')" class="mt-0.5 accent-teal-600" required/>
+                                        <span class="text-xs text-gray-600 leading-5">
                                             J'accepte
-                                            <a href="{{ route('terms.show') }}"
+                                            <a href="{{ route('terms') }}" target="_blank" rel="noopener"
                                                class="font-semibold text-gray-700 hover:text-teal-600 underline underline-offset-2 transition-colors duration-150">
                                                 les conditions d'utilisation
                                             </a>
                                             et la
-                                            <a href="{{ route('privacy') }}"
+                                            <a href="{{ route('privacy') }}" target="_blank" rel="noopener"
                                                class="font-semibold text-gray-700 hover:text-teal-600 underline underline-offset-2 transition-colors duration-150">
                                                 politique de confidentialité
                                             </a>
                                         </span>
                                     </div>
                                 </x-label>
-                                <x-input-error for="terms" class="mt-1"/>
+                                <x-input-error for="terms" class="mt-1" role="alert" data-server-error/>
                             </div>
                         @endif
 
                         {{-- Submit --}}
-                        <a href="#" onclick="this.closest('form').submit(); return false;"
-                           class="rp-btn rp-btn--teal rp-btn--full cursor-pointer">
+                        <button type="submit" class="rp-btn rp-btn--teal rp-btn--full" data-busy-text="Création du compte…">
                             <span class="rp-btn__main">Créer mon compte</span>
-                            <span class="rp-btn__sub">14 jours gratuits · Sans engagement</span>
-                        </a>
-                        <button type="submit" class="sr-only">Submit</button>
+                            <span class="rp-btn__sub">{{ \App\Models\Plan::TRIAL_DAYS }} jours gratuits · Sans engagement</span>
+                        </button>
 
                     </form>
                 </div>
@@ -259,11 +271,11 @@
                 <div class="px-8 py-6 border-b border-dashed border-gray-200">
                     <div class="flex items-center justify-center mb-5">
                         <hr class="w-full border-gray-200">
-                        <span class="mx-4 text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Ou</span>
+                        <span class="mx-4 text-xs font-semibold uppercase tracking-widest text-gray-600 whitespace-nowrap">Ou</span>
                         <hr class="w-full border-gray-200">
                     </div>
                     <a href="{{ route('social.redirect', 'google') }}"
-                       class="rp-btn rp-btn--outline flex items-center justify-center gap-3 w-full">
+                       class="rp-btn rp-btn--outline gap-2 w-full text-center">
                         <img alt="Google" class="w-5 h-5" src="{{ asset('guest/img/google.svg') }}"/>
                         <span>Créer un compte avec Google</span>
                     </a>

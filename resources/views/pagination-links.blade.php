@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <ul class="flex justify-center xl:my-12 lg:my-12 my-8 items-center gap-2">
+    <ul class="flex justify-center xl:my-12 lg:my-12 my-8 flex-wrap items-center gap-2">
 
         {{-- ── Previous ── --}}
         @if ($paginator->onFirstPage())

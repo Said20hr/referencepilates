@@ -46,6 +46,6 @@ class SiteContent extends Model
     /** Background photo of the sign-in, sign-up and password pages. */
     public static function authBackground(): string
     {
-        return self::imageUrl('auth.background', 'guest/img/auth.jpg');
+        return self::imageUrl('auth.background', 'guest/img/web/auth-1600.webp');
     }
 }

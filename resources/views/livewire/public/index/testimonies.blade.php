@@ -33,6 +33,7 @@
                          init() { this.startAutoSlide(); },
 
                          startAutoSlide() {
+                             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                              this.autoSlideInterval = setInterval(() => this.next(), 5000);
                          },
                          stopAutoSlide() {
